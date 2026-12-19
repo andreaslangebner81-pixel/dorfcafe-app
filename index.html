@@ -3,1024 +3,578 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dorfcafé Tirol – Waren-, Rechnungs- &amp; Inventarkontrolle</title>
-  <!-- Tailwind CSS per CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              400: '#2dd4bf',
-              500: '#14b8a6',
-              600: '#0d9488',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <title>Dorfcafé Tirol – Waren-, Rechnungs- & Inventarkontrolle</title>
+<script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Sanfte Scrollbars für Tabellen & Navigation auf Tablets */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    body {
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    body { font-family: system-ui, -apple-system, sans-serif; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500/30 selection:text-teal-200">
+<body class="bg-slate-950 text-slate-100 min-h-screen">
 
-  <!-- ===================================================================== -->
-  <!-- 1. ZUVERLÄSSIGE PIN-SPERRE (ZUGANGSSCHUTZ)                            -->
-  <!-- ===================================================================== -->
+  <!-- PIN-Sperrbildschirm -->
   <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
-      <!-- Logo / Icon -->
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-teal-500/20 mb-4">
-          <svg class="w-8 h-8 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
-        <h1 id="pin-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">
-          Dorfcafé Tirol • Zugangsschutz
-        </h1>
-        <p id="pin-subtitle" class="text-sm text-slate-400 mt-1.5">
-          Bitte gib deine 4- bis 6-stellige PIN ein.
-        </p>
-      </div>
-
-      <!-- PIN Eingabeformular -->
-      <form id="pin-form" class="space-y-4" autocomplete="off">
-        <div>
-          <label for="pin-input" class="sr-only">PIN</label>
-          <input
-            id="pin-input"
-            type="password"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            placeholder="••••"
-            class="w-full text-center text-2xl tracking-[0.5em] font-semibold bg-slate-950 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
-            required
-          />
-        </div>
-
-        <!-- Zweites Feld nur beim Festlegen einer neuen PIN sichtbar -->
-        <div id="pin-confirm-wrapper" class="hidden">
-          <label for="pin-confirm-input" class="block text-xs text-slate-400 mb-1.5 text-center">
-            Neue PIN zur Sicherheit wiederholen
-          </label>
-          <input
-            id="pin-confirm-input"
-            type="password"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="6"
-            placeholder="••••"
-            class="w-full text-center text-2xl tracking-[0.5em] font-semibold bg-slate-950 border border-slate-700 rounded-xl px-4 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
-          />
-        </div>
-
-        <!-- Fehlermeldung -->
-        <p id="pin-error" class="hidden text-sm text-rose-400 text-center font-medium"></p>
-
-        <button
-          id="pin-submit-btn"
-          type="submit"
-          class="w-full py-3.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-slate-950 font-bold text-base shadow-lg shadow-teal-500/20 transition cursor-pointer"
-        >
-          Entsperren
-        </button>
-      </form>
-
-      <!-- Fußzeile mit PIN zurücksetzen -->
-      <div class="mt-6 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-        <span>Lokale Speicherung</span>
-        <button
-          id="pin-reset-btn"
-          type="button"
-          class="text-rose-400 hover:text-rose-300 underline underline-offset-4 font-medium cursor-pointer"
-        >
-          PIN zurücksetzen
-        </button>
-      </div>
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl text-center">
+      <div class="text-4xl mb-3">🔒</div>
+      <h2 id="pin-title" class="text-xl font-bold text-white mb-1">Dorfcafé Tirol • Zugangsschutz</h2>
+      <p id="pin-subtitle" class="text-xs text-slate-400 mb-5">Bitte gib deine 4- bis 6-stellige PIN ein.</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+        class="w-full text-center text-2xl tracking-[0.5em] bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white mb-3 focus:outline-none focus:border-teal-400" />
+      <p id="pin-error" class="text-xs text-rose-400 min-h-[1rem] mb-2"></p>
+      <button id="pin-submit-btn" type="button"
+        class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold py-3 rounded-xl transition">
+        Entsperren
+      </button>
+      <button id="pin-reset-btn" type="button"
+        class="mt-4 text-xs text-slate-400 hover:text-slate-200 underline">
+        PIN zurücksetzen
+      </button>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. EIGENES BESTÄTIGUNGS-MODAL (STATT alert/confirm)                   -->
-  <!-- ===================================================================== -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6">
-      <h3 id="confirm-modal-title" class="text-lg font-bold text-white mb-2">Aktion bestätigen</h3>
-      <p id="confirm-modal-message" class="text-sm text-slate-300 mb-6"></p>
-      <div class="flex items-center justify-end gap-3">
-        <button
-          id="confirm-modal-cancel"
-          type="button"
-          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer"
-        >
-          Abbrechen
-        </button>
-        <button
-          id="confirm-modal-ok"
-          type="button"
-          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition cursor-pointer"
-        >
-          Bestätigen
-        </button>
+  <!-- Haupt-App -->
+  <div id="main-app" class="hidden max-w-5xl mx-auto p-4 pb-16">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
+        <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
       </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 3. TOAST-BENACHRICHTIGUNGEN                                           -->
-  <!-- ===================================================================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- ===================================================================== -->
-  <!-- 4. HAUPT-APP-CONTAINER                                                -->
-  <!-- ===================================================================== -->
-  <div id="app-shell" class="flex-1 flex flex-col min-h-screen">
-
-    <!-- Header & Top-Navigation -->
-    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Obere Leiste: Titel + Sperren-Button -->
-        <div class="flex items-center justify-between h-16 gap-4">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center shrink-0 shadow-md shadow-teal-500/20">
-              <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <h1 class="text-base sm:text-lg font-bold text-white truncate">Dorfcafé Tirol</h1>
-              <p class="text-xs text-slate-400 truncate hidden sm:block">Waren-, Rechnungs- &amp; Inventarkontrolle</p>
-            </div>
-          </div>
-
-          <button
-            id="lock-app-btn"
-            type="button"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer shrink-0"
-            title="App sofort sperren"
-          >
-            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span>Sperren</span>
-          </button>
-        </div>
-
-        <!-- Tab-Navigation -->
-        <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-3 -mx-1 px-1" aria-label="Hauptnavigation">
-          <button type="button" data-tab="overview" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition cursor-pointer">
-            Übersicht
-          </button>
-          <button type="button" data-tab="invoices" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition cursor-pointer">
-            Lieferscheine &amp; Rechnungen
-          </button>
-          <button type="button" data-tab="deposits" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition cursor-pointer">
-            Kistenpfand
-          </button>
-          <button type="button" data-tab="inventory" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition cursor-pointer">
-            Inventar
-          </button>
-          <button type="button" data-tab="suppliers" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition cursor-pointer">
-            Lieferanten
-          </button>
-        </nav>
+      <div class="flex items-center gap-2">
+        <span id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          Sheets: nicht verbunden
+        </span>
+        <button id="lock-app-btn" type="button"
+          class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+          Sperren
+        </button>
       </div>
     </header>
 
-    <!-- Hauptinhalt -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Navigation Tabs -->
+    <nav id="tab-nav" class="flex flex-wrap gap-2 mb-6">
+      <button data-tab="scanner" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950">
+        📷 Lieferschein-Scanner
+      </button>
+      <button data-tab="belege" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+        🧾 Belege
+      </button>
+      <button data-tab="pfand" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+        📦 Kistenpfand
+      </button>
+      <button data-tab="inventar" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+        📊 Inventar
+      </button>
+      <button data-tab="einstellungen" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+        ⚙️ Einstellungen
+      </button>
+    </nav>
 
-      <!-- TAB 1: ÜBERSICHT -->
-      <section id="tab-overview" class="tab-panel space-y-6">
-        <!-- Kennzahlen-Karten -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Offene Lieferscheine</p>
-            <p id="kpi-open-invoices" class="text-3xl font-bold text-white mt-2">0</p>
-            <p id="kpi-open-sum" class="text-sm text-amber-400 mt-1">€ 0,00 offen</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Kistenpfand-Saldo</p>
-            <p id="kpi-deposit-balance" class="text-3xl font-bold text-white mt-2">0</p>
-            <p class="text-sm text-teal-400 mt-1">Kisten im Umlauf</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Inventarwert</p>
-            <p id="kpi-inventory-value" class="text-3xl font-bold text-white mt-2">€ 0,00</p>
-            <p id="kpi-low-stock" class="text-sm text-slate-400 mt-1">0 Artikel knapp</p>
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Aktive Lieferanten</p>
-            <p id="kpi-suppliers-count" class="text-3xl font-bold text-white mt-2">0</p>
-            <p class="text-sm text-emerald-400 mt-1">Stammlieferanten gepflegt</p>
-          </div>
+    <!-- Tab 1: Scanner -->
+    <section id="tab-scanner" class="tab-panel space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h2 class="text-lg font-semibold mb-1">Lieferschein fotografieren &amp; automatisch auslesen</h2>
+        <p class="text-xs text-slate-400 mb-4">
+          Wird mit Gemini ausgewertet und beim Speichern automatisch in dein Google Sheet übertragen (sofern die Web-App-URL hinterlegt ist).
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <label class="cursor-pointer bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+            <span>📸 Foto aufnehmen / wählen</span>
+            <input id="receipt-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <button id="analyze-btn" type="button" disabled
+            class="bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">
+            Mit Gemini auslesen
+          </button>
         </div>
 
-        <!-- Schnellzugriff -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Schnellzugriff</h2>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <button type="button" data-goto="invoices" class="goto-btn px-4 py-3 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/30 text-teal-300 text-sm font-semibold transition cursor-pointer">
-              + Beleg erfassen
-            </button>
-            <button type="button" data-goto="deposits" class="goto-btn px-4 py-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 text-sm font-semibold transition cursor-pointer">
-              + Kisten buchen
-            </button>
-            <button type="button" data-goto="inventory" class="goto-btn px-4 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-sm font-semibold transition cursor-pointer">
-              + Inventar prüfen
-            </button>
-            <button type="button" data-goto="suppliers" class="goto-btn px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold transition cursor-pointer">
-              Lieferanten verwalten
-            </button>
+        <div id="preview-wrap" class="hidden mb-4">
+          <img id="receipt-preview" alt="Lieferschein Vorschau" class="max-h-72 rounded-xl border border-slate-700" />
+        </div>
+
+        <p id="scan-status" class="text-xs text-slate-300 min-h-[1.25rem]"></p>
+      </div>
+
+      <!-- Ergebnis / Manuelle Eingabe -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h3 class="text-base font-semibold">Erkannte Daten prüfen &amp; speichern</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Lieferant</label>
+            <input id="doc-supplier" type="text" placeholder="z. B. Nägele, Schnitzer, Raffl"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
-        </div>
-
-        <!-- Letzte Buchungen -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Letzte Buchungen &amp; Aktivitäten</h2>
-          <div id="recent-activities" class="space-y-2.5 text-sm"></div>
-        </div>
-      </section>
-
-      <!-- TAB 2: LIEFERSCHEINE & RECHNUNGEN -->
-      <section id="tab-invoices" class="tab-panel hidden space-y-6">
-        <!-- Erfassungsformular -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Neuen Lieferschein / Rechnung erfassen</h2>
-          <form id="invoice-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <select id="inv-supplier" required class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-            <input id="inv-date" type="date" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="inv-number" type="text" placeholder="Beleg-Nr." required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="inv-amount" type="number" step="0.01" min="0" placeholder="Betrag (€)" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <select id="inv-status" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="Offen">Offen</option>
-              <option value="Geprüft">Geprüft</option>
-              <option value="Bezahlt">Bezahlt</option>
-            </select>
-            <button type="submit" class="sm:col-span-2 lg:col-span-6 py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-              Beleg speichern
-            </button>
-          </form>
-        </div>
-
-        <!-- Filter & Tabelle -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row gap-3 justify-between">
-            <input id="inv-search" type="text" placeholder="Suchen nach Lieferant oder Beleg-Nr. ..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <select id="inv-filter-status" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="Alle">Alle Status</option>
-              <option value="Offen">Offen</option>
-              <option value="Geprüft">Geprüft</option>
-              <option value="Bezahlt">Bezahlt</option>
-            </select>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Datum</label>
+            <input id="doc-date" type="date"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th class="py-3 px-2">Datum</th>
-                  <th class="py-3 px-2">Lieferant</th>
-                  <th class="py-3 px-2">Beleg-Nr.</th>
-                  <th class="py-3 px-2 text-right">Betrag</th>
-                  <th class="py-3 px-2 text-center">Status</th>
-                  <th class="py-3 px-2 text-right">Aktion</th>
-                </tr>
-              </thead>
-              <tbody id="invoice-table-body" class="divide-y divide-slate-800/70"></tbody>
-            </table>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Belegnummer</label>
+            <input id="doc-number" type="text" placeholder="z. B. LS-12345"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Kisten / Pfand-Hinweis</label>
+            <input id="doc-crates" type="text" placeholder="z. B. 2 Kisten geliefert"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
-      </section>
 
-      <!-- TAB 3: KISTENPFAND -->
-      <section id="tab-deposits" class="tab-panel hidden space-y-6">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Kistenpfand buchen</h2>
-          <form id="deposit-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <select id="dep-supplier" required class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
-            <select id="dep-type" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="in">Zugang (+ geliefert)</option>
-              <option value="out">Rückgabe (- zurück)</option>
-            </select>
-            <input id="dep-qty" type="number" min="1" step="1" placeholder="Anzahl Kisten" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <button type="submit" class="py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-              Buchen
-            </button>
-          </form>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Kistenpfand-Übersicht pro Lieferant</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th class="py-3 px-2">Lieferant</th>
-                  <th class="py-3 px-2 text-right">Geliefert</th>
-                  <th class="py-3 px-2 text-right">Zurückgegeben</th>
-                  <th class="py-3 px-2 text-right">Aktueller Saldo</th>
-                </tr>
-              </thead>
-              <tbody id="deposit-summary-body" class="divide-y divide-slate-800/70"></tbody>
-            </table>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-300">Positionen</span>
+            <button id="add-item-row-btn" type="button" class="text-xs text-teal-400 hover:underline">+ Zeile hinzufügen</button>
           </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: INVENTAR -->
-      <section id="tab-inventory" class="tab-panel hidden space-y-6">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Neuen Artikel anlegen</h2>
-          <form id="inventory-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-            <input id="item-name" type="text" placeholder="Artikelname" required class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="item-category" type="text" placeholder="Kategorie (z.B. Bar)" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="item-stock" type="number" min="0" step="1" placeholder="Bestand" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="item-unit" type="text" placeholder="Einheit (Stk/Kiste)" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="item-min" type="number" min="0" step="1" placeholder="Mindestbestand" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="item-price" type="number" min="0" step="0.01" placeholder="Einzelpreis (€)" required class="sm:col-span-2 lg:col-span-3 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <button type="submit" class="sm:col-span-2 lg:col-span-3 py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-              Artikel hinzufügen
-            </button>
-          </form>
+          <div id="items-container" class="space-y-2"></div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <input id="item-search" type="text" placeholder="Inventar durchsuchen (Name oder Kategorie) ..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
-                <tr>
-                  <th class="py-3 px-2">Artikel</th>
-                  <th class="py-3 px-2">Kategorie</th>
-                  <th class="py-3 px-2 text-center">Bestand</th>
-                  <th class="py-3 px-2 text-right">Einzelpreis</th>
-                  <th class="py-3 px-2 text-right">Gesamtwert</th>
-                  <th class="py-3 px-2 text-right">Aktion</th>
-                </tr>
-              </thead>
-              <tbody id="inventory-table-body" class="divide-y divide-slate-800/70"></tbody>
-            </table>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+          <div class="text-sm">
+            Gesamtbetrag: <strong id="doc-total-display" class="text-teal-400">0,00 €</strong>
           </div>
+          <button id="save-doc-btn" type="button"
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
+            Speichern &amp; an Google Sheet senden
+          </button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- TAB 5: LIEFERANTEN -->
-      <section id="tab-suppliers" class="tab-panel hidden space-y-6">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <h2 class="text-base font-bold text-white mb-4">Neuen Lieferanten hinzufügen</h2>
-          <form id="supplier-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="sup-name" type="text" placeholder="Name des Lieferanten" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="sup-category" type="text" placeholder="Kategorie (z.B. Getränke)" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <input id="sup-contact" type="text" placeholder="Kontakt / Telefon / E-Mail" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            <button type="submit" class="sm:col-span-3 py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition cursor-pointer">
-              Lieferant speichern
-            </button>
-          </form>
+    <!-- Tab 2: Belege -->
+    <section id="tab-belege" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h2 class="text-lg font-semibold mb-3">Gespeicherte Belege</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 pr-3">Datum</th>
+                <th class="py-2 pr-3">Lieferant</th>
+                <th class="py-2 pr-3">Beleg-Nr.</th>
+                <th class="py-2 pr-3">Positionen</th>
+                <th class="py-2 pr-3">Summe</th>
+                <th class="py-2">Sheet-Sync</th>
+              </tr>
+            </thead>
+            <tbody id="belege-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Kistenpfand -->
+    <section id="tab-pfand" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold">Kistenpfand-Übersicht</h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="pfand-supplier" type="text" placeholder="Lieferant" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="pfand-count" type="number" placeholder="Anzahl (+ / -)" class="w-36 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <button id="pfand-add-btn" type="button" class="bg-teal-500 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">Buchen</button>
+        </div>
+        <div id="pfand-list" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Inventar -->
+    <section id="tab-inventar" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold">Inventarliste</h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="inv-name" type="text" placeholder="Artikel" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="inv-qty" type="number" step="0.1" placeholder="Menge" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="inv-unit" type="text" placeholder="Einheit (Stk, Kg...)" class="w-36 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <button id="inv-add-btn" type="button" class="bg-teal-500 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">Speichern</button>
+        </div>
+        <div id="inv-list" class="space-y-2 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Einstellungen -->
+    <section id="tab-einstellungen" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 max-w-2xl">
+        <h2 class="text-lg font-semibold">Einstellungen &amp; Verbindungen</h2>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Gemini API-Key (bleibt nur lokal im Browser)</label>
+          <input id="setting-api-key" type="password" placeholder="AIza..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
 
-        <div id="suppliers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-      </section>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Gemini Modell</label>
+          <select id="setting-model" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Standard, schnell &amp; günstig/Free)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (höhere Genauigkeit)</option>
+          </select>
+        </div>
 
-    </main>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Google Sheets Web-App-URL (Apps Script)</label>
+          <input id="setting-sheet-url" type="url" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        <button id="save-settings-btn" type="button"
+          class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
+          Einstellungen speichern
+        </button>
+        <p id="settings-status" class="text-xs text-emerald-400 min-h-[1rem]"></p>
+      </div>
+    </section>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 5. JAVASCRIPT LOGIK (SAUBER, GETRENNT & FEHLERSICHER)                 -->
-  <!-- ===================================================================== -->
   <script>
-    (function () {
-      'use strict';
-
-      // --- Storage Keys ---
-      const PIN_KEY = 'dorfcafe_tirol_pin_v1';
-      const DATA_KEY = 'dorfcafe_tirol_data_v1';
-
-      // --- Sichere localStorage Hilfsfunktionen ---
-      function safeGet(key) {
+    // Sicheres localStorage
+    const Store = {
+      get(key, fallback) {
         try {
-          return window.localStorage.getItem(key);
-        } catch (err) {
-          console.warn('localStorage lesen fehlgeschlagen:', err);
-          return null;
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch {
+          return fallback;
         }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      },
+      remove(key) {
+        try { localStorage.removeItem(key); } catch {}
       }
+    };
 
-      function safeSet(key, value) {
-        try {
-          window.localStorage.setItem(key, value);
-          return true;
-        } catch (err) {
-          console.warn('localStorage speichern fehlgeschlagen:', err);
-          return false;
-        }
+    // Elemente
+    const pinScreen = document.getElementById("pin-lock-screen");
+    const mainApp = document.getElementById("main-app");
+    const pinTitle = document.getElementById("pin-title");
+    const pinSubtitle = document.getElementById("pin-subtitle");
+    const pinInput = document.getElementById("pin-input");
+    const pinError = document.getElementById("pin-error");
+    const pinSubmitBtn = document.getElementById("pin-submit-btn");
+    const pinResetBtn = document.getElementById("pin-reset-btn");
+
+    // PIN-Logik
+    function updatePinUI() {
+      const savedPin = Store.get("dc_pin", null);
+      if (!savedPin) {
+        pinTitle.textContent = "Dorfcafé Tirol • Neue PIN festlegen";
+        pinSubtitle.textContent = "Lege eine 4- bis 6-stellige PIN fest.";
+        pinSubmitBtn.textContent = "PIN speichern & starten";
+      } else {
+        pinTitle.textContent = "Dorfcafé Tirol • Zugangsschutz";
+        pinSubtitle.textContent = "Bitte gib deine 4- bis 6-stellige PIN ein.";
+        pinSubmitBtn.textContent = "Entsperren";
       }
+    }
 
-      function safeRemove(key) {
-        try {
-          window.localStorage.removeItem(key);
-        } catch (err) {
-          console.warn('localStorage löschen fehlgeschlagen:', err);
-        }
-      }
+    function unlockApp() {
+      pinScreen.classList.add("hidden");
+      mainApp.classList.remove("hidden");
+      pinError.textContent = "";
+      pinInput.value = "";
+    }
 
-      // --- Standard-Stammdaten ---
-      const DEFAULT_SUPPLIERS = [
-        { id: 's1', name: 'Nägele', category: 'Getränke & Bier', contact: '' },
-        { id: 's2', name: 'Schnitzer', category: 'Fleisch & Wurst', contact: '' },
-        { id: 's3', name: 'Raffl', category: 'Lebensmittel & Milch', contact: '' },
-        { id: 's4', name: 'Back Magic', category: 'Bäckerei & Gebäck', contact: '' },
-        { id: 's5', name: 'Meinl', category: 'Kaffee & Tee', contact: '' },
-        { id: 's6', name: 'Bepa', category: 'Gastro-Bedarf', contact: '' },
-        { id: 's7', name: 'Vioropa', category: 'Obst & Gemüse', contact: '' },
-        { id: 's8', name: 'Pirpamer', category: 'Getränke & Wein', contact: '' }
-      ];
-
-      function createDefaultData() {
-        return {
-          suppliers: DEFAULT_SUPPLIERS.slice(),
-          invoices: [
-            { id: 'inv-demo-1', date: new Date().toISOString().slice(0, 10), supplier: 'Nägele', number: 'LS-2026-101', amount: 248.50, status: 'Offen' }
-          ],
-          deposits: [
-            { id: 'dep-demo-1', date: new Date().toISOString().slice(0, 10), supplier: 'Nägele', type: 'in', qty: 12 },
-            { id: 'dep-demo-2', date: new Date().toISOString().slice(0, 10), supplier: 'Nägele', type: 'out', qty: 4 }
-          ],
-          inventory: [
-            { id: 'itm-demo-1', name: 'Julius Meinl Espresso', category: 'Bar', stock: 8, unit: 'kg', min: 5, price: 24.90 },
-            { id: 'itm-demo-2', name: 'Vollmilch Tirol', category: 'Kühlhaus', stock: 6, unit: 'Liter', min: 10, price: 1.45 }
-          ],
-          activities: [
-            { text: 'System initialisiert mit 8 Stammlieferanten.', time: new Date().toLocaleString('de-AT') }
-          ]
-        };
-      }
-
-      // --- App State laden ---
-      let state = createDefaultData();
-      try {
-        const raw = safeGet(DATA_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state = {
-              suppliers: Array.isArray(parsed.suppliers) && parsed.suppliers.length ? parsed.suppliers : DEFAULT_SUPPLIERS.slice(),
-              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
-              deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
-              inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
-              activities: Array.isArray(parsed.activities) ? parsed.activities : []
-            };
-          }
-        }
-      } catch (err) {
-        console.warn('Daten konnten nicht geparst werden, nutze Standardwerte:', err);
-      }
-
-      function saveState() {
-        safeSet(DATA_KEY, JSON.stringify(state));
-      }
-
-      function addActivity(text) {
-        state.activities.unshift({ text, time: new Date().toLocaleString('de-AT') });
-        if (state.activities.length > 20) state.activities.pop();
-      }
-
-      function formatEuro(val) {
-        return new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' }).format(Number(val) || 0);
-      }
-
-      function uid(prefix) {
-        return prefix + '-' + Date.now() + '-' + Math.floor(Math.random() * 10000);
-      }
-
-      // --- Toast-Funktion ---
-      function showToast(message, type = 'success') {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-        const colors = {
-          success: 'bg-emerald-600/95 border-emerald-400/50 text-white',
-          error: 'bg-rose-600/95 border-rose-400/50 text-white',
-          info: 'bg-slate-800/95 border-slate-600 text-slate-100'
-        };
-        const toast = document.createElement('div');
-        toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-sm font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
-        toast.textContent = message;
-        container.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(8px)';
-          setTimeout(() => toast.remove(), 300);
-        }, 2800);
-      }
-
-      // --- Eigenes Bestätigungs-Modal ---
-      let confirmCallback = null;
-      const confirmModal = document.getElementById('confirm-modal');
-      const confirmTitle = document.getElementById('confirm-modal-title');
-      const confirmMsg = document.getElementById('confirm-modal-message');
-      const confirmOkBtn = document.getElementById('confirm-modal-ok');
-      const confirmCancelBtn = document.getElementById('confirm-modal-cancel');
-
-      function openConfirm(title, message, onConfirm) {
-        confirmTitle.textContent = title;
-        confirmMsg.textContent = message;
-        confirmCallback = onConfirm;
-        confirmModal.classList.remove('hidden');
-        confirmModal.style.display = 'flex';
-      }
-
-      function closeConfirm() {
-        confirmModal.classList.add('hidden');
-        confirmModal.style.display = 'none';
-        confirmCallback = null;
-      }
-
-      confirmCancelBtn.addEventListener('click', closeConfirm);
-      confirmOkBtn.addEventListener('click', () => {
-        const cb = confirmCallback;
-        closeConfirm();
-        if (typeof cb === 'function') cb();
-      });
-
-      // --- PIN-SPERRE LOGIK ---
-      const pinScreen = document.getElementById('pin-lock-screen');
-      const pinTitle = document.getElementById('pin-title');
-      const pinSubtitle = document.getElementById('pin-subtitle');
-      const pinForm = document.getElementById('pin-form');
-      const pinInput = document.getElementById('pin-input');
-      const pinConfirmWrapper = document.getElementById('pin-confirm-wrapper');
-      const pinConfirmInput = document.getElementById('pin-confirm-input');
-      const pinError = document.getElementById('pin-error');
-      const pinSubmitBtn = document.getElementById('pin-submit-btn');
-      const pinResetBtn = document.getElementById('pin-reset-btn');
-      const lockAppBtn = document.getElementById('lock-app-btn');
-
-      function showPinError(msg) {
-        pinError.textContent = msg;
-        pinError.classList.remove('hidden');
-        pinInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/40');
-      }
-
-      function clearPinError() {
-        pinError.textContent = '';
-        pinError.classList.add('hidden');
-        pinInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/40');
-      }
-
-      function setupPinScreen() {
-        const savedPin = safeGet(PIN_KEY);
-        pinInput.value = '';
-        pinConfirmInput.value = '';
-        clearPinError();
-
-        if (!savedPin) {
-          pinTitle.textContent = 'Dorfcafé Tirol • Neue PIN festlegen';
-          pinSubtitle.textContent = 'Lege eine 4- bis 6-stellige Zahlen-PIN für den Zugangsschutz fest.';
-          pinConfirmWrapper.classList.remove('hidden');
-          pinSubmitBtn.textContent = 'PIN speichern & öffnen';
-        } else {
-          pinTitle.textContent = 'Dorfcafé Tirol • Zugangsschutz';
-          pinSubtitle.textContent = 'Bitte gib deine 4- bis 6-stellige PIN ein.';
-          pinConfirmWrapper.classList.add('hidden');
-          pinSubmitBtn.textContent = 'Entsperren';
-        }
-
-        pinScreen.classList.remove('hidden');
-        pinScreen.style.display = 'flex';
-        setTimeout(() => pinInput.focus(), 50);
-      }
-
-      function unlockApp() {
-        pinScreen.classList.add('hidden');
-        pinScreen.style.display = 'none';
-        clearPinError();
-      }
-
-      pinForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        clearPinError();
-        const savedPin = safeGet(PIN_KEY);
-        const entered = pinInput.value.trim();
-
+    pinSubmitBtn.addEventListener("click", () => {
+      const entered = pinInput.value.trim();
+      const savedPin = Store.get("dc_pin", null);
+      if (!savedPin) {
         if (!/^\d{4,6}$/.test(entered)) {
-          showPinError('Bitte gib eine 4- bis 6-stellige Zahl ein.');
+          pinError.textContent = "Bitte 4 bis 6 Ziffern eingeben.";
           return;
         }
-
-        if (!savedPin) {
-          const confirmVal = pinConfirmInput.value.trim();
-          if (entered !== confirmVal) {
-            showPinError('Die beiden PINs stimmen nicht überein.');
-            return;
-          }
-          safeSet(PIN_KEY, entered);
+        Store.set("dc_pin", entered);
+        unlockApp();
+      } else {
+        if (entered === savedPin) {
           unlockApp();
-          showToast('Neue PIN gespeichert & App entsperrt!', 'success');
         } else {
-          if (entered === savedPin) {
-            unlockApp();
-            showToast('Erfolgreich entsperrt.', 'success');
-          } else {
-            showPinError('Falsche PIN. Bitte erneut versuchen.');
-            pinInput.select();
-          }
+          pinError.textContent = "Falsche PIN.";
+          pinInput.value = "";
+        }
+      }
+    });
+
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") pinSubmitBtn.click();
+    });
+
+    pinResetBtn.addEventListener("click", () => {
+      Store.remove("dc_pin");
+      updatePinUI();
+      pinError.textContent = "PIN zurückgesetzt – bitte neu vergeben.";
+      pinInput.value = "";
+    });
+
+    document.getElementById("lock-app-btn").addEventListener("click", () => {
+      mainApp.classList.add("hidden");
+      pinScreen.classList.remove("hidden");
+      updatePinUI();
+    });
+
+    // Tab-Navigation
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        tabBtns.forEach(b => {
+          b.className = "tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700";
+        });
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950";
+        tabPanels.forEach(p => p.classList.add("hidden"));
+        document.getElementById("tab-" + target).classList.remove("hidden");
+      });
+    });
+
+    // Einstellungen laden/speichern
+    const settingApiKey = document.getElementById("setting-api-key");
+    const settingModel = document.getElementById("setting-model");
+    const settingSheetUrl = document.getElementById("setting-sheet-url");
+    const syncBadge = document.getElementById("sync-badge");
+
+    function loadSettings() {
+      const s = Store.get("dc_settings", { apiKey: "", model: "gemini-2.5-flash-lite", sheetUrl: "" });
+      settingApiKey.value = s.apiKey || "";
+      settingModel.value = s.model || "gemini-2.5-flash-lite";
+      settingSheetUrl.value = s.sheetUrl || "";
+      if (s.sheetUrl) {
+        syncBadge.textContent = "Sheets: verbunden";
+        syncBadge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else {
+        syncBadge.textContent = "Sheets: nicht verbunden";
+        syncBadge.className = "text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
+      }
+    }
+
+    document.getElementById("save-settings-btn").addEventListener("click", () => {
+      Store.set("dc_settings", {
+        apiKey: settingApiKey.value.trim(),
+        model: settingModel.value,
+        sheetUrl: settingSheetUrl.value.trim()
+      });
+      loadSettings();
+      document.getElementById("settings-status").textContent = "Einstellungen gespeichert.";
+      setTimeout(() => document.getElementById("settings-status").textContent = "", 2500);
+    });
+
+    // Positionen im Scanner
+    const itemsContainer = document.getElementById("items-container");
+    function addItemRow(item = {}) {
+      const row = document.createElement("div");
+      row.className = "item-row grid grid-cols-12 gap-2 items-center";
+      row.innerHTML = `
+        <input type="text" placeholder="Artikel" value="${item.name || ""}" class="it-name col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
+        <input type="number" step="0.01" placeholder="Menge" value="${item.qty ?? ""}" class="it-qty col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
+        <input type="text" placeholder="Einh." value="${item.unit || ""}" class="it-unit col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
+        <input type="number" step="0.01" placeholder="Preis €" value="${item.unitPrice ?? ""}" class="it-price col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
+        <button type="button" class="it-del col-span-2 text-xs text-rose-400 hover:text-rose-300">✕</button>
+      `;
+      row.querySelector(".it-del").addEventListener("click", () => { row.remove(); recalcTotal(); });
+      row.querySelectorAll("input").forEach(i => i.addEventListener("input", recalcTotal));
+      itemsContainer.appendChild(row);
+      recalcTotal();
+    }
+
+    function recalcTotal() {
+      let sum = 0;
+      itemsContainer.querySelectorAll(".item-row").forEach(r => {
+        const q = parseFloat(r.querySelector(".it-qty").value) || 0;
+        const p = parseFloat(r.querySelector(".it-price").value) || 0;
+        sum += q * p;
+      });
+      document.getElementById("doc-total-display").textContent = sum.toFixed(2).replace(".", ",") + " €";
+      return sum;
+    }
+
+    document.getElementById("add-item-row-btn").addEventListener("click", () => addItemRow());
+
+    // Foto & Gemini API
+    let currentImageBase64 = null;
+    let currentImageMime = "image/jpeg";
+    const fileInput = document.getElementById("receipt-file-input");
+    const analyzeBtn = document.getElementById("analyze-btn");
+    const scanStatus = document.getElementById("scan-status");
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      currentImageMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        document.getElementById("receipt-preview").src = result;
+        document.getElementById("preview-wrap").classList.remove("hidden");
+        currentImageBase64 = result.split(",")[1];
+        analyzeBtn.disabled = false;
+        scanStatus.textContent = "Foto geladen. Jetzt auf „Mit Gemini auslesen“ tippen.";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      const s = Store.get("dc_settings", {});
+      if (!s.apiKey) {
+        scanStatus.textContent = "Bitte zuerst unter Einstellungen deinen Gemini API-Key eintragen.";
+        return;
+      }
+      if (!currentImageBase64) return;
+      analyzeBtn.disabled = true;
+      scanStatus.textContent = "Gemini liest den Lieferschein aus...";
+      try {
+        const model = s.model || "gemini-2.5-flash-lite";
+        const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent?key=${encodeURIComponent(s.apiKey)}`;
+        const prompt = `Lies diesen Lieferschein/Rechnung aus und antworte NUR als reines JSON (ohne Markdown-Codeblock) in diesem Format:
+{"supplier":"","date":"YYYY-MM-DD","docNumber":"","crates":"","items":[{"name":"","qty":1,"unit":"","unitPrice":0}]}`;
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: currentImageMime, data: currentImageBase64 } }
+              ]
+            }]
+          })
+        });
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = text.replace(/```json|```/g, "").trim();
+        const data = JSON.parse(cleaned);
+
+        document.getElementById("doc-supplier").value = data.supplier || "";
+        document.getElementById("doc-date").value = data.date || new Date().toISOString().slice(0, 10);
+        document.getElementById("doc-number").value = data.docNumber || "";
+        document.getElementById("doc-crates").value = data.crates || "";
+        itemsContainer.innerHTML = "";
+        (data.items || []).forEach(it => addItemRow(it));
+        if ((data.items || []).length === 0) addItemRow();
+        scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
+      } catch (err) {
+        scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+
+    // Beleg speichern & an Google Sheet senden
+    document.getElementById("save-doc-btn").addEventListener("click", async () => {
+      const items = [];
+      itemsContainer.querySelectorAll(".item-row").forEach(r => {
+        const name = r.querySelector(".it-name").value.trim();
+        const qty = parseFloat(r.querySelector(".it-qty").value) || 0;
+        const unit = r.querySelector(".it-unit").value.trim();
+        const unitPrice = parseFloat(r.querySelector(".it-price").value) || 0;
+        if (name) {
+          items.push({ name, qty, unit, unitPrice, totalPrice: (qty * unitPrice).toFixed(2) });
         }
       });
 
-      pinResetBtn.addEventListener('click', () => {
-        openConfirm(
-          'PIN zurücksetzen?',
-          'Möchtest du die gespeicherte PIN wirklich löschen und eine neue PIN festlegen?',
-          () => {
-            safeRemove(PIN_KEY);
-            setupPinScreen();
-            showToast('PIN wurde zurückgesetzt.', 'info');
-          }
-        );
-      });
+      const doc = {
+        id: Date.now(),
+        supplier: document.getElementById("doc-supplier").value.trim(),
+        date: document.getElementById("doc-date").value || new Date().toISOString().slice(0, 10),
+        docNumber: document.getElementById("doc-number").value.trim(),
+        crates: document.getElementById("doc-crates").value.trim(),
+        totalAmount: recalcTotal().toFixed(2),
+        items,
+        synced: false
+      };
 
-      lockAppBtn.addEventListener('click', () => {
-        setupPinScreen();
-        showToast('App wurde gesperrt.', 'info');
-      });
-
-      // --- TAB NAVIGATION ---
-      const tabButtons = document.querySelectorAll('.tab-btn');
-      const tabPanels = document.querySelectorAll('.tab-panel');
-
-      function activateTab(tabName) {
-        tabButtons.forEach((btn) => {
-          const isActive = btn.dataset.tab === tabName;
-          btn.classList.toggle('bg-teal-500', isActive);
-          btn.classList.toggle('text-slate-950', isActive);
-          btn.classList.toggle('shadow-md', isActive);
-          btn.classList.toggle('text-slate-300', !isActive);
-          btn.classList.toggle('hover:bg-slate-800', !isActive);
-          btn.classList.toggle('hover:text-white', !isActive);
-        });
-
-        tabPanels.forEach((panel) => {
-          const match = panel.id === 'tab-' + tabName;
-          panel.classList.toggle('hidden', !match);
-        });
-      }
-
-      tabButtons.forEach((btn) => {
-        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
-      });
-
-      document.querySelectorAll('.goto-btn').forEach((btn) => {
-        btn.addEventListener('click', () => activateTab(btn.dataset.goto));
-      });
-
-      // --- RENDER-FUNKTIONEN ---
-      function populateSupplierSelects() {
-        const invSel = document.getElementById('inv-supplier');
-        const depSel = document.getElementById('dep-supplier');
-        const optionsHtml = state.suppliers
-          .map((s) => `<option value="${s.name}">${s.name}</option>`)
-          .join('');
-        invSel.innerHTML = optionsHtml || '<option value="">Keine Lieferanten</option>';
-        depSel.innerHTML = optionsHtml || '<option value="">Keine Lieferanten</option>';
-      }
-
-      function renderOverview() {
-        const openInvoices = state.invoices.filter((i) => i.status === 'Offen');
-        const openSum = openInvoices.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
-        document.getElementById('kpi-open-invoices').textContent = openInvoices.length;
-        document.getElementById('kpi-open-sum').textContent = formatEuro(openSum) + ' offen';
-
-        const depBalance = state.deposits.reduce((acc, d) => acc + (d.type === 'in' ? Number(d.qty) : -Number(d.qty)), 0);
-        document.getElementById('kpi-deposit-balance').textContent = depBalance;
-
-        const invValue = state.inventory.reduce((acc, it) => acc + (Number(it.stock) * Number(it.price)), 0);
-        const lowStockCount = state.inventory.filter((it) => Number(it.stock) <= Number(it.min)).length;
-        document.getElementById('kpi-inventory-value').textContent = formatEuro(invValue);
-        const lowEl = document.getElementById('kpi-low-stock');
-        lowEl.textContent = `${lowStockCount} Artikel knapp`;
-        lowEl.className = lowStockCount > 0 ? 'text-sm text-rose-400 mt-1 font-medium' : 'text-sm text-slate-400 mt-1';
-
-        document.getElementById('kpi-suppliers-count').textContent = state.suppliers.length;
-
-        const actContainer = document.getElementById('recent-activities');
-        if (!state.activities.length) {
-          actContainer.innerHTML = '<p class="text-slate-500">Noch keine Aktivitäten vorhanden.</p>';
-          return;
+      const s = Store.get("dc_settings", {});
+      if (s.sheetUrl) {
+        scanStatus.textContent = "Übertrage an Google Sheet...";
+        try {
+          await fetch(s.sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(doc)
+          });
+          doc.synced = true;
+          scanStatus.textContent = "Gespeichert & an Google Sheet gesendet!";
+        } catch {
+          scanStatus.textContent = "Lokal gespeichert, aber Google-Sheet-Übertragung fehlgeschlagen.";
         }
-        actContainer.innerHTML = state.activities.slice(0, 6).map((a) => `
-          <div class="flex items-center justify-between gap-3 bg-slate-950/70 border border-slate-800/80 rounded-xl px-4 py-2.5">
-            <span class="text-slate-200">${a.text}</span>
-            <span class="text-xs text-slate-500 whitespace-nowrap">${a.time}</span>
-          </div>
-        `).join('');
+      } else {
+        scanStatus.textContent = "Lokal gespeichert (keine Google-Sheets-URL in Einstellungen hinterlegt).";
       }
 
-      function renderInvoices() {
-        const query = document.getElementById('inv-search').value.trim().toLowerCase();
-        const statusFilter = document.getElementById('inv-filter-status').value;
-        const tbody = document.getElementById('invoice-table-body');
+      const docs = Store.get("dc_docs", []);
+      docs.unshift(doc);
+      Store.set("dc_docs", docs);
+      renderBelege();
+    });
 
-        const filtered = state.invoices.filter((i) => {
-          const matchesQuery = i.supplier.toLowerCase().includes(query) || i.number.toLowerCase().includes(query);
-          const matchesStatus = statusFilter === 'Alle' || i.status === statusFilter;
-          return matchesQuery && matchesStatus;
-        });
+    function renderBelege() {
+      const tbody = document.getElementById("belege-tbody");
+      const docs = Store.get("dc_docs", []);
+      tbody.innerHTML = docs.map(d => `
+        <tr>
+          <td class="py-2 pr-3">${d.date}</td>
+          <td class="py-2 pr-3 font-medium">${d.supplier || "-"}</td>
+          <td class="py-2 pr-3">${d.docNumber || "-"}</td>
+          <td class="py-2 pr-3">${(d.items || []).length}</td>
+          <td class="py-2 pr-3">${Number(d.totalAmount || 0).toFixed(2).replace(".", ",")} €</td>
+          <td class="py-2">${d.synced ? "✅ Gesendet" : "⏳ Lokal"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-4 text-slate-400">Noch keine Belege gespeichert.</td></tr>`;
+    }
 
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Keine Belege gefunden.</td></tr>';
-          return;
-        }
+    // Kistenpfand
+    function renderPfand() {
+      const list = Store.get("dc_pfand", {});
+      const el = document.getElementById("pfand-list");
+      const keys = Object.keys(list);
+      el.innerHTML = keys.map(k => `
+        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+          <span>${k}</span><strong>${list[k]} Kisten</strong>
+        </div>
+      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Pfandbuchungen.</p>`;
+    }
+    document.getElementById("pfand-add-btn").addEventListener("click", () => {
+      const sup = document.getElementById("pfand-supplier").value.trim();
+      const cnt = parseInt(document.getElementById("pfand-count").value, 10) || 0;
+      if (!sup || !cnt) return;
+      const list = Store.get("dc_pfand", {});
+      list[sup] = (list[sup] || 0) + cnt;
+      Store.set("dc_pfand", list);
+      document.getElementById("pfand-count").value = "";
+      renderPfand();
+    });
 
-        const badgeClass = {
-          'Offen': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-          'Geprüft': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-          'Bezahlt': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-        };
+    // Inventar
+    function renderInv() {
+      const items = Store.get("dc_inv", []);
+      const el = document.getElementById("inv-list");
+      el.innerHTML = items.map(i => `
+        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+          <span>${i.name}</span><strong>${i.qty} ${i.unit}</strong>
+        </div>
+      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Inventareinträge.</p>`;
+    }
+    document.getElementById("inv-add-btn").addEventListener("click", () => {
+      const name = document.getElementById("inv-name").value.trim();
+      const qty = parseFloat(document.getElementById("inv-qty").value) || 0;
+      const unit = document.getElementById("inv-unit").value.trim() || "Stk";
+      if (!name) return;
+      const items = Store.get("dc_inv", []);
+      items.push({ name, qty, unit });
+      Store.set("dc_inv", items);
+      document.getElementById("inv-name").value = "";
+      document.getElementById("inv-qty").value = "";
+      renderInv();
+    });
 
-        tbody.innerHTML = filtered.map((inv) => `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-2 whitespace-nowrap text-slate-300">${inv.date}</td>
-            <td class="py-3 px-2 font-medium text-white">${inv.supplier}</td>
-            <td class="py-3 px-2 text-slate-300">${inv.number}</td>
-            <td class="py-3 px-2 text-right font-semibold text-white whitespace-nowrap">${formatEuro(inv.amount)}</td>
-            <td class="py-3 px-2 text-center">
-              <button type="button" data-cycle-inv="${inv.id}" class="px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${badgeClass[inv.status] || ''}">
-                ${inv.status}
-              </button>
-            </td>
-            <td class="py-3 px-2 text-right">
-              <button type="button" data-del-inv="${inv.id}" class="text-rose-400 hover:text-rose-300 text-xs font-semibold cursor-pointer">
-                Löschen
-              </button>
-            </td>
-          </tr>
-        `).join('');
-
-        tbody.querySelectorAll('[data-cycle-inv]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const inv = state.invoices.find((x) => x.id === btn.dataset.cycleInv);
-            if (!inv) return;
-            const order = ['Offen', 'Geprüft', 'Bezahlt'];
-            inv.status = order[(order.indexOf(inv.status) + 1) % order.length];
-            addActivity(`Beleg ${inv.number} (${inv.supplier}) auf "${inv.status}" gesetzt.`);
-            saveState();
-            renderAll();
-            showToast(`Status geändert: ${inv.status}`, 'info');
-          });
-        });
-
-        tbody.querySelectorAll('[data-del-inv]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.delInv;
-            openConfirm('Beleg löschen?', 'Dieser Lieferschein bzw. diese Rechnung wird dauerhaft entfernt.', () => {
-              state.invoices = state.invoices.filter((x) => x.id !== id);
-              addActivity('Ein Beleg wurde gelöscht.');
-              saveState();
-              renderAll();
-              showToast('Beleg gelöscht.', 'info');
-            });
-          });
-        });
-      }
-
-      function renderDeposits() {
-        const tbody = document.getElementById('deposit-summary-body');
-        const names = Array.from(new Set([
-          ...state.suppliers.map((s) => s.name),
-          ...state.deposits.map((d) => d.supplier)
-        ]));
-
-        if (!names.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-500">Keine Daten vorhanden.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = names.map((name) => {
-          const rows = state.deposits.filter((d) => d.supplier === name);
-          const delivered = rows.filter((d) => d.type === 'in').reduce((a, b) => a + Number(b.qty), 0);
-          const returned = rows.filter((d) => d.type === 'out').reduce((a, b) => a + Number(b.qty), 0);
-          const balance = delivered - returned;
-          const balClass = balance > 0 ? 'text-amber-300' : balance < 0 ? 'text-sky-300' : 'text-emerald-400';
-          return `
-            <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-3 px-2 font-medium text-white">${name}</td>
-              <td class="py-3 px-2 text-right text-slate-300">${delivered}</td>
-              <td class="py-3 px-2 text-right text-slate-300">${returned}</td>
-              <td class="py-3 px-2 text-right font-bold ${balClass}">${balance} Kisten</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      function renderInventory() {
-        const query = document.getElementById('item-search').value.trim().toLowerCase();
-        const tbody = document.getElementById('inventory-table-body');
-        const filtered = state.inventory.filter((it) =>
-          it.name.toLowerCase().includes(query) || it.category.toLowerCase().includes(query)
-        );
-
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Keine Artikel gefunden.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = filtered.map((it) => {
-          const low = Number(it.stock) <= Number(it.min);
-          return `
-            <tr class="hover:bg-slate-800/40 transition">
-              <td class="py-3 px-2 font-medium text-white">
-                ${it.name}
-                ${low ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">Knapp</span>' : ''}
-              </td>
-              <td class="py-3 px-2 text-slate-300">${it.category}</td>
-              <td class="py-3 px-2">
-                <div class="flex items-center justify-center gap-2">
-                  <button type="button" data-stock-dec="${it.id}" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">−</button>
-                  <span class="min-w-[4.5rem] text-center font-semibold ${low ? 'text-rose-400' : 'text-white'}">${it.stock} ${it.unit}</span>
-                  <button type="button" data-stock-inc="${it.id}" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">+</button>
-                </div>
-              </td>
-              <td class="py-3 px-2 text-right text-slate-300 whitespace-nowrap">${formatEuro(it.price)}</td>
-              <td class="py-3 px-2 text-right font-semibold text-white whitespace-nowrap">${formatEuro(it.stock * it.price)}</td>
-              <td class="py-3 px-2 text-right">
-                <button type="button" data-del-item="${it.id}" class="text-rose-400 hover:text-rose-300 text-xs font-semibold cursor-pointer">Löschen</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        tbody.querySelectorAll('[data-stock-dec]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const it = state.inventory.find((x) => x.id === btn.dataset.stockDec);
-            if (!it) return;
-            it.stock = Math.max(0, Number(it.stock) - 1);
-            saveState();
-            renderAll();
-          });
-        });
-
-        tbody.querySelectorAll('[data-stock-inc]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const it = state.inventory.find((x) => x.id === btn.dataset.stockInc);
-            if (!it) return;
-            it.stock = Number(it.stock) + 1;
-            saveState();
-            renderAll();
-          });
-        });
-
-        tbody.querySelectorAll('[data-del-item]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.delItem;
-            openConfirm('Artikel löschen?', 'Soll dieser Artikel wirklich aus dem Inventar entfernt werden?', () => {
-              state.inventory = state.inventory.filter((x) => x.id !== id);
-              addActivity('Ein Inventar-Artikel wurde entfernt.');
-              saveState();
-              renderAll();
-              showToast('Artikel gelöscht.', 'info');
-            });
-          });
-        });
-      }
-
-      function renderSuppliers() {
-        const grid = document.getElementById('suppliers-grid');
-        if (!state.suppliers.length) {
-          grid.innerHTML = '<p class="text-slate-500 col-span-full text-center py-6">Noch keine Lieferanten angelegt.</p>';
-          return;
-        }
-        grid.innerHTML = state.suppliers.map((s) => `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div>
-              <h3 class="text-lg font-bold text-white">${s.name}</h3>
-              <p class="text-xs font-medium text-teal-400 mt-0.5">${s.category}</p>
-              <p class="text-xs text-slate-400 mt-2">${s.contact ? s.contact : 'Keine Kontaktdaten hinterlegt'}</p>
-            </div>
-            <div class="flex justify-end">
-              <button type="button" data-del-sup="${s.id}" class="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">
-                Entfernen
-              </button>
-            </div>
-          </div>
-        `).join('');
-
-        grid.querySelectorAll('[data-del-sup]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.dataset.delSup;
-            openConfirm('Lieferant entfernen?', 'Möchtest du diesen Lieferanten wirklich aus der Liste löschen?', () => {
-              state.suppliers = state.suppliers.filter((x) => x.id !== id);
-              addActivity('Ein Lieferant wurde entfernt.');
-              saveState();
-              renderAll();
-              showToast('Lieferant entfernt.', 'info');
-            });
-          });
-        });
-      }
-
-      function renderAll() {
-        populateSupplierSelects();
-        renderOverview();
-        renderInvoices();
-        renderDeposits();
-        renderInventory();
-        renderSuppliers();
-      }
-
-      // --- FORMULAR-EVENTS ---
-      document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
-
-      document.getElementById('invoice-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const inv = {
-          id: uid('inv'),
-          supplier: document.getElementById('inv-supplier').value,
-          date: document.getElementById('inv-date').value,
-          number: document.getElementById('inv-number').value.trim(),
-          amount: parseFloat(document.getElementById('inv-amount').value) || 0,
-          status: document.getElementById('inv-status').value
-        };
-        state.invoices.unshift(inv);
-        addActivity(`Beleg ${inv.number} von ${inv.supplier} (${formatEuro(inv.amount)}) erfasst.`);
-        saveState();
-        renderAll();
-        e.target.reset();
-        document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
-        showToast('Beleg gespeichert!', 'success');
-      });
-
-      document.getElementById('inv-search').addEventListener('input', renderInvoices);
-      document.getElementById('inv-filter-status').addEventListener('change', renderInvoices);
-
-      document.getElementById('deposit-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const dep = {
-          id: uid('dep'),
-          date: new Date().toISOString().slice(0, 10),
-          supplier: document.getElementById('dep-supplier').value,
-          type: document.getElementById('dep-type').value,
-          qty: parseInt(document.getElementById('dep-qty').value, 10) || 1
-        };
-        state.deposits.unshift(dep);
-        addActivity(`${dep.qty} Kisten (${dep.type === 'in' ? 'Zugang' : 'Rückgabe'}) bei ${dep.supplier} gebucht.`);
-        saveState();
-        renderAll();
-        e.target.reset();
-        showToast('Kistenpfand gebucht!', 'success');
-      });
-
-      document.getElementById('inventory-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const item = {
-          id: uid('itm'),
-          name: document.getElementById('item-name').value.trim(),
-          category: document.getElementById('item-category').value.trim(),
-          stock: parseInt(document.getElementById('item-stock').value, 10) || 0,
-          unit: document.getElementById('item-unit').value.trim(),
-          min: parseInt(document.getElementById('item-min').value, 10) || 0,
-          price: parseFloat(document.getElementById('item-price').value) || 0
-        };
-        state.inventory.unshift(item);
-        addActivity(`Artikel "${item.name}" im Inventar angelegt.`);
-        saveState();
-        renderAll();
-        e.target.reset();
-        showToast('Artikel hinzugefügt!', 'success');
-      });
-
-      document.getElementById('item-search').addEventListener('input', renderInventory);
-
-      document.getElementById('supplier-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const sup = {
-          id: uid('sup'),
-          name: document.getElementById('sup-name').value.trim(),
-          category: document.getElementById('sup-category').value.trim(),
-          contact: document.getElementById('sup-contact').value.trim()
-        };
-        state.suppliers.push(sup);
-        addActivity(`Neuer Lieferant "${sup.name}" hinzugefügt.`);
-        saveState();
-        renderAll();
-        e.target.reset();
-        showToast('Lieferant gespeichert!', 'success');
-      });
-
-      // --- INITIALISIERUNG ---
-      activateTab('overview');
-      renderAll();
-      setupPinScreen();
-    })();
+    // Start
+    updatePinUI();
+    loadSettings();
+    document.getElementById("doc-date").value = new Date().toISOString().slice(0, 10);
+    addItemRow();
+    renderBelege();
+    renderPfand();
+    renderInv();
   </script>
 </body>
 </html>
