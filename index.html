@@ -422,7 +422,7 @@
       scanStatus.textContent = "Gemini liest den Lieferschein aus...";
       try {
         const model = s.model || "gemini-2.5-flash-lite";
-const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(s.apikey)}`;
         const prompt = `Lies diesen Lieferschein/Rechnung aus und antworte NUR als reines JSON (ohne Markdown-Codeblock) in diesem Format:
 {"supplier":"","date":"YYYY-MM-DD","docNumber":"","crates":"","items":[{"name":"","qty":1,"unit":"","unitPrice":0}]}`;
 
