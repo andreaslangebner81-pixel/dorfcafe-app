@@ -39,7 +39,10 @@
   <div id="main-app" class="hidden max-w-5xl mx-auto p-4 pb-16">
     <header class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-slate-800 pb-4">
       <div>
-        <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v10-proxy</span>
+        </div>
         <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -81,7 +84,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
         <h2 class="text-lg font-semibold mb-1">Lieferschein fotografieren &amp; automatisch auslesen</h2>
         <p class="text-xs text-slate-400 mb-4">
-          Wird über dein Google-Apps-Script-Backend mit Gemini ausgewertet und beim Speichern ins Google Sheet übertragen.
+          Läuft über dein Google-Apps-Script-Backend (Proxy) und überträgt beim Speichern ins Google Sheet.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 mb-4">
@@ -223,20 +226,24 @@
   </div>
 
   <script>
+    const memoryStorage = new Map();
     const Store = {
       get(key, fallback) {
         try {
-          const val = localStorage.getItem(key);
-          return val !== null ? JSON.parse(val) : fallback;
+          const raw = window.localStorage.getItem(key);
+          if (raw === null) return memoryStorage.has(key) ? memoryStorage.get(key) : fallback;
+          return JSON.parse(raw);
         } catch {
-          return fallback;
+          return memoryStorage.has(key) ? memoryStorage.get(key) : fallback;
         }
       },
       set(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        memoryStorage.set(key, value);
+        try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}
       },
       remove(key) {
-        try { localStorage.removeItem(key); } catch {}
+        memoryStorage.delete(key);
+        try { window.localStorage.removeItem(key); } catch {}
       }
     };
 
@@ -249,6 +256,11 @@
     const pinSubmitBtn = document.getElementById("pin-submit-btn");
     const pinResetBtn = document.getElementById("pin-reset-btn");
     const pinBypassBtn = document.getElementById("pin-bypass-btn");
+
+    function clearPinKeys() {
+      Store.remove("dc_pin");
+      Store.remove("dc_pin_hash");
+    }
 
     function updatePinUI() {
       const savedPin = Store.get("dc_pin", null);
@@ -280,7 +292,7 @@
         }
         Store.set("dc_pin", entered);
         unlockApp();
-      } else if (entered === savedPin) {
+      } else if (entered === String(savedPin)) {
         unlockApp();
       } else {
         pinError.textContent = "Falsche PIN – nutze „PIN zurücksetzen“ oder „Ohne PIN öffnen“.";
@@ -293,7 +305,7 @@
     });
 
     pinResetBtn.addEventListener("click", () => {
-      Store.remove("dc_pin");
+      clearPinKeys();
       updatePinUI();
       pinError.textContent = "PIN gelöscht – jetzt neue PIN vergeben oder direkt öffnen.";
       pinInput.value = "";
@@ -342,11 +354,11 @@
       Store.set("dc_settings", { sheetUrl: settingSheetUrl.value.trim() });
       loadSettings();
       document.getElementById("settings-status").textContent = "Einstellungen gespeichert.";
-      setTimeout(() => document.getElementById("settings-status").textContent = "", 2500);
+      setTimeout(() => { document.getElementById("settings-status").textContent = ""; }, 2500);
     });
 
     document.getElementById("clear-pin-btn").addEventListener("click", () => {
-      Store.remove("dc_pin");
+      clearPinKeys();
       document.getElementById("settings-status").textContent = "PIN gelöscht.";
     });
 
@@ -355,15 +367,41 @@
     function addItemRow(item = {}) {
       const row = document.createElement("div");
       row.className = "item-row grid grid-cols-12 gap-2 items-center";
-      row.innerHTML = `
-        <input type="text" placeholder="Artikel" value="${item.name || ""}" class="it-name col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
-        <input type="number" step="0.01" placeholder="Menge" value="${item.qty ?? ""}" class="it-qty col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
-        <input type="text" placeholder="Einh." value="${item.unit || ""}" class="it-unit col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
-        <input type="number" step="0.01" placeholder="Preis €" value="${item.unitPrice ?? ""}" class="it-price col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
-        <button type="button" class="it-del col-span-2 text-xs text-rose-400 hover:text-rose-300">✕</button>
-      `;
-      row.querySelector(".it-del").addEventListener("click", () => { row.remove(); recalcTotal(); });
-      row.querySelectorAll("input").forEach(i => i.addEventListener("input", recalcTotal));
+
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.placeholder = "Artikel";
+      nameInput.value = item.name || "";
+      nameInput.className = "it-name col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
+
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "number";
+      qtyInput.step = "0.01";
+      qtyInput.placeholder = "Menge";
+      qtyInput.value = item.qty ?? "";
+      qtyInput.className = "it-qty col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
+
+      const unitInput = document.createElement("input");
+      unitInput.type = "text";
+      unitInput.placeholder = "Einh.";
+      unitInput.value = item.unit || "";
+      unitInput.className = "it-unit col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
+
+      const priceInput = document.createElement("input");
+      priceInput.type = "number";
+      priceInput.step = "0.01";
+      priceInput.placeholder = "Preis €";
+      priceInput.value = item.unitPrice ?? "";
+      priceInput.className = "it-price col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "✕";
+      delBtn.className = "it-del col-span-2 text-xs text-rose-400 hover:text-rose-300";
+      delBtn.addEventListener("click", () => { row.remove(); recalcTotal(); });
+
+      [nameInput, qtyInput, unitInput, priceInput].forEach(i => i.addEventListener("input", recalcTotal));
+      row.append(nameInput, qtyInput, unitInput, priceInput, delBtn);
       itemsContainer.appendChild(row);
       recalcTotal();
     }
@@ -381,6 +419,14 @@
 
     document.getElementById("add-item-row-btn").addEventListener("click", () => addItemRow());
 
+    function parseJsonSafe(raw, label) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed || trimmed.startsWith("<")) {
+        throw new Error(`${label} lieferte HTML statt JSON (Bereitstellung/Zugriff in Apps Script prüfen).`);
+      }
+      return JSON.parse(trimmed);
+    }
+
     // Foto & Gemini über Apps-Script-Proxy
     let currentImageBase64 = null;
     let currentImageMime = "image/jpeg";
@@ -394,11 +440,11 @@
       currentImageMime = file.type || "image/jpeg";
       const reader = new FileReader();
       reader.onload = () => {
-        const result = reader.result;
+        const result = String(reader.result || "");
         document.getElementById("receipt-preview").src = result;
         document.getElementById("preview-wrap").classList.remove("hidden");
-        currentImageBase64 = result.split(",")[1];
-        analyzeBtn.disabled = false;
+        currentImageBase64 = result.split(",")[1] || null;
+        analyzeBtn.disabled = !currentImageBase64;
         scanStatus.textContent = "Foto geladen. Jetzt auf „Mit Gemini auslesen“ tippen.";
       };
       reader.readAsDataURL(file);
@@ -425,7 +471,7 @@
         });
         const raw = await res.text();
         if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
-        const result = JSON.parse(raw);
+        const result = parseJsonSafe(raw, "Apps Script");
         if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
         const data = result.data || result;
 
@@ -434,8 +480,8 @@
         document.getElementById("doc-number").value = data.docNumber || "";
         document.getElementById("doc-crates").value = data.crates || "";
         itemsContainer.innerHTML = "";
-        (data.items || []).forEach(it => addItemRow(it));
-        if ((data.items || []).length === 0) addItemRow();
+        (Array.isArray(data.items) ? data.items : []).forEach(it => addItemRow(it));
+        if (!itemsContainer.children.length) addItemRow();
         scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
       } catch (err) {
         scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
@@ -497,12 +543,14 @@
     document.getElementById("load-sheet-btn").addEventListener("click", async () => {
       const s = Store.get("dc_settings", {});
       if (!s.sheetUrl) {
-        alert("Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.");
+        scanStatus.textContent = "Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.";
         return;
       }
       try {
         const res = await fetch(s.sheetUrl);
-        const json = await res.json();
+        if (!res.ok) throw new Error(res.status + " beim Laden");
+        const raw = await res.text();
+        const json = parseJsonSafe(raw, "Google Sheet");
         const data = json.data || json;
         if (Array.isArray(data.inventory)) {
           Store.set("dc_inv", data.inventory.map(r => ({
@@ -521,27 +569,57 @@
     function renderBelege() {
       const tbody = document.getElementById("belege-tbody");
       const docs = Store.get("dc_docs", []);
-      tbody.innerHTML = docs.map(d => `
-        <tr>
-          <td class="py-2 pr-3">${d.date}</td>
-          <td class="py-2 pr-3 font-medium">${d.supplier || "-"}</td>
-          <td class="py-2 pr-3">${d.docNumber || "-"}</td>
-          <td class="py-2 pr-3">${(d.items || []).length}</td>
-          <td class="py-2 pr-3">${Number(d.totalAmount || 0).toFixed(2).replace(".", ",")} €</td>
-          <td class="py-2">${d.synced ? "✅ Gesendet" : "⏳ Lokal"}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="py-4 text-slate-400">Noch keine Belege gespeichert.</td></tr>`;
+      tbody.innerHTML = "";
+      if (!docs.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "py-4 text-slate-400";
+        td.textContent = "Noch keine Belege gespeichert.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      docs.forEach(d => {
+        const tr = document.createElement("tr");
+        const cols = [
+          d.date || "-",
+          d.supplier || "-",
+          d.docNumber || "-",
+          String((d.items || []).length),
+          Number(d.totalAmount || 0).toFixed(2).replace(".", ",") + " €",
+          d.synced ? "✅ Gesendet" : "⏳ Lokal"
+        ];
+        cols.forEach((val, idx) => {
+          const td = document.createElement("td");
+          td.className = idx === 5 ? "py-2" : "py-2 pr-3";
+          if (idx === 1) td.className += " font-medium";
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
     }
 
     function renderPfand() {
       const list = Store.get("dc_pfand", {});
       const el = document.getElementById("pfand-list");
+      el.innerHTML = "";
       const keys = Object.keys(list);
-      el.innerHTML = keys.map(k => `
-        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
-          <span>${k}</span><strong>${list[k]} Kisten</strong>
-        </div>
-      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Pfandbuchungen.</p>`;
+      if (!keys.length) {
+        el.innerHTML = '<p class="text-slate-400 text-xs">Noch keine Pfandbuchungen.</p>';
+        return;
+      }
+      keys.forEach(k => {
+        const row = document.createElement("div");
+        row.className = "flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2";
+        const span = document.createElement("span");
+        span.textContent = k;
+        const strong = document.createElement("strong");
+        strong.textContent = `${list[k]} Kisten`;
+        row.append(span, strong);
+        el.appendChild(row);
+      });
     }
 
     document.getElementById("pfand-add-btn").addEventListener("click", () => {
@@ -558,11 +636,21 @@
     function renderInv() {
       const items = Store.get("dc_inv", []);
       const el = document.getElementById("inv-list");
-      el.innerHTML = items.map(i => `
-        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
-          <span>${i.name}</span><strong>${i.qty} ${i.unit}</strong>
-        </div>
-      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Inventareinträge.</p>`;
+      el.innerHTML = "";
+      if (!items.length) {
+        el.innerHTML = '<p class="text-slate-400 text-xs">Noch keine Inventareinträge.</p>';
+        return;
+      }
+      items.forEach(i => {
+        const row = document.createElement("div");
+        row.className = "flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2";
+        const span = document.createElement("span");
+        span.textContent = i.name;
+        const strong = document.createElement("strong");
+        strong.textContent = `${i.qty} ${i.unit}`;
+        row.append(span, strong);
+        el.appendChild(row);
+      });
     }
 
     document.getElementById("inv-add-btn").addEventListener("click", () => {
