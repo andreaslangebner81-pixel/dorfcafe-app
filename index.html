@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dorfcafé Tirol – Waren-, Rechnungs- & Inventarkontrolle</title>
-<script src="https://cdn.tailwindcss.com"></script>
+  <title>Dorfcafé Tirol – Waren-, Rechnungs- &amp; Inventarkontrolle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; }
   </style>
@@ -12,37 +12,44 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen">
 
   <!-- PIN-Sperrbildschirm -->
-  <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+  <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl text-center">
       <div class="text-4xl mb-3">🔒</div>
       <h2 id="pin-title" class="text-xl font-bold text-white mb-1">Dorfcafé Tirol • Zugangsschutz</h2>
       <p id="pin-subtitle" class="text-xs text-slate-400 mb-5">Bitte gib deine 4- bis 6-stellige PIN ein.</p>
       <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
         class="w-full text-center text-2xl tracking-[0.5em] bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white mb-3 focus:outline-none focus:border-teal-400" />
-      <p id="pin-error" class="text-xs text-rose-400 min-h-[1rem] mb-2"></p>
+      <p id="pin-error" class="text-xs text-rose-400 min-h-[1.25rem] mb-2"></p>
       <button id="pin-submit-btn" type="button"
         class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold py-3 rounded-xl transition">
         Entsperren
       </button>
-      <button id="pin-reset-btn" type="button"
-        class="mt-4 text-xs text-slate-400 hover:text-slate-200 underline">
-        PIN zurücksetzen
-      </button>
+      <div class="mt-4 flex items-center justify-center gap-4 text-xs">
+        <button id="pin-reset-btn" type="button" class="text-slate-400 hover:text-slate-200 underline">
+          PIN zurücksetzen
+        </button>
+        <button id="pin-bypass-btn" type="button" class="text-amber-400 hover:text-amber-300 underline">
+          Ohne PIN öffnen
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- Haupt-App -->
   <div id="main-app" class="hidden max-w-5xl mx-auto p-4 pb-16">
-    <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-slate-800 pb-4">
       <div>
         <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
         <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
           Sheets: nicht verbunden
         </span>
+        <button id="load-sheet-btn" type="button"
+          class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
+          Aus Sheet laden
+        </button>
         <button id="lock-app-btn" type="button"
           class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
           Sperren
@@ -52,19 +59,19 @@
 
     <!-- Navigation Tabs -->
     <nav id="tab-nav" class="flex flex-wrap gap-2 mb-6">
-      <button data-tab="scanner" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950">
+      <button type="button" data-tab="scanner" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950">
         📷 Lieferschein-Scanner
       </button>
-      <button data-tab="belege" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+      <button type="button" data-tab="belege" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
         🧾 Belege
       </button>
-      <button data-tab="pfand" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+      <button type="button" data-tab="pfand" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
         📦 Kistenpfand
       </button>
-      <button data-tab="inventar" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+      <button type="button" data-tab="inventar" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
         📊 Inventar
       </button>
-      <button data-tab="einstellungen" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+      <button type="button" data-tab="einstellungen" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
         ⚙️ Einstellungen
       </button>
     </nav>
@@ -74,7 +81,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
         <h2 class="text-lg font-semibold mb-1">Lieferschein fotografieren &amp; automatisch auslesen</h2>
         <p class="text-xs text-slate-400 mb-4">
-          Wird mit Gemini ausgewertet und beim Speichern automatisch in dein Google Sheet übertragen (sofern die Web-App-URL hinterlegt ist).
+          Wird über dein Google-Apps-Script-Backend mit Gemini ausgewertet und beim Speichern ins Google Sheet übertragen.
         </p>
 
         <div class="flex flex-wrap items-center gap-3 mb-4">
@@ -95,7 +102,6 @@
         <p id="scan-status" class="text-xs text-slate-300 min-h-[1.25rem]"></p>
       </div>
 
-      <!-- Ergebnis / Manuelle Eingabe -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
         <h3 class="text-base font-semibold">Erkannte Daten prüfen &amp; speichern</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
@@ -196,41 +202,32 @@
         <h2 class="text-lg font-semibold">Einstellungen &amp; Verbindungen</h2>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Gemini API-Key (bleibt nur lokal im Browser)</label>
-          <input id="setting-api-key" type="password" placeholder="AIza..."
+          <label class="block text-xs text-slate-400 mb-1">Google Sheets Web-App-URL (Apps Script /exec)</label>
+          <input id="setting-sheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
             class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         </div>
 
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Gemini Modell</label>
-          <select id="setting-model" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Standard, schnell &amp; günstig/Free)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash (höhere Genauigkeit)</option>
-          </select>
+        <div class="flex flex-wrap gap-2">
+          <button id="save-settings-btn" type="button"
+            class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
+            Einstellungen speichern
+          </button>
+          <button id="clear-pin-btn" type="button"
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2.5 rounded-xl text-sm">
+            PIN löschen
+          </button>
         </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Google Sheets Web-App-URL (Apps Script)</label>
-          <input id="setting-sheet-url" type="url" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)"
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-        </div>
-
-        <button id="save-settings-btn" type="button"
-          class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
-          Einstellungen speichern
-        </button>
         <p id="settings-status" class="text-xs text-emerald-400 min-h-[1rem]"></p>
       </div>
     </section>
   </div>
 
   <script>
-    // Sicheres localStorage
     const Store = {
       get(key, fallback) {
         try {
           const val = localStorage.getItem(key);
-          return val ? JSON.parse(val) : fallback;
+          return val !== null ? JSON.parse(val) : fallback;
         } catch {
           return fallback;
         }
@@ -243,7 +240,6 @@
       }
     };
 
-    // Elemente
     const pinScreen = document.getElementById("pin-lock-screen");
     const mainApp = document.getElementById("main-app");
     const pinTitle = document.getElementById("pin-title");
@@ -252,13 +248,13 @@
     const pinError = document.getElementById("pin-error");
     const pinSubmitBtn = document.getElementById("pin-submit-btn");
     const pinResetBtn = document.getElementById("pin-reset-btn");
+    const pinBypassBtn = document.getElementById("pin-bypass-btn");
 
-    // PIN-Logik
     function updatePinUI() {
       const savedPin = Store.get("dc_pin", null);
       if (!savedPin) {
         pinTitle.textContent = "Dorfcafé Tirol • Neue PIN festlegen";
-        pinSubtitle.textContent = "Lege eine 4- bis 6-stellige PIN fest.";
+        pinSubtitle.textContent = "Lege eine 4- bis 6-stellige PIN fest (oder nutze „Ohne PIN öffnen“).";
         pinSubmitBtn.textContent = "PIN speichern & starten";
       } else {
         pinTitle.textContent = "Dorfcafé Tirol • Zugangsschutz";
@@ -284,13 +280,11 @@
         }
         Store.set("dc_pin", entered);
         unlockApp();
+      } else if (entered === savedPin) {
+        unlockApp();
       } else {
-        if (entered === savedPin) {
-          unlockApp();
-        } else {
-          pinError.textContent = "Falsche PIN.";
-          pinInput.value = "";
-        }
+        pinError.textContent = "Falsche PIN – nutze „PIN zurücksetzen“ oder „Ohne PIN öffnen“.";
+        pinInput.value = "";
       }
     });
 
@@ -301,9 +295,11 @@
     pinResetBtn.addEventListener("click", () => {
       Store.remove("dc_pin");
       updatePinUI();
-      pinError.textContent = "PIN zurückgesetzt – bitte neu vergeben.";
+      pinError.textContent = "PIN gelöscht – jetzt neue PIN vergeben oder direkt öffnen.";
       pinInput.value = "";
     });
+
+    pinBypassBtn.addEventListener("click", unlockApp);
 
     document.getElementById("lock-app-btn").addEventListener("click", () => {
       mainApp.classList.add("hidden");
@@ -311,7 +307,7 @@
       updatePinUI();
     });
 
-    // Tab-Navigation
+    // Tabs
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
     tabBtns.forEach(btn => {
@@ -326,16 +322,12 @@
       });
     });
 
-    // Einstellungen laden/speichern
-    const settingApiKey = document.getElementById("setting-api-key");
-    const settingModel = document.getElementById("setting-model");
+    // Einstellungen
     const settingSheetUrl = document.getElementById("setting-sheet-url");
     const syncBadge = document.getElementById("sync-badge");
 
     function loadSettings() {
-      const s = Store.get("dc_settings", { apiKey: "", model: "gemini-2.5-flash-lite", sheetUrl: "" });
-      settingApiKey.value = s.apiKey || "";
-      settingModel.value = s.model || "gemini-2.5-flash-lite";
+      const s = Store.get("dc_settings", { sheetUrl: "" });
       settingSheetUrl.value = s.sheetUrl || "";
       if (s.sheetUrl) {
         syncBadge.textContent = "Sheets: verbunden";
@@ -347,17 +339,18 @@
     }
 
     document.getElementById("save-settings-btn").addEventListener("click", () => {
-      Store.set("dc_settings", {
-        apiKey: settingApiKey.value.trim(),
-        model: settingModel.value,
-        sheetUrl: settingSheetUrl.value.trim()
-      });
+      Store.set("dc_settings", { sheetUrl: settingSheetUrl.value.trim() });
       loadSettings();
       document.getElementById("settings-status").textContent = "Einstellungen gespeichert.";
       setTimeout(() => document.getElementById("settings-status").textContent = "", 2500);
     });
 
-    // Positionen im Scanner
+    document.getElementById("clear-pin-btn").addEventListener("click", () => {
+      Store.remove("dc_pin");
+      document.getElementById("settings-status").textContent = "PIN gelöscht.";
+    });
+
+    // Positionen
     const itemsContainer = document.getElementById("items-container");
     function addItemRow(item = {}) {
       const row = document.createElement("div");
@@ -388,7 +381,7 @@
 
     document.getElementById("add-item-row-btn").addEventListener("click", () => addItemRow());
 
-    // Foto & Gemini API
+    // Foto & Gemini über Apps-Script-Proxy
     let currentImageBase64 = null;
     let currentImageMime = "image/jpeg";
     const fileInput = document.getElementById("receipt-file-input");
@@ -411,42 +404,187 @@
       reader.readAsDataURL(file);
     });
 
-   analyzeBtn.addEventListener("click", async () => {
-  const s = Store.get("dc_settings", {});
-  if (!s.sheetUrl) {
-    scanStatus.textContent = "Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.";
-    return;
-  }
-  if (!currentImageBase64) return;
-  analyzeBtn.disabled = true;
-  scanStatus.textContent = "Gemini liest den Lieferschein aus...";
-  try {
-    const res = await fetch(s.sheetUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "scan_receipt",
-        imageBase64: currentImageBase64,
-        mimeType: currentImageMime
-      })
-    });
-    const raw = await res.text();
-    if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
-    const result = JSON.parse(raw);
-    if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
+    analyzeBtn.addEventListener("click", async () => {
+      const s = Store.get("dc_settings", {});
+      if (!s.sheetUrl) {
+        scanStatus.textContent = "Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.";
+        return;
+      }
+      if (!currentImageBase64) return;
+      analyzeBtn.disabled = true;
+      scanStatus.textContent = "Gemini liest über Apps Script aus...";
+      try {
+        const res = await fetch(s.sheetUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "scan_receipt",
+            imageBase64: currentImageBase64,
+            mimeType: currentImageMime
+          })
+        });
+        const raw = await res.text();
+        if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
+        const result = JSON.parse(raw);
+        if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
+        const data = result.data || result;
 
-    const data = result.data || result;
-    document.getElementById("doc-supplier").value = data.supplier || "";
-    document.getElementById("doc-date").value = data.date || new Date().toISOString().slice(0, 10);
-    document.getElementById("doc-number").value = data.docNumber || "";
-    document.getElementById("doc-crates").value = data.crates || "";
-    itemsContainer.innerHTML = "";
-    (data.items || []).forEach(it => addItemRow(it));
-    if ((data.items || []).length === 0) addItemRow();
-    scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
-  } catch (err) {
-    scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
-  } finally {
-    analyzeBtn.disabled = false;
-  }
-});
+        document.getElementById("doc-supplier").value = data.supplier || "";
+        document.getElementById("doc-date").value = data.date || new Date().toISOString().slice(0, 10);
+        document.getElementById("doc-number").value = data.docNumber || "";
+        document.getElementById("doc-crates").value = data.crates || "";
+        itemsContainer.innerHTML = "";
+        (data.items || []).forEach(it => addItemRow(it));
+        if ((data.items || []).length === 0) addItemRow();
+        scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
+      } catch (err) {
+        scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+
+    // Speichern & Sync
+    document.getElementById("save-doc-btn").addEventListener("click", async () => {
+      const items = [];
+      itemsContainer.querySelectorAll(".item-row").forEach(r => {
+        const name = r.querySelector(".it-name").value.trim();
+        const qty = parseFloat(r.querySelector(".it-qty").value) || 0;
+        const unit = r.querySelector(".it-unit").value.trim();
+        const unitPrice = parseFloat(r.querySelector(".it-price").value) || 0;
+        if (name) items.push({ name, qty, unit, unitPrice, totalPrice: (qty * unitPrice).toFixed(2) });
+      });
+
+      const doc = {
+        id: Date.now(),
+        action: "save_receipt",
+        supplier: document.getElementById("doc-supplier").value.trim(),
+        date: document.getElementById("doc-date").value || new Date().toISOString().slice(0, 10),
+        docNumber: document.getElementById("doc-number").value.trim(),
+        crates: document.getElementById("doc-crates").value.trim(),
+        totalAmount: recalcTotal().toFixed(2),
+        items,
+        inventory: Store.get("dc_inv", []),
+        synced: false
+      };
+
+      const s = Store.get("dc_settings", {});
+      if (s.sheetUrl) {
+        scanStatus.textContent = "Übertrage an Google Sheet...";
+        try {
+          await fetch(s.sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(doc)
+          });
+          doc.synced = true;
+          scanStatus.textContent = "Gespeichert & an Google Sheet gesendet!";
+        } catch {
+          scanStatus.textContent = "Lokal gespeichert, aber Google-Sheet-Übertragung fehlgeschlagen.";
+        }
+      } else {
+        scanStatus.textContent = "Lokal gespeichert (keine Google-Sheets-URL hinterlegt).";
+      }
+
+      const docs = Store.get("dc_docs", []);
+      docs.unshift(doc);
+      Store.set("dc_docs", docs);
+      renderBelege();
+    });
+
+    // Aus Sheet laden (doGet)
+    document.getElementById("load-sheet-btn").addEventListener("click", async () => {
+      const s = Store.get("dc_settings", {});
+      if (!s.sheetUrl) {
+        alert("Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.");
+        return;
+      }
+      try {
+        const res = await fetch(s.sheetUrl);
+        const json = await res.json();
+        const data = json.data || json;
+        if (Array.isArray(data.inventory)) {
+          Store.set("dc_inv", data.inventory.map(r => ({
+            name: r.Artikel || r.name || "",
+            qty: parseFloat(r.Menge ?? r.qty ?? 0) || 0,
+            unit: r.Einheit || r.unit || "Stk"
+          })).filter(x => x.name));
+          renderInv();
+        }
+        scanStatus.textContent = "Daten aus Google Sheet geladen.";
+      } catch (err) {
+        scanStatus.textContent = "Laden aus Sheet fehlgeschlagen: " + err.message;
+      }
+    });
+
+    function renderBelege() {
+      const tbody = document.getElementById("belege-tbody");
+      const docs = Store.get("dc_docs", []);
+      tbody.innerHTML = docs.map(d => `
+        <tr>
+          <td class="py-2 pr-3">${d.date}</td>
+          <td class="py-2 pr-3 font-medium">${d.supplier || "-"}</td>
+          <td class="py-2 pr-3">${d.docNumber || "-"}</td>
+          <td class="py-2 pr-3">${(d.items || []).length}</td>
+          <td class="py-2 pr-3">${Number(d.totalAmount || 0).toFixed(2).replace(".", ",")} €</td>
+          <td class="py-2">${d.synced ? "✅ Gesendet" : "⏳ Lokal"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-4 text-slate-400">Noch keine Belege gespeichert.</td></tr>`;
+    }
+
+    function renderPfand() {
+      const list = Store.get("dc_pfand", {});
+      const el = document.getElementById("pfand-list");
+      const keys = Object.keys(list);
+      el.innerHTML = keys.map(k => `
+        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+          <span>${k}</span><strong>${list[k]} Kisten</strong>
+        </div>
+      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Pfandbuchungen.</p>`;
+    }
+
+    document.getElementById("pfand-add-btn").addEventListener("click", () => {
+      const sup = document.getElementById("pfand-supplier").value.trim();
+      const cnt = parseInt(document.getElementById("pfand-count").value, 10) || 0;
+      if (!sup || !cnt) return;
+      const list = Store.get("dc_pfand", {});
+      list[sup] = (list[sup] || 0) + cnt;
+      Store.set("dc_pfand", list);
+      document.getElementById("pfand-count").value = "";
+      renderPfand();
+    });
+
+    function renderInv() {
+      const items = Store.get("dc_inv", []);
+      const el = document.getElementById("inv-list");
+      el.innerHTML = items.map(i => `
+        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
+          <span>${i.name}</span><strong>${i.qty} ${i.unit}</strong>
+        </div>
+      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Inventareinträge.</p>`;
+    }
+
+    document.getElementById("inv-add-btn").addEventListener("click", () => {
+      const name = document.getElementById("inv-name").value.trim();
+      const qty = parseFloat(document.getElementById("inv-qty").value) || 0;
+      const unit = document.getElementById("inv-unit").value.trim() || "Stk";
+      if (!name) return;
+      const items = Store.get("dc_inv", []);
+      items.push({ name, qty, unit });
+      Store.set("dc_inv", items);
+      document.getElementById("inv-name").value = "";
+      document.getElementById("inv-qty").value = "";
+      renderInv();
+    });
+
+    updatePinUI();
+    loadSettings();
+    document.getElementById("doc-date").value = new Date().toISOString().slice(0, 10);
+    addItemRow();
+    renderBelege();
+    renderPfand();
+    renderInv();
+  </script>
+</body>
+</html>
