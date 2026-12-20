@@ -411,173 +411,42 @@
       reader.readAsDataURL(file);
     });
 
-    analyzeBtn.addEventListener("click", async () => {
-      const s = Store.get("dc_settings", {});
-      if (!s.apiKey) {
-        scanStatus.textContent = "Bitte zuerst unter Einstellungen deinen Gemini API-Key eintragen.";
-        return;
-      }
-      if (!currentImageBase64) return;
-      analyzeBtn.disabled = true;
-      scanStatus.textContent = "Gemini liest den Lieferschein aus...";
-      try {
-        const model = s.model || "gemini-2.5-flash-lite";
-const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(s.apikey)}`;
-        const prompt = `Lies diesen Lieferschein/Rechnung aus und antworte NUR als reines JSON (ohne Markdown-Codeblock) in diesem Format:
-{"supplier":"","date":"YYYY-MM-DD","docNumber":"","crates":"","items":[{"name":"","qty":1,"unit":"","unitPrice":0}]}`;
-
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: currentImageMime, data: currentImageBase64 } }
-              ]
-            }]
-          })
-        });
-        const raw = await res.text();
-if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
-const json = JSON.parse(raw);
-      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-if (!text) throw new Error("Leere Antwort: " + raw.slice(0, 250));
-const cleaned = text.replace(/```json|```/g, "").trim();
-const data = JSON.parse(cleaned);
-
-        document.getElementById("doc-supplier").value = data.supplier || "";
-        document.getElementById("doc-date").value = data.date || new Date().toISOString().slice(0, 10);
-        document.getElementById("doc-number").value = data.docNumber || "";
-        document.getElementById("doc-crates").value = data.crates || "";
-        itemsContainer.innerHTML = "";
-        (data.items || []).forEach(it => addItemRow(it));
-        if ((data.items || []).length === 0) addItemRow();
-        scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
-      } catch (err) {
-        scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
-      } finally {
-        analyzeBtn.disabled = false;
-      }
+   analyzeBtn.addEventListener("click", async () => {
+  const s = Store.get("dc_settings", {});
+  if (!s.sheetUrl) {
+    scanStatus.textContent = "Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.";
+    return;
+  }
+  if (!currentImageBase64) return;
+  analyzeBtn.disabled = true;
+  scanStatus.textContent = "Gemini liest den Lieferschein aus...";
+  try {
+    const res = await fetch(s.sheetUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "scan_receipt",
+        imageBase64: currentImageBase64,
+        mimeType: currentImageMime
+      })
     });
+    const raw = await res.text();
+    if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
+    const result = JSON.parse(raw);
+    if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
 
-    // Beleg speichern & an Google Sheet senden
-    document.getElementById("save-doc-btn").addEventListener("click", async () => {
-      const items = [];
-      itemsContainer.querySelectorAll(".item-row").forEach(r => {
-        const name = r.querySelector(".it-name").value.trim();
-        const qty = parseFloat(r.querySelector(".it-qty").value) || 0;
-        const unit = r.querySelector(".it-unit").value.trim();
-        const unitPrice = parseFloat(r.querySelector(".it-price").value) || 0;
-        if (name) {
-          items.push({ name, qty, unit, unitPrice, totalPrice: (qty * unitPrice).toFixed(2) });
-        }
-      });
-
-      const doc = {
-        id: Date.now(),
-        supplier: document.getElementById("doc-supplier").value.trim(),
-        date: document.getElementById("doc-date").value || new Date().toISOString().slice(0, 10),
-        docNumber: document.getElementById("doc-number").value.trim(),
-        crates: document.getElementById("doc-crates").value.trim(),
-        totalAmount: recalcTotal().toFixed(2),
-        items,
-        synced: false
-      };
-
-      const s = Store.get("dc_settings", {});
-      if (s.sheetUrl) {
-        scanStatus.textContent = "Übertrage an Google Sheet...";
-        try {
-          await fetch(s.sheetUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(doc)
-          });
-          doc.synced = true;
-          scanStatus.textContent = "Gespeichert & an Google Sheet gesendet!";
-        } catch {
-          scanStatus.textContent = "Lokal gespeichert, aber Google-Sheet-Übertragung fehlgeschlagen.";
-        }
-      } else {
-        scanStatus.textContent = "Lokal gespeichert (keine Google-Sheets-URL in Einstellungen hinterlegt).";
-      }
-
-      const docs = Store.get("dc_docs", []);
-      docs.unshift(doc);
-      Store.set("dc_docs", docs);
-      renderBelege();
-    });
-
-    function renderBelege() {
-      const tbody = document.getElementById("belege-tbody");
-      const docs = Store.get("dc_docs", []);
-      tbody.innerHTML = docs.map(d => `
-        <tr>
-          <td class="py-2 pr-3">${d.date}</td>
-          <td class="py-2 pr-3 font-medium">${d.supplier || "-"}</td>
-          <td class="py-2 pr-3">${d.docNumber || "-"}</td>
-          <td class="py-2 pr-3">${(d.items || []).length}</td>
-          <td class="py-2 pr-3">${Number(d.totalAmount || 0).toFixed(2).replace(".", ",")} €</td>
-          <td class="py-2">${d.synced ? "✅ Gesendet" : "⏳ Lokal"}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="6" class="py-4 text-slate-400">Noch keine Belege gespeichert.</td></tr>`;
-    }
-
-    // Kistenpfand
-    function renderPfand() {
-      const list = Store.get("dc_pfand", {});
-      const el = document.getElementById("pfand-list");
-      const keys = Object.keys(list);
-      el.innerHTML = keys.map(k => `
-        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
-          <span>${k}</span><strong>${list[k]} Kisten</strong>
-        </div>
-      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Pfandbuchungen.</p>`;
-    }
-    document.getElementById("pfand-add-btn").addEventListener("click", () => {
-      const sup = document.getElementById("pfand-supplier").value.trim();
-      const cnt = parseInt(document.getElementById("pfand-count").value, 10) || 0;
-      if (!sup || !cnt) return;
-      const list = Store.get("dc_pfand", {});
-      list[sup] = (list[sup] || 0) + cnt;
-      Store.set("dc_pfand", list);
-      document.getElementById("pfand-count").value = "";
-      renderPfand();
-    });
-
-    // Inventar
-    function renderInv() {
-      const items = Store.get("dc_inv", []);
-      const el = document.getElementById("inv-list");
-      el.innerHTML = items.map(i => `
-        <div class="flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
-          <span>${i.name}</span><strong>${i.qty} ${i.unit}</strong>
-        </div>
-      `).join("") || `<p class="text-slate-400 text-xs">Noch keine Inventareinträge.</p>`;
-    }
-    document.getElementById("inv-add-btn").addEventListener("click", () => {
-      const name = document.getElementById("inv-name").value.trim();
-      const qty = parseFloat(document.getElementById("inv-qty").value) || 0;
-      const unit = document.getElementById("inv-unit").value.trim() || "Stk";
-      if (!name) return;
-      const items = Store.get("dc_inv", []);
-      items.push({ name, qty, unit });
-      Store.set("dc_inv", items);
-      document.getElementById("inv-name").value = "";
-      document.getElementById("inv-qty").value = "";
-      renderInv();
-    });
-
-    // Start
-    updatePinUI();
-    loadSettings();
-    document.getElementById("doc-date").value = new Date().toISOString().slice(0, 10);
-    addItemRow();
-    renderBelege();
-    renderPfand();
-    renderInv();
-  </script>
-</body>
-</html>
+    const data = result.data || result;
+    document.getElementById("doc-supplier").value = data.supplier || "";
+    document.getElementById("doc-date").value = data.date || new Date().toISOString().slice(0, 10);
+    document.getElementById("doc-number").value = data.docNumber || "";
+    document.getElementById("doc-crates").value = data.crates || "";
+    itemsContainer.innerHTML = "";
+    (data.items || []).forEach(it => addItemRow(it));
+    if ((data.items || []).length === 0) addItemRow();
+    scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
+  } catch (err) {
+    scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
+  } finally {
+    analyzeBtn.disabled = false;
+  }
+});
