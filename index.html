@@ -449,7 +449,55 @@
       };
       reader.readAsDataURL(file);
     });
+function parseNumberDE(val) {
+  if (typeof val === "number") return Number.isFinite(val) ? val : null;
+  if (val === null || val === undefined) return null;
+  const cleaned = String(val)
+    .replace(/[^\d,.-]/g, "")
+    .replace(/\.(?=\d{3}(\D|$))/g, "")
+    .replace(",", ".");
+  const num = parseFloat(cleaned);
+  return Number.isFinite(num) ? num : null;
+}
 
+function normalizeScanItem(item = {}) {
+  const qtyNum = parseNumberDE(item.qty ?? item.quantity ?? item.menge ?? item.amountQty);
+  const priceNum = parseNumberDE(
+    item.unitPrice ??
+    item.unit_price ??
+    item.price ??
+    item.preis ??
+    item.prezzo ??
+    item.totalPrice ??
+    item.total_price ??
+    item.lineTotal ??
+    item.amount
+  );
+  return {
+    name: String(item.name ?? item.article ?? item.artikel ?? item.description ?? "").trim(),
+    qty: qtyNum ?? "",
+    unit: String(item.unit ?? item.um ?? item.einheit ?? "").trim(),
+    unitPrice: priceNum !== null ? priceNum.toFixed(2) : ""
+  };
+}
+
+function normalizeScanPayload(rawData = {}) {
+  const docNumber = String(
+    rawData.docNumber ?? rawData.doc_number ?? rawData.documentNumber ??
+    rawData.invoiceNumber ?? rawData.number ?? rawData.nrDoc ?? rawData.lieferscheinNr ?? ""
+  ).trim();
+  const crates = String(rawData.crates ?? rawData.deposit ?? rawData.pfand ?? rawData.notes ?? "").trim();
+  const rawItems = Array.isArray(rawData.items) ? rawData.items
+    : Array.isArray(rawData.positions) ? rawData.positions
+    : Array.isArray(rawData.lines) ? rawData.lines : [];
+  return {
+    supplier: String(rawData.supplier ?? rawData.vendor ?? rawData.lieferant ?? "").trim(),
+    date: String(rawData.date ?? rawData.docDate ?? rawData.datum ?? "").trim(),
+    docNumber,
+    crates,
+    items: rawItems.map(normalizeScanItem)
+  };
+}
     analyzeBtn.addEventListener("click", async () => {
       const s = Store.get("dc_settings", {});
       if (!s.sheetUrl) {
@@ -473,15 +521,24 @@
         if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
         const result = parseJsonSafe(raw, "Apps Script");
         if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
-        const data = result.data || result;
+      const data = result.data || result;
+const normalized = normalizeScanPayload(data);
 
-        document.getElementById("doc-supplier").value = data.supplier || "";
-        document.getElementById("doc-date").value = data.date || new Date().toISOString().slice(0, 10);
-        document.getElementById("doc-number").value = data.docNumber || "";
-        document.getElementById("doc-crates").value = data.crates || "";
-        itemsContainer.innerHTML = "";
-        (Array.isArray(data.items) ? data.items : []).forEach(it => addItemRow(it));
-        if (!itemsContainer.children.length) addItemRow();
+document.getElementById("doc-supplier").value = normalized.supplier || document.getElementById("doc-supplier").value;
+if (normalized.date) {
+  document.getElementById("doc-date").value = normalized.date;
+}
+if (normalized.docNumber) {
+  document.getElementById("doc-number").value = normalized.docNumber;
+}
+if (normalized.crates) {
+  document.getElementById("doc-crates").value = normalized.crates;
+}
+
+itemsContainer.innerHTML = "";
+normalized.items.forEach(it => addItemRow(it));
+if (!itemsContainer.children.length) addItemRow();
+
         scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
       } catch (err) {
         scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
