@@ -41,7 +41,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v13-inventar-gebinde</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/40">v14-galerie-fix</span>
         </div>
         <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
       </div>
@@ -392,7 +392,6 @@
       updatePinUI();
     });
 
-    // Tabs
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
     tabBtns.forEach(btn => {
@@ -407,7 +406,6 @@
       });
     });
 
-    // Belegart Umschalter (Lieferschein / Rechnung)
     let currentDocType = "receipt";
     let currentBelegeFilter = "all";
     const docTypeBtns = document.querySelectorAll(".doctype-btn");
@@ -448,7 +446,6 @@
       btn.addEventListener("click", () => setDocType(btn.getAttribute("data-doctype")));
     });
 
-    // Filter im Tab Belege & Rechnungen
     const belegeFilterBtns = document.querySelectorAll(".belege-filter-btn");
     belegeFilterBtns.forEach(btn => {
       btn.addEventListener("click", () => {
@@ -462,7 +459,6 @@
       });
     });
 
-    // Einstellungen
     const settingSheetUrl = document.getElementById("setting-sheet-url");
     const syncBadge = document.getElementById("sync-badge");
 
@@ -490,7 +486,6 @@
       document.getElementById("settings-status").textContent = "PIN gelöscht.";
     });
 
-    // Positionen
     const itemsContainer = document.getElementById("items-container");
     function addItemRow(item = {}) {
       const row = document.createElement("div");
@@ -559,7 +554,6 @@
       return JSON.parse(trimmed);
     }
 
-    // Foto / Galerie & Gemini über Apps-Script-Proxy
     let currentImageBase64 = null;
     let currentImageMime = "image/jpeg";
     const fileInput = document.getElementById("receipt-file-input");
@@ -608,15 +602,8 @@
     function normalizeScanItem(item = {}) {
       const qtyNum = parseNumberDE(item.qty ?? item.quantity ?? item.menge ?? item.amountQty);
       const priceNum = parseNumberDE(
-        item.unitPrice ??
-        item.unit_price ??
-        item.price ??
-        item.preis ??
-        item.prezzo ??
-        item.totalPrice ??
-        item.total_price ??
-        item.lineTotal ??
-        item.amount
+        item.unitPrice ?? item.unit_price ?? item.price ?? item.preis ?? item.prezzo ??
+        item.totalPrice ?? item.total_price ?? item.lineTotal ?? item.amount
       );
       return {
         name: String(item.name ?? item.article ?? item.artikel ?? item.description ?? "").trim(),
@@ -671,15 +658,9 @@
         const normalized = normalizeScanPayload(data);
 
         document.getElementById("doc-supplier").value = normalized.supplier || document.getElementById("doc-supplier").value;
-        if (normalized.date) {
-          document.getElementById("doc-date").value = normalized.date;
-        }
-        if (normalized.docNumber) {
-          document.getElementById("doc-number").value = normalized.docNumber;
-        }
-        if (normalized.crates) {
-          document.getElementById("doc-crates").value = normalized.crates;
-        }
+        if (normalized.date) document.getElementById("doc-date").value = normalized.date;
+        if (normalized.docNumber) document.getElementById("doc-number").value = normalized.docNumber;
+        if (normalized.crates) document.getElementById("doc-crates").value = normalized.crates;
 
         itemsContainer.innerHTML = "";
         normalized.items.forEach(it => addItemRow(it));
@@ -693,7 +674,6 @@
       }
     });
 
-    // Speichern & Sync (unterscheidet Lieferschein vs. Rechnung)
     saveDocBtn.addEventListener("click", async () => {
       const items = [];
       itemsContainer.querySelectorAll(".item-row").forEach(r => {
@@ -748,7 +728,6 @@
       renderBelege();
     });
 
-    // Aus Sheet laden (doGet)
     document.getElementById("load-sheet-btn").addEventListener("click", async () => {
       const s = Store.get("dc_settings", {});
       if (!s.sheetUrl) {
@@ -816,9 +795,7 @@
         cols.forEach((val, idx) => {
           const td = document.createElement("td");
           td.className = idx === 6 ? "py-2" : "py-2 pr-3";
-          if (idx === 0) {
-            td.className += isInvoice ? " text-amber-300 font-medium whitespace-nowrap" : " text-teal-300 font-medium whitespace-nowrap";
-          }
+          if (idx === 0) td.className += isInvoice ? " text-amber-300 font-medium whitespace-nowrap" : " text-teal-300 font-medium whitespace-nowrap";
           if (idx === 2) td.className += " font-medium";
           td.textContent = val;
           tr.appendChild(td);
@@ -859,7 +836,6 @@
       renderPfand();
     });
 
-    // Inventar mit Gebindegröße -> automatischer Flaschen-/Stückpreis
     const invNameInput = document.getElementById("inv-name");
     const invUnitInput = document.getElementById("inv-unit");
     const invQtyInput = document.getElementById("inv-qty");
