@@ -1,954 +1,1611 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dorfcafé Tirol – Waren-, Rechnungs- &amp; Inventarkontrolle</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dorfcafé Tirol – Waren-, Rechnungs- & Inventarkontrolle</title>
+  <meta name="application-name" content="Dorfcafé Tirol">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dorfcafé Tirol">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" id="pwa-manifest-link">
+  <script>
+    (function() {
+      const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='270'%3E%E2%98%95%3C/text%3E%3C/svg%3E";
+      const manifest = {
+        name: "Dorfcafé Tirol – Waren- & Inventarkontrolle",
+        short_name: "Dorfcafé Tirol",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('pwa-manifest-link');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; }
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body class="min-h-screen flex flex-col">
 
-  <!-- PIN-Sperrbildschirm -->
-  <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl text-center">
-      <div class="text-4xl mb-3">🔒</div>
-      <h2 id="pin-title" class="text-xl font-bold text-white mb-1">Dorfcafé Tirol • Zugangsschutz</h2>
-      <p id="pin-subtitle" class="text-xs text-slate-400 mb-5">Bitte gib deine 4- bis 6-stellige PIN ein.</p>
+<!-- 1. PIN-SPERRBILDSCHIRM -->
+<div id="pin-lock-screen" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-7 text-center text-white">
+    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-3xl">🔒</div>
+    <h2 id="pin-title" class="text-xl font-extrabold tracking-tight mb-1">Dorfcafé Tirol • Zugangsschutz</h2>
+    <p id="pin-subtitle" class="text-xs text-slate-400 mb-6">Bitte gib deine 4- bis 6-stellige PIN ein.</p>
+    <div class="space-y-3 mb-5">
       <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-        class="w-full text-center text-2xl tracking-[0.5em] bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white mb-3 focus:outline-none focus:border-teal-400" />
-      <p id="pin-error" class="text-xs text-rose-400 min-h-[1.25rem] mb-2"></p>
-      <button id="pin-submit-btn" type="button"
-        class="w-full bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold py-3 rounded-xl transition">
-        Entsperren
-      </button>
-      <div class="mt-4 flex items-center justify-center gap-4 text-xs">
-        <button id="pin-reset-btn" type="button" class="text-slate-400 hover:text-slate-200 underline">
-          PIN zurücksetzen
-        </button>
-        <button id="pin-bypass-btn" type="button" class="text-amber-400 hover:text-amber-300 underline">
-          Ohne PIN öffnen
-        </button>
+        class="w-full text-center text-2xl tracking-[0.5em] font-extrabold bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-2xl py-3.5 px-4 text-white outline-none"
+        onkeydown="if(event.key==='Enter') handlePinSubmit()">
+      <input id="pin-confirm-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN wiederholen"
+        class="hidden w-full text-center text-xl tracking-[0.4em] font-bold bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-2xl py-3 px-4 text-white outline-none"
+        onkeydown="if(event.key==='Enter') handlePinSubmit()">
+      <p id="pin-error" class="text-xs text-rose-400 font-semibold hidden"></p>
+      <p id="pin-storage-warn" class="text-[11px] text-amber-300 font-semibold hidden"></p>
+    </div>
+    <button type="button" onclick="handlePinSubmit()" id="pin-submit-btn"
+      class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold py-3.5 rounded-2xl text-sm shadow-lg transition">
+      Entsperren
+    </button>
+    <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+      <span>Auto-Sync & 4-Blatt Google Sheets Integration</span>
+      <button type="button" onclick="resetPinPrompt()" class="text-slate-400 hover:text-white underline">PIN zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast-Nachrichten -->
+<div id="toast-container" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+<!-- Warnbanner falls lokal geöffnet -->
+<div id="local-protocol-warning" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-xs font-extrabold text-center shadow-md">
+  ⚠️ Achtung: Du hast die App lokal über <code>content://</code> oder <code>file://</code> geöffnet! Bitte nutze immer deine gehostete URL, damit Daten dauerhaft gespeichert bleiben.
+</div>
+
+<!-- 2. KOPFLEISTE -->
+<header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-emerald-500/20 text-emerald-400 rounded-xl border border-emerald-500/30 flex items-center justify-center text-xl font-bold">☕</div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Dorfcafé Tirol</h1>
+          <span id="sync-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-400">Lokal</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Galerie-Fix</span>
+        </div>
+        <p class="text-[11px] text-slate-400">Lieferscheine, Rechnungen, Bestellzettel & Inventar</p>
       </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="pullAllFromGoogleSheets(false)" id="header-pull-btn"
+        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
+        <span>⬇️ Laden</span>
+      </button>
+      <button type="button" onclick="syncToGoogleSheets(false)" id="header-sync-btn"
+        class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition">
+        <span>☁️ Sync jetzt</span>
+      </button>
+      <button type="button" onclick="openBackupModal()"
+        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+        <span>💾 Backup & Setup</span>
+      </button>
+      <button type="button" onclick="lockApp()" title="App sperren"
+        class="bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-slate-300 px-3 py-2.5 rounded-xl text-xs font-bold transition">
+        🔒
+      </button>
     </div>
   </div>
 
-  <!-- Haupt-App -->
-  <div id="main-app" class="hidden max-w-5xl mx-auto p-4 pb-16">
-    <header class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-slate-800 pb-4">
+  <!-- Navigation Tabs -->
+  <nav class="bg-slate-950/70 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar gap-1 py-1.5">
+      <button type="button" onclick="switchTab('deliveries')" id="tab-btn-deliveries" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950">
+        <span>🚚 Lieferscheine</span> <span id="badge-deliveries" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-950/20 font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="switchTab('invoices')" id="tab-btn-invoices" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>🧾 Rechnungen</span> <span id="badge-invoices" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="switchTab('alerts')" id="tab-btn-alerts" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>⚠️ Preis-Alarm</span> <span id="badge-alerts" class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-300 font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>📦 Inventar</span> <span id="badge-inventory" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="switchTab('orderlist')" id="tab-btn-orderlist" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>📝 Bestellzettel</span> <span id="badge-orderlist" class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300 font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="switchTab('compare')" id="tab-btn-compare" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>📈 Preisvergleich</span>
+      </button>
+      <button type="button" onclick="switchTab('costs')" id="tab-btn-costs" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>🏦 Tresor & Fixkosten</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<datalist id="inventory-datalist"></datalist>
+
+<!-- 3. HAUPTBEREICH -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+  <!-- TAB 1: LIEFERSCHEINE -->
+  <section id="tab-deliveries" class="tab-panel space-y-6">
+    <div id="empties-summary-banner" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/40">v14-galerie-fix</span>
-        </div>
-        <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
+        <span class="text-xs font-extrabold text-blue-950">🍺 Offener Leergut-Saldo (alle Lieferscheine)</span>
+        <p id="empties-summary-text" class="text-[11px] text-blue-800 font-semibold mt-0.5"></p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          Sheets: nicht verbunden
-        </span>
-        <button id="load-sheet-btn" type="button"
-          class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
-          Aus Sheet laden
-        </button>
-        <button id="lock-app-btn" type="button"
-          class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg">
-          Sperren
-        </button>
-      </div>
-    </header>
+      <span id="empties-summary-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white"></span>
+    </div>
 
-    <!-- Navigation Tabs -->
-    <nav id="tab-nav" class="flex flex-wrap gap-2 mb-6">
-      <button type="button" data-tab="scanner" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950">
-        📷 Scanner
-      </button>
-      <button type="button" data-tab="belege" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-        🧾 Belege &amp; Rechnungen
-      </button>
-      <button type="button" data-tab="pfand" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-        📦 Kistenpfand
-      </button>
-      <button type="button" data-tab="inventar" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-        📊 Inventar
-      </button>
-      <button type="button" data-tab="einstellungen" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-        ⚙️ Einstellungen
-      </button>
-    </nav>
-
-    <!-- Tab 1: Scanner -->
-    <section id="tab-scanner" class="tab-panel space-y-5">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <h2 class="text-lg font-semibold mb-1">Beleg fotografieren oder aus Galerie wählen</h2>
-        <p class="text-xs text-slate-400 mb-4">
-          Läuft über dein Google-Apps-Script-Backend (Proxy) und überträgt beim Speichern ins passende Google-Sheet-Blatt (<strong>Lieferscheine</strong> oder <strong>Rechnungen</strong>).
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 mb-4">
-          <label class="cursor-pointer bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
-            <span>📸 Foto aufnehmen</span>
-            <input id="receipt-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
-          <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
-            <span>🖼️ Aus Galerie / Datei</span>
-            <input id="receipt-gallery-input" type="file" accept="image/*,application/pdf" class="hidden" />
-          </label>
-          <button id="analyze-btn" type="button" disabled
-            class="bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">
-            Mit Gemini auslesen
-          </button>
-        </div>
-
-        <div id="preview-wrap" class="hidden mb-4">
-          <img id="receipt-preview" alt="Beleg Vorschau" class="max-h-72 rounded-xl border border-slate-700" />
-        </div>
-
-        <p id="scan-status" class="text-xs text-slate-300 min-h-[1.25rem]"></p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-semibold">Erkannte Daten prüfen &amp; speichern</h3>
-          <div class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl p-1">
-            <button type="button" id="doctype-receipt-btn" data-doctype="receipt"
-              class="doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500 text-slate-950">
-              📄 Lieferschein
-            </button>
-            <button type="button" id="doctype-invoice-btn" data-doctype="invoice"
-              class="doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
-              💶 Rechnung
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Lieferant</label>
-            <input id="doc-supplier" type="text" placeholder="z. B. Nägele, Schnitzer, Raffl"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Datum</label>
-            <input id="doc-date" type="date"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label id="doc-number-label" class="block text-xs text-slate-400 mb-1">Belegnummer</label>
-            <input id="doc-number" type="text" placeholder="z. B. LS-12345"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label id="doc-crates-label" class="block text-xs text-slate-400 mb-1">Kisten / Pfand-Hinweis</label>
-            <input id="doc-crates" type="text" placeholder="z. B. 2 Kisten geliefert"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          </div>
-        </div>
-
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-300">Positionen</span>
-            <button id="add-item-row-btn" type="button" class="text-xs text-teal-400 hover:underline">+ Zeile hinzufügen</button>
-          </div>
-          <div id="items-container" class="space-y-2"></div>
+          <h2 class="text-lg font-extrabold text-slate-900">Neuen Lieferschein erfassen</h2>
+          <p class="text-xs text-slate-500">KI erkennt auch handschriftliches Leergut (retour / mitgenommen). Vor dem Speichern kurz prüfen!</p>
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-          <div class="text-sm">
-            Gesamtbetrag: <strong id="doc-total-display" class="text-teal-400">0,00 €</strong>
-          </div>
-          <button id="save-doc-btn" type="button"
-            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
-            Als Lieferschein speichern &amp; senden
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
+            <span>📸 Foto scannen</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="runOcrScan(event, 'delivery')">
+          </label>
+          <label class="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+            <span>🖼️ Galerie / PDF</span>
+            <input type="file" accept="image/*,application/pdf" class="hidden" onchange="runOcrScan(event, 'delivery')">
+          </label>
         </div>
       </div>
-    </section>
 
-    <!-- Tab 2: Belege & Rechnungen -->
-    <section id="tab-belege" class="tab-panel hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-semibold">Gespeicherte Belege &amp; Rechnungen</h2>
-          <div class="flex items-center gap-2">
-            <button type="button" data-filter="all" class="belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-500 text-slate-950">
-              Alle
-            </button>
-            <button type="button" data-filter="receipt" class="belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-              📄 Lieferscheine
-            </button>
-            <button type="button" data-filter="invoice" class="belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-              💶 Rechnungen
-            </button>
-          </div>
+      <div id="ocr-box-delivery" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="ocr-status-delivery" class="text-xs font-extrabold text-amber-950"></span>
+          <button type="button" onclick="document.getElementById('ocr-raw-delivery').classList.toggle('hidden')" class="text-[11px] font-bold underline text-amber-800">KI-Daten ein-/ausblenden</button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="py-2 pr-3">Typ</th>
-                <th class="py-2 pr-3">Datum</th>
-                <th class="py-2 pr-3">Lieferant</th>
-                <th class="py-2 pr-3">Beleg- / Re.-Nr.</th>
-                <th class="py-2 pr-3">Positionen</th>
-                <th class="py-2 pr-3">Summe</th>
-                <th class="py-2">Sheet-Sync</th>
-              </tr>
-            </thead>
-            <tbody id="belege-tbody" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
+        <textarea id="ocr-raw-delivery" rows="4" readonly class="hidden w-full rounded-xl border border-amber-300 bg-white p-2.5 text-[11px] font-mono text-slate-700"></textarea>
       </div>
-    </section>
 
-    <!-- Tab 3: Kistenpfand -->
-    <section id="tab-pfand" class="tab-panel hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-semibold">Kistenpfand-Übersicht</h2>
-        <div class="flex flex-wrap gap-2">
-          <input id="pfand-supplier" type="text" placeholder="Lieferant" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="pfand-count" type="number" placeholder="Anzahl (+ / -)" class="w-36 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <button id="pfand-add-btn" type="button" class="bg-teal-500 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">Buchen</button>
-        </div>
-        <div id="pfand-list" class="space-y-2 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- Tab 4: Inventar -->
-    <section id="tab-inventar" class="tab-panel hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-semibold">Inventarliste</h2>
-            <p class="text-xs text-slate-400">Mit Gebindegröße (z. B. 24) zur automatischen Umrechnung von Kistenpreisen auf den Flaschen-/Stückpreis.</p>
-          </div>
-          <div class="text-sm">
-            Inventarwert: <strong id="inv-total-display" class="text-teal-400">0,00 €</strong>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
-          <input id="inv-name" type="text" placeholder="Artikel (z. B. FORST 00)"
-            class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="inv-unit" type="text" placeholder="Einheit (0,33L, 30L)"
-            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="inv-qty" type="number" step="0.1" placeholder="Stück / Menge"
-            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="inv-unit-price" type="number" step="0.01" placeholder="Kisten-/Stückpreis €"
-            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="inv-pack-size" type="number" min="1" step="1" placeholder="Gebindegröße (z. B. 24)"
-            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs text-slate-400 space-x-3">
-            <span>Flaschen-/Stückpreis: <strong id="inv-preview-unit-price" class="text-amber-300">0,00 €</strong></span>
-            <span>Vorschau Gesamt (€): <strong id="inv-preview-total" class="text-slate-200">0,00 €</strong></span>
-          </div>
-          <button id="inv-add-btn" type="button"
-            class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">
-            Artikel speichern
-          </button>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="py-2 pr-3">Artikel</th>
-                <th class="py-2 pr-3">Einheit</th>
-                <th class="py-2 pr-3">Stück</th>
-                <th class="py-2 pr-3">Flaschen-/Stückpreis</th>
-                <th class="py-2 pr-3">Gebinde / Hinweis</th>
-                <th class="py-2 pr-3">Gesamt (€)</th>
-                <th class="py-2 text-right">Aktion</th>
-              </tr>
-            </thead>
-            <tbody id="inv-tbody" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab 5: Einstellungen -->
-    <section id="tab-einstellungen" class="tab-panel hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 max-w-2xl">
-        <h2 class="text-lg font-semibold">Einstellungen &amp; Verbindungen</h2>
-
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Google Sheets Web-App-URL (Apps Script /exec)</label>
-          <input id="setting-sheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferant</label>
+          <select id="del-supplier" onchange="toggleNaegeleBox()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
+            <option value="Nägele">Nägele (Getränke & Leergut)</option>
+            <option value="Schnitzer">Schnitzer</option>
+            <option value="Raffl">Raffl</option>
+            <option value="Back Magic">Back Magic</option>
+            <option value="Meinl">Julius Meinl (Kaffee)</option>
+            <option value="Bepa">Bepa</option>
+            <option value="Vioropa">Vioropa</option>
+            <option value="Pirpamer">Pirpamer</option>
+            <option value="Sonstiger">Sonstiger Lieferant</option>
+          </select>
         </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="save-settings-btn" type="button"
-            class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
-            Einstellungen speichern
-          </button>
-          <button id="clear-pin-btn" type="button"
-            class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2.5 rounded-xl text-sm">
-            PIN löschen
-          </button>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferdatum</label>
+          <input id="del-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold">
         </div>
-        <p id="settings-status" class="text-xs text-emerald-400 min-h-[1rem]"></p>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferschein-Nr.</label>
+          <input id="del-docno" type="text" placeholder="z. B. LS-2026-481" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold">
+        </div>
       </div>
-    </section>
+
+      <div id="naegele-empties-box" class="mb-4 p-4 rounded-2xl bg-blue-50/80 border border-blue-200">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- & Kisten-Kontrolle (gedruckt & handschriftlich)</span>
+          <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Pfand-Saldo: 0,00 €</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Volle Kisten/Fässer geliefert</label>
+            <input id="del-crates-in" type="number" min="0" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Leere Kisten/Fässer retour</label>
+            <input id="del-crates-out" type="number" min="0" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Pfand pro Kiste (€)</label>
+            <input id="del-crate-fee" type="number" step="0.10" value="3.50" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Fässer (KEG) Notiz</label>
+            <input id="del-kegs-diff" type="text" placeholder="z. B. -2 KEG" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 mb-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700">Gelieferte Artikel (inkl. optionalem Rabatt %)</span>
+          <button type="button" onclick="addDocItemRow('del-items-list')" class="text-xs font-extrabold text-emerald-700 hover:text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">+ Artikelzeile</button>
+        </div>
+        <div id="del-items-list" class="space-y-2"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <input id="del-add-stock" type="checkbox" checked class="rounded text-emerald-600 w-4 h-4">
+          <span>Mengen automatisch ins Keller-Inventar zubuchen</span>
+        </label>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <span class="block text-[10px] text-slate-500 font-bold uppercase">Gesamtsumme Netto</span>
+            <span id="del-total-display" class="text-lg font-extrabold text-slate-900">0,00 €</span>
+          </div>
+          <button type="button" onclick="saveDelivery()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition">✅ Lieferschein speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <h3 class="text-base font-extrabold text-slate-900 mb-3">Erfasste Lieferscheine</h3>
+      <div id="deliveries-history" class="space-y-2.5"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: RECHNUNGEN -->
+  <section id="tab-invoices" class="tab-panel hidden space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Rechnung prüfen & buchen</h2>
+          <p class="text-xs text-slate-500">Erkennt Belegzeilen inkl. Rabatt %, prüft Preise & synct automatisch.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
+            <span>📸 Rechnung scannen</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="runOcrScan(event, 'invoice')">
+          </label>
+          <label class="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+            <span>🖼️ Galerie / PDF</span>
+            <input type="file" accept="image/*,application/pdf" class="hidden" onchange="runOcrScan(event, 'invoice')">
+          </label>
+        </div>
+      </div>
+
+      <div id="ocr-box-invoice" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="ocr-status-invoice" class="text-xs font-extrabold text-amber-950"></span>
+          <button type="button" onclick="document.getElementById('ocr-raw-invoice').classList.toggle('hidden')" class="text-[11px] font-bold underline text-amber-800">KI-Daten ein-/ausblenden</button>
+        </div>
+        <textarea id="ocr-raw-invoice" rows="4" readonly class="hidden w-full rounded-xl border border-amber-300 bg-white p-2.5 text-[11px] font-mono text-slate-700"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferant</label>
+          <select id="inv-supplier" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
+            <option value="Nägele">Nägele</option>
+            <option value="Schnitzer">Schnitzer</option>
+            <option value="Raffl">Raffl</option>
+            <option value="Back Magic">Back Magic</option>
+            <option value="Meinl">Julius Meinl</option>
+            <option value="Bepa">Bepa</option>
+            <option value="Vioropa">Vioropa</option>
+            <option value="Pirpamer">Pirpamer</option>
+            <option value="Sonstiger">Sonstiger Lieferant</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Rechnungsdatum</label>
+          <input id="inv-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Rechnungs-Nr.</label>
+          <input id="inv-docno" type="text" placeholder="z. B. RE-2026-902" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold">
+        </div>
+      </div>
+
+      <div class="space-y-2 mb-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700">Rechnungspositionen (Netto-Preisvergleich nach Rabatt)</span>
+          <button type="button" onclick="addDocItemRow('inv-items-list')" class="text-xs font-extrabold text-blue-700 hover:text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">+ Position hinzufügen</button>
+        </div>
+        <div id="inv-items-list" class="space-y-2"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+        <span class="text-xs text-slate-500">Jede Preisabweichung &gt; 1 % wird automatisch im Tab <strong>Preis-Alarm</strong> protokolliert.</span>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <span class="block text-[10px] text-slate-500 font-bold uppercase">Rechnungsbetrag Netto</span>
+            <span id="inv-total-display" class="text-lg font-extrabold text-slate-900">0,00 €</span>
+          </div>
+          <button type="button" onclick="saveInvoice()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition">🧾 Rechnung prüfen & speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <h3 class="text-base font-extrabold text-slate-900 mb-3">Geprüfte Rechnungen</h3>
+      <div id="invoices-history" class="space-y-2.5"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PREIS-ALARM -->
+  <section id="tab-alerts" class="tab-panel hidden space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">⚠️ Preis-Alarm & Preiserhöhungen</h2>
+          <p class="text-xs text-slate-500">Automatisch erkannte Preissteigerungen bei Lieferantenrechnungen im Vergleich zu deinen Referenzpreisen.</p>
+        </div>
+        <button type="button" onclick="clearResolvedAlerts()" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 px-3.5 py-2 rounded-xl">Erledigte ausblenden</button>
+      </div>
+      <div id="alerts-list" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: INVENTAR -->
+  <section id="tab-inventory" class="tab-panel hidden space-y-6">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <span class="text-[11px] font-bold text-slate-500 uppercase">Artikel gesamt</span>
+        <div id="kpi-inv-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <span class="text-[11px] font-bold text-slate-500 uppercase">Bestand Oben (Bar)</span>
+        <div id="kpi-inv-bar" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <span class="text-[11px] font-bold text-slate-500 uppercase">Bestand Unten (Keller)</span>
+        <div id="kpi-inv-keller" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <span class="text-[11px] font-bold text-slate-500 uppercase">Warenwert Netto</span>
+        <div id="kpi-inv-value" class="text-2xl font-extrabold text-slate-900 mt-1">0,00 €</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <input id="inv-search" type="text" oninput="renderInventory()" placeholder="🔍 Artikel oder Lieferant suchen..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm font-semibold w-full sm:w-64">
+          <select id="inv-filter-supplier" onchange="renderInventory()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-semibold bg-white">
+            <option value="">Alle Lieferanten</option>
+            <option value="Nägele">Nägele</option>
+            <option value="Schnitzer">Schnitzer</option>
+            <option value="Raffl">Raffl</option>
+            <option value="Back Magic">Back Magic</option>
+            <option value="Meinl">Meinl</option>
+            <option value="Bepa">Bepa</option>
+            <option value="Vioropa">Vioropa</option>
+            <option value="Pirpamer">Pirpamer</option>
+          </select>
+        </div>
+        <button type="button" onclick="toggleAddInventoryForm()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">+ Neuer Artikel</button>
+      </div>
+
+      <div id="add-inv-form" class="hidden mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <h3 class="text-xs font-extrabold text-slate-800 uppercase mb-3">Neuen Inventar-Artikel anlegen</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+          <input id="new-inv-name" type="text" placeholder="Artikelbezeichnung *" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+          <select id="new-inv-supplier" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+            <option value="Nägele">Nägele</option>
+            <option value="Schnitzer">Schnitzer</option>
+            <option value="Raffl">Raffl</option>
+            <option value="Back Magic">Back Magic</option>
+            <option value="Meinl">Meinl</option>
+            <option value="Bepa">Bepa</option>
+            <option value="Vioropa">Vioropa</option>
+            <option value="Pirpamer">Pirpamer</option>
+          </select>
+          <input id="new-inv-cat" type="text" placeholder="Kategorie (z. B. Bier)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+          <input id="new-inv-unit" type="text" placeholder="Einheit (z. B. Flasche / Fass)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+          <input id="new-inv-price" type="number" step="0.01" placeholder="EK-Preis (€)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500">Flaschen/Stk pro Kiste</label>
+            <input id="new-inv-per-crate" type="number" value="12" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500">Startbestand Bar (Oben)</label>
+            <input id="new-inv-bar" type="number" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500">Startbestand Keller (Unten)</label>
+            <input id="new-inv-keller" type="number" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+          </div>
+          <div class="flex items-end justify-end gap-2">
+            <button type="button" onclick="toggleAddInventoryForm()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-300">Abbrechen</button>
+            <button type="button" onclick="addInventoryItem()" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-500">Artikel speichern</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+              <th class="py-2.5 px-2">Artikel / Lieferant</th>
+              <th class="py-2.5 px-2 text-center">Oben (Bar)</th>
+              <th class="py-2.5 px-2 text-center">Unten (Keller)</th>
+              <th class="py-2.5 px-2 text-right">Gesamt</th>
+              <th class="py-2.5 px-2 text-right">EK-Preis</th>
+              <th class="py-2.5 px-2 text-right">Wert</th>
+              <th class="py-2.5 px-2 text-right">Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DIGITALER BESTELLZETTEL -->
+  <section id="tab-orderlist" class="tab-panel hidden space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">📝 Digitaler Bestellzettel</h2>
+          <p class="text-xs text-slate-500">100 % offline im Keller nutzbar. Nur Produkte mit Menge &gt; 0 werden in die Bestellung kopiert.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="toggleOrderOnlySelected()" id="order-filter-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-300">Nur ausgewählte anzeigen</button>
+          <button type="button" onclick="clearOrderList()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs px-3.5 py-2 rounded-xl border border-rose-200">Zettel leeren</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <select id="order-supplier" onchange="renderOrderList()" class="rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-white">
+          <option value="Nägele">Nägele</option>
+          <option value="Schnitzer">Schnitzer</option>
+          <option value="Raffl">Raffl</option>
+          <option value="Back Magic">Back Magic</option>
+          <option value="Meinl">Julius Meinl</option>
+          <option value="Bepa">Bepa</option>
+          <option value="Vioropa">Vioropa</option>
+          <option value="Pirpamer">Pirpamer</option>
+          <option value="Sonstiger">Sonstiger</option>
+        </select>
+        <input id="order-search" type="text" oninput="renderOrderList()" placeholder="🔍 Artikel auf diesem Zettel suchen..." class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold">
+      </div>
+
+      <div id="order-items-container" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden"></div>
+
+      <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+        <span class="block text-xs font-extrabold text-amber-950">+ Neues Produkt hinzufügen (noch auf keiner Rechnung)</span>
+        <div class="flex flex-wrap gap-2">
+          <input id="order-custom-name" type="text" placeholder="z. B. 1x Kiste Sonderbier / Servietten" class="flex-1 min-w-[180px] rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold">
+          <input id="order-custom-qty" type="number" min="1" value="1" class="w-20 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-center">
+          <button type="button" onclick="addCustomOrderItem()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl">Hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-400">Vorschau (nur ausgewählte Produkte)</span>
+          <button type="button" onclick="copyOrderText()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm">📋 Bestellung kopieren (WhatsApp / E-Mail)</button>
+        </div>
+        <pre id="order-preview-text" class="text-xs font-mono whitespace-pre-wrap text-slate-200 bg-slate-950/60 p-3 rounded-xl border border-slate-800"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: VORJAHRES-PREISVERGLEICH -->
+  <section id="tab-compare" class="tab-panel hidden space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">📈 Preisvergleich (z. B. Vorjahr vs. Heute)</h2>
+        <p class="text-xs text-slate-500">Hake links ältere Rechnungen (Zeitraum A) und rechts neuere Rechnungen (Zeitraum B) an. Gratisware (0,00 €) wird automatisch ignoriert.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+          <span class="block text-xs font-extrabold text-slate-800 uppercase">Zeitraum A (Alt – z. B. Dez 2025)</span>
+          <div id="compare-list-a" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-2">
+          <span class="block text-xs font-extrabold text-blue-950 uppercase">Zeitraum B (Neu – z. B. Dez 2026)</span>
+          <div id="compare-list-b" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+      <div class="overflow-x-auto pt-2">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+              <th class="py-2 px-2">Artikel</th>
+              <th class="py-2 px-2 text-right">Ø Preis Alt (A)</th>
+              <th class="py-2 px-2 text-right">Ø Preis Neu (B)</th>
+              <th class="py-2 px-2 text-right">Differenz €</th>
+              <th class="py-2 px-2 text-right">Differenz %</th>
+            </tr>
+          </thead>
+          <tbody id="compare-results-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: TRESOR & FIXKOSTEN -->
+  <section id="tab-costs" class="tab-panel hidden space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">🔐 Tresor- & Wechselgeld-Bestand</h2>
+        <p class="text-xs text-slate-500 mb-4">Aktueller Bargeldbestand im Tresor und in der Café-Kasse (wird in Google Sheets gesichert).</p>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <span class="block text-xs font-bold text-slate-500">Tresor Hauptbestand (€)</span>
+              <span class="text-[11px] text-slate-400">Scheine & Rollen</span>
+            </div>
+            <input id="vault-main" type="number" step="0.01" onchange="saveVault()" class="w-32 text-right font-extrabold text-base rounded-xl border border-slate-300 px-3 py-2 bg-white">
+          </div>
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <span class="block text-xs font-bold text-slate-500">Kassenlade Wechselgeld (€)</span>
+              <span class="text-[11px] text-slate-400">Münzen & Kleingeld Bar</span>
+            </div>
+            <input id="vault-register" type="number" step="0.01" onchange="saveVault()" class="w-32 text-right font-extrabold text-base rounded-xl border border-slate-300 px-3 py-2 bg-white">
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-900 uppercase">Gesamt Bargeld (Tresor + Kasse)</span>
+            <span id="vault-total-display" class="text-xl font-extrabold text-emerald-700">0,00 €</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">📊 Fixkosten Dorfcafé Tirol</h2>
+            <p class="text-xs text-slate-500">Miete, Strom/Klima, Personal, Versicherungen & Abos.</p>
+          </div>
+          <div class="text-right">
+            <span class="block text-[10px] font-bold text-slate-400 uppercase">Monatlich gesamt</span>
+            <span id="costs-monthly-total" class="text-base font-extrabold text-rose-600">0,00 €</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4">
+          <input id="cost-label" type="text" placeholder="Bezeichnung (z. B. Strom)" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+          <input id="cost-amount" type="number" step="0.01" placeholder="Betrag (€)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+          <select id="cost-cycle" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white">
+            <option value="Monatlich">Monatlich</option>
+            <option value="Vierteljährlich">Vierteljährlich</option>
+            <option value="Jährlich">Jährlich</option>
+          </select>
+        </div>
+        <button type="button" onclick="addCostItem()" class="w-full mb-4 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-2.5 rounded-xl transition">+ Fixkosten-Position hinzufügen</button>
+        <div id="costs-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 4. MODAL: BACKUP & GOOGLE SHEETS -->
+<div id="backup-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <h3 class="text-base font-extrabold text-slate-900">☁️ Google Sheets Sync & Datensicherung</h3>
+      <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+    <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
+      <div>
+        <label class="block text-xs font-extrabold text-blue-950">Google Apps Script Web-App-URL</label>
+        <p class="text-[11px] text-blue-800">Verbindet alle 4 Tabellenblätter (<code>Inventar</code>, <code>Lieferscheine</code>, <code>Rechnungen</code>, <code>Fixkosten_Tresor</code>).</p>
+      </div>
+      <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-blue-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900">
+      <label class="flex items-center gap-2 text-xs font-bold text-blue-950 cursor-pointer pt-1">
+        <input id="auto-sync-checkbox" type="checkbox" checked onchange="toggleAutoSync()" class="rounded text-blue-600 w-4 h-4">
+        <span>Automatischer Hintergrund-Sync bei jeder Änderung aktiv</span>
+      </label>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="saveGasUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl">URL speichern & hochladen</button>
+        <button type="button" onclick="pullAllFromGoogleSheets(false)" class="bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-xs px-3.5 py-2 rounded-xl">⬇️ Alle 4 Blätter aus Tabelle laden</button>
+      </div>
+      <p id="last-sync-info" class="text-[11px] text-blue-700 font-semibold"></p>
+    </div>
+    <div class="space-y-2">
+      <span class="block text-xs font-extrabold text-slate-800">Lokale Sicherungskopie (JSON)</span>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="exportJsonBackup()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl">📥 Backup-Datei speichern</button>
+        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-300">
+          📤 Backup wiederherstellen
+          <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)">
+        </label>
+      </div>
+    </div>
+    <div class="pt-3 border-t border-slate-200 flex justify-end">
+      <button type="button" onclick="closeBackupModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs px-5 py-2.5 rounded-xl">Schließen</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    const memoryStorage = new Map();
-    const Store = {
-      get(key, fallback) {
-        try {
-          const raw = window.localStorage.getItem(key);
-          if (raw === null) return memoryStorage.has(key) ? memoryStorage.get(key) : fallback;
-          return JSON.parse(raw);
-        } catch {
-          return memoryStorage.has(key) ? memoryStorage.get(key) : fallback;
-        }
-      },
-      set(key, value) {
-        memoryStorage.set(key, value);
-        try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}
-      },
-      remove(key) {
-        memoryStorage.delete(key);
-        try { window.localStorage.removeItem(key); } catch {}
+<!-- 5. MODAL: OFFLINE-ZÄHLRECHNER -->
+<div id="crate-calc-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-900">🧮 Offline-Zählrechner</h3>
+        <p id="crate-calc-item-name" class="text-[11px] font-bold text-slate-500"></p>
+      </div>
+      <button type="button" onclick="closeCrateCalc()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-1">Kisten</label>
+        <input id="cc-crates" type="number" min="0" value="0" oninput="updateCrateCalcPreview()" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center font-extrabold text-base">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-1">Fl. / Kiste</label>
+        <input id="cc-per-crate" type="number" min="1" value="12" oninput="updateCrateCalcPreview()" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center font-extrabold text-base bg-slate-50">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-500 mb-1">+ Einzelfl.</label>
+        <input id="cc-singles" type="number" min="0" value="0" oninput="updateCrateCalcPreview()" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center font-extrabold text-base">
+      </div>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-center">
+      <span class="block text-[10px] font-bold text-blue-700 uppercase">Ergebnis für Keller-Bestand</span>
+      <span id="cc-total-preview" class="text-2xl font-extrabold text-blue-950">0</span>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" onclick="closeCrateCalc()" class="flex-1 bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl">Abbrechen</button>
+      <button type="button" onclick="applyCrateCalc()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs py-2.5 rounded-xl">In Keller übernehmen</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. JAVASCRIPT LOGIK -->
+<script>
+  const STORAGE_KEY = 'dorfcafe_tirol_app_v2';
+  const LEGACY_STORAGE_KEY = 'dorfcafe_tirol_app_v1';
+  const PIN_STORAGE_KEY = 'dorfcafe_tirol_pin_v1';
+  const memoryStorage = {};
+  let storageBlocked = false;
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      storageBlocked = true;
+      return memoryStorage[key] || null;
+    }
+  }
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      return true;
+    } catch (e) {
+      storageBlocked = true;
+      memoryStorage[key] = value;
+      return false;
+    }
+  }
+  function safeRemoveStorage(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (e) {
+      storageBlocked = true;
+      delete memoryStorage[key];
+    }
+  }
+
+  let autoSyncTimer = null;
+  let isSyncing = false;
+  let crateCalcTargetId = null;
+  let orderOnlySelected = false;
+  let compareSelectedA = new Set();
+  let compareSelectedB = new Set();
+
+  let appState = {
+    gasUrl: '',
+    autoSync: true,
+    lastSyncAt: '',
+    orderDraft: {},
+    orderCustom: {},
+    inventory: [
+      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
+      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
+    ],
+    deliveries: [],
+    invoices: [],
+    alerts: [],
+    costs: [
+      { id: 'COST-1', area: 'Lokal', label: 'Miete & Betriebskosten Café', amount: 1450, cycle: 'Monatlich', note: '' },
+      { id: 'COST-2', area: 'Energie', label: 'Strom & Klimaanlage Buderus', amount: 280, cycle: 'Monatlich', note: '' }
+    ],
+    vault: { main: 1200, register: 350 }
+  };
+
+  function initApp() {
+    if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+      document.getElementById('local-protocol-warning').classList.remove('hidden');
+    }
+    try {
+      const saved = safeGetStorage(STORAGE_KEY) || safeGetStorage(LEGACY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        appState = { ...appState, ...parsed };
+        if (typeof appState.autoSync !== 'boolean') appState.autoSync = true;
+        if (!appState.orderDraft) appState.orderDraft = {};
+        if (!appState.orderCustom) appState.orderCustom = {};
       }
-    };
-
-    const pinScreen = document.getElementById("pin-lock-screen");
-    const mainApp = document.getElementById("main-app");
-    const pinTitle = document.getElementById("pin-title");
-    const pinSubtitle = document.getElementById("pin-subtitle");
-    const pinInput = document.getElementById("pin-input");
-    const pinError = document.getElementById("pin-error");
-    const pinSubmitBtn = document.getElementById("pin-submit-btn");
-    const pinResetBtn = document.getElementById("pin-reset-btn");
-    const pinBypassBtn = document.getElementById("pin-bypass-btn");
-
-    function clearPinKeys() {
-      Store.remove("dc_pin");
-      Store.remove("dc_pin_hash");
+    } catch (e) {
+      console.error('Fehler beim Laden:', e);
     }
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('del-date').value = today;
+    document.getElementById('inv-date').value = today;
+    addDocItemRow('del-items-list');
+    addDocItemRow('inv-items-list');
+    setupPinScreen();
+    renderAll();
+    updateSyncPill();
+  }
 
-    function updatePinUI() {
-      const savedPin = Store.get("dc_pin", null);
-      if (!savedPin) {
-        pinTitle.textContent = "Dorfcafé Tirol • Neue PIN festlegen";
-        pinSubtitle.textContent = "Lege eine 4- bis 6-stellige PIN fest (oder nutze „Ohne PIN öffnen“).";
-        pinSubmitBtn.textContent = "PIN speichern & starten";
-      } else {
-        pinTitle.textContent = "Dorfcafé Tirol • Zugangsschutz";
-        pinSubtitle.textContent = "Bitte gib deine 4- bis 6-stellige PIN ein.";
-        pinSubmitBtn.textContent = "Entsperren";
+  function saveState(triggerAutoSync = true) {
+    const ok = safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
+    if (!ok && storageBlocked) {
+      showToast('Hinweis: Browser-Speicher ist in dieser Vorschau eingeschränkt.', 'info');
+    }
+    updateBadges();
+    updateDatalist();
+    if (triggerAutoSync && appState.autoSync && appState.gasUrl) {
+      scheduleAutoSync();
+    }
+  }
+
+  function scheduleAutoSync() {
+    updateSyncPill('pending');
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => { syncToGoogleSheets(true); }, 1500);
+  }
+
+  function updateSyncPill(state = 'idle') {
+    const pill = document.getElementById('sync-status-pill');
+    if (!pill) return;
+    if (!appState.gasUrl) {
+      pill.textContent = 'Nur Lokal';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-400';
+      return;
+    }
+    if (state === 'syncing') {
+      pill.textContent = '⏳ Synct...';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-300';
+    } else if (state === 'pending') {
+      pill.textContent = '● Änderung...';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300';
+    } else if (state === 'error') {
+      pill.textContent = '⚠️ Sync-Fehler';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300';
+    } else {
+      pill.textContent = appState.autoSync ? '☁️ Auto-Sync' : '☁️ Verbunden';
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300';
+    }
+  }
+
+  // --- PIN-SPERRE (FIX: echte Speicherung) ---
+  function setupPinScreen() {
+    const savedPin = safeGetStorage(PIN_STORAGE_KEY);
+    const titleEl = document.getElementById('pin-title');
+    const subEl = document.getElementById('pin-subtitle');
+    const confirmEl = document.getElementById('pin-confirm-input');
+    const btnEl = document.getElementById('pin-submit-btn');
+    const warnEl = document.getElementById('pin-storage-warn');
+    if (storageBlocked) {
+      warnEl.textContent = 'Hinweis: Der lokale Browser-Speicher ist hier eingeschränkt (PIN gilt nur für diese Sitzung).';
+      warnEl.classList.remove('hidden');
+    } else {
+      warnEl.classList.add('hidden');
+    }
+    if (!savedPin) {
+      titleEl.textContent = 'Dorfcafé Tirol • Neue PIN festlegen';
+      subEl.textContent = 'Vergib beim ersten Start eine 4- bis 6-stellige Schutz-PIN.';
+      confirmEl.classList.remove('hidden');
+      btnEl.textContent = 'PIN speichern & starten';
+    } else {
+      titleEl.textContent = 'Dorfcafé Tirol • Zugangsschutz';
+      subEl.textContent = 'Bitte gib deine 4- bis 6-stellige PIN ein.';
+      confirmEl.classList.add('hidden');
+      btnEl.textContent = 'Entsperren';
+    }
+  }
+
+  function handlePinSubmit() {
+    const pinInput = document.getElementById('pin-input').value.trim();
+    const confirmInput = document.getElementById('pin-confirm-input').value.trim();
+    const errEl = document.getElementById('pin-error');
+    const savedPin = safeGetStorage(PIN_STORAGE_KEY);
+    errEl.classList.add('hidden');
+    if (!/^\d{4,6}$/.test(pinInput)) {
+      errEl.textContent = 'Bitte 4 bis 6 Ziffern eingeben.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (!savedPin) {
+      if (pinInput !== confirmInput) {
+        errEl.textContent = 'Die beiden PINs stimmen nicht überein.';
+        errEl.classList.remove('hidden');
+        return;
       }
+      safeSetStorage(PIN_STORAGE_KEY, pinInput);
+      unlockApp();
+      showToast('PIN erfolgreich eingerichtet!', 'success');
+    } else if (pinInput === savedPin) {
+      unlockApp();
+    } else {
+      errEl.textContent = 'Falsche PIN. Bitte erneut versuchen oder unten zurücksetzen.';
+      errEl.classList.remove('hidden');
     }
+  }
 
-    function unlockApp() {
-      pinScreen.classList.add("hidden");
-      mainApp.classList.remove("hidden");
-      pinError.textContent = "";
-      pinInput.value = "";
+  function unlockApp() {
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-confirm-input').value = '';
+    document.getElementById('pin-error').classList.add('hidden');
+    document.getElementById('pin-lock-screen').classList.add('hidden');
+    if (appState.gasUrl) {
+      pullAllFromGoogleSheets(true);
     }
+  }
 
-    pinSubmitBtn.addEventListener("click", () => {
-      const entered = pinInput.value.trim();
-      const savedPin = Store.get("dc_pin", null);
-      if (!savedPin) {
-        if (!/^\d{4,6}$/.test(entered)) {
-          pinError.textContent = "Bitte 4 bis 6 Ziffern eingeben.";
-          return;
-        }
-        Store.set("dc_pin", entered);
-        unlockApp();
-      } else if (entered === String(savedPin)) {
-        unlockApp();
-      } else {
-        pinError.textContent = "Falsche PIN – nutze „PIN zurücksetzen“ oder „Ohne PIN öffnen“.";
-        pinInput.value = "";
+  function lockApp() {
+    setupPinScreen();
+    document.getElementById('pin-lock-screen').classList.remove('hidden');
+  }
+
+  function resetPinPrompt() {
+    safeRemoveStorage(PIN_STORAGE_KEY);
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-confirm-input').value = '';
+    document.getElementById('pin-error').classList.add('hidden');
+    setupPinScreen();
+    showToast('PIN zurückgesetzt – bitte neue PIN zweimal eingeben.', 'info');
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.remove('bg-emerald-500', 'text-slate-950');
+      btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+    });
+    const activeBtn = document.getElementById('tab-btn-' + tabId);
+    activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+    activeBtn.classList.add('bg-emerald-500', 'text-slate-950');
+    if (tabId === 'orderlist') renderOrderList();
+    if (tabId === 'compare') renderCompare();
+  }
+
+  function addDocItemRow(containerId, prefill = {}) {
+    const container = document.getElementById(containerId);
+    const row = document.createElement('div');
+    row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 doc-item-row';
+    row.innerHTML = `
+      <input type="text" placeholder="Artikelname" value="${escapeHtml(prefill.name || '')}" class="col-span-12 sm:col-span-4 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white item-name" list="inventory-datalist">
+      <input type="number" step="0.01" placeholder="Menge" value="${prefill.qty != null ? prefill.qty : ''}" oninput="recalcDocTotals()" class="col-span-3 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-qty">
+      <input type="number" step="0.01" placeholder="Preis €" value="${prefill.price != null ? prefill.price : ''}" oninput="recalcDocTotals()" class="col-span-4 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-price" title="Einzelpreis Netto">
+      <input type="number" step="0.1" placeholder="Rab. %" value="${prefill.discount || ''}" oninput="recalcDocTotals()" class="col-span-2 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-discount" title="Rabatt / Sconto in %">
+      <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1">
+        <span class="text-xs font-extrabold text-slate-700 item-subtotal">0,00 €</span>
+        <button type="button" onclick="this.closest('.doc-item-row').remove(); recalcDocTotals();" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
+      </div>
+    `;
+    container.appendChild(row);
+    recalcDocTotals();
+  }
+
+  function collectDocItems(containerId) {
+    const rows = document.querySelectorAll(`#${containerId} .doc-item-row`);
+    const items = [];
+    rows.forEach(r => {
+      const name = r.querySelector('.item-name').value.trim();
+      const qty = parseFloat(r.querySelector('.item-qty').value) || 0;
+      const rawPrice = parseFloat(r.querySelector('.item-price').value) || 0;
+      const discount = parseFloat(r.querySelector('.item-discount').value) || 0;
+      const effectivePrice = rawPrice * (1 - discount / 100);
+      if (name && qty > 0) {
+        items.push({ name, qty, rawPrice, discount, price: Number(effectivePrice.toFixed(4)), total: qty * effectivePrice });
       }
     });
+    return items;
+  }
 
-    pinInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") pinSubmitBtn.click();
-    });
-
-    pinResetBtn.addEventListener("click", () => {
-      clearPinKeys();
-      updatePinUI();
-      pinError.textContent = "PIN gelöscht – jetzt neue PIN vergeben oder direkt öffnen.";
-      pinInput.value = "";
-    });
-
-    pinBypassBtn.addEventListener("click", unlockApp);
-
-    document.getElementById("lock-app-btn").addEventListener("click", () => {
-      mainApp.classList.add("hidden");
-      pinScreen.classList.remove("hidden");
-      updatePinUI();
-    });
-
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const tabPanels = document.querySelectorAll(".tab-panel");
-    tabBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        tabBtns.forEach(b => {
-          b.className = "tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700";
-        });
-        btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950";
-        tabPanels.forEach(p => p.classList.add("hidden"));
-        document.getElementById("tab-" + target).classList.remove("hidden");
-      });
-    });
-
-    let currentDocType = "receipt";
-    let currentBelegeFilter = "all";
-    const docTypeBtns = document.querySelectorAll(".doctype-btn");
-    const saveDocBtn = document.getElementById("save-doc-btn");
-    const docNumberLabel = document.getElementById("doc-number-label");
-    const docNumberInput = document.getElementById("doc-number");
-    const docCratesLabel = document.getElementById("doc-crates-label");
-    const docCratesInput = document.getElementById("doc-crates");
-
-    function setDocType(type) {
-      currentDocType = type === "invoice" ? "invoice" : "receipt";
-      docTypeBtns.forEach(btn => {
-        const active = btn.getAttribute("data-doctype") === currentDocType;
-        btn.className = active
-          ? (currentDocType === "invoice"
-              ? "doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950"
-              : "doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500 text-slate-950")
-          : "doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white";
-      });
-      if (currentDocType === "invoice") {
-        docNumberLabel.textContent = "Rechnungsnummer";
-        docNumberInput.placeholder = "z. B. RE-2026-001";
-        docCratesLabel.textContent = "Notiz / Preisabweichung";
-        docCratesInput.placeholder = "z. B. OK / Sconto prüfen";
-        saveDocBtn.textContent = "Als Rechnung speichern & senden";
-        saveDocBtn.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm";
-      } else {
-        docNumberLabel.textContent = "Belegnummer";
-        docNumberInput.placeholder = "z. B. LS-12345";
-        docCratesLabel.textContent = "Kisten / Pfand-Hinweis";
-        docCratesInput.placeholder = "z. B. 2 Kisten geliefert";
-        saveDocBtn.textContent = "Als Lieferschein speichern & senden";
-        saveDocBtn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm";
-      }
-    }
-
-    docTypeBtns.forEach(btn => {
-      btn.addEventListener("click", () => setDocType(btn.getAttribute("data-doctype")));
-    });
-
-    const belegeFilterBtns = document.querySelectorAll(".belege-filter-btn");
-    belegeFilterBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        currentBelegeFilter = btn.getAttribute("data-filter") || "all";
-        belegeFilterBtns.forEach(b => {
-          b.className = b === btn
-            ? "belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-500 text-slate-950"
-            : "belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700";
-        });
-        renderBelege();
-      });
-    });
-
-    const settingSheetUrl = document.getElementById("setting-sheet-url");
-    const syncBadge = document.getElementById("sync-badge");
-
-    function loadSettings() {
-      const s = Store.get("dc_settings", { sheetUrl: "" });
-      settingSheetUrl.value = s.sheetUrl || "";
-      if (s.sheetUrl) {
-        syncBadge.textContent = "Sheets: verbunden";
-        syncBadge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
-      } else {
-        syncBadge.textContent = "Sheets: nicht verbunden";
-        syncBadge.className = "text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
-      }
-    }
-
-    document.getElementById("save-settings-btn").addEventListener("click", () => {
-      Store.set("dc_settings", { sheetUrl: settingSheetUrl.value.trim() });
-      loadSettings();
-      document.getElementById("settings-status").textContent = "Einstellungen gespeichert.";
-      setTimeout(() => { document.getElementById("settings-status").textContent = ""; }, 2500);
-    });
-
-    document.getElementById("clear-pin-btn").addEventListener("click", () => {
-      clearPinKeys();
-      document.getElementById("settings-status").textContent = "PIN gelöscht.";
-    });
-
-    const itemsContainer = document.getElementById("items-container");
-    function addItemRow(item = {}) {
-      const row = document.createElement("div");
-      row.className = "item-row grid grid-cols-12 gap-2 items-center";
-
-      const nameInput = document.createElement("input");
-      nameInput.type = "text";
-      nameInput.placeholder = "Artikel";
-      nameInput.value = item.name || "";
-      nameInput.className = "it-name col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
-
-      const qtyInput = document.createElement("input");
-      qtyInput.type = "number";
-      qtyInput.step = "0.01";
-      qtyInput.placeholder = "Menge";
-      qtyInput.value = item.qty ?? "";
-      qtyInput.className = "it-qty col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
-
-      const unitInput = document.createElement("input");
-      unitInput.type = "text";
-      unitInput.placeholder = "Einh.";
-      unitInput.value = item.unit || "";
-      unitInput.className = "it-unit col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
-
-      const priceInput = document.createElement("input");
-      priceInput.type = "number";
-      priceInput.step = "0.01";
-      priceInput.placeholder = "Preis €";
-      priceInput.value = item.unitPrice ?? "";
-      priceInput.className = "it-price col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs";
-
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.textContent = "✕";
-      delBtn.className = "it-del col-span-2 text-xs text-rose-400 hover:text-rose-300";
-      delBtn.addEventListener("click", () => { row.remove(); recalcTotal(); });
-
-      [nameInput, qtyInput, unitInput, priceInput].forEach(i => i.addEventListener("input", recalcTotal));
-      row.append(nameInput, qtyInput, unitInput, priceInput, delBtn);
-      itemsContainer.appendChild(row);
-      recalcTotal();
-    }
-
-    function formatEur(val) {
-      return (Number(val) || 0).toFixed(2).replace(".", ",") + " €";
-    }
-
-    function recalcTotal() {
+  function recalcDocTotals() {
+    ['del-items-list', 'inv-items-list'].forEach(listId => {
       let sum = 0;
-      itemsContainer.querySelectorAll(".item-row").forEach(r => {
-        const q = parseFloat(r.querySelector(".it-qty").value) || 0;
-        const p = parseFloat(r.querySelector(".it-price").value) || 0;
-        sum += q * p;
+      document.querySelectorAll(`#${listId} .doc-item-row`).forEach(r => {
+        const qty = parseFloat(r.querySelector('.item-qty').value) || 0;
+        const rawPrice = parseFloat(r.querySelector('.item-price').value) || 0;
+        const discount = parseFloat(r.querySelector('.item-discount').value) || 0;
+        const sub = qty * rawPrice * (1 - discount / 100);
+        sum += sub;
+        r.querySelector('.item-subtotal').textContent = formatEuro(sub);
       });
-      document.getElementById("doc-total-display").textContent = formatEur(sum);
-      return sum;
-    }
-
-    document.getElementById("add-item-row-btn").addEventListener("click", () => addItemRow());
-
-    function parseJsonSafe(raw, label) {
-      const trimmed = String(raw || "").trim();
-      if (!trimmed || trimmed.startsWith("<")) {
-        throw new Error(`${label} lieferte HTML statt JSON (Bereitstellung/Zugriff in Apps Script prüfen).`);
-      }
-      return JSON.parse(trimmed);
-    }
-
-    let currentImageBase64 = null;
-    let currentImageMime = "image/jpeg";
-    const fileInput = document.getElementById("receipt-file-input");
-    const galleryInput = document.getElementById("receipt-gallery-input");
-    const analyzeBtn = document.getElementById("analyze-btn");
-    const scanStatus = document.getElementById("scan-status");
-
-    function handleReceiptFile(inputEl) {
-      const file = inputEl.files[0];
-      if (!file) return;
-      currentImageMime = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || "");
-        const previewWrap = document.getElementById("preview-wrap");
-        const previewImg = document.getElementById("receipt-preview");
-        if (currentImageMime.startsWith("image/")) {
-          previewImg.src = result;
-          previewWrap.classList.remove("hidden");
-        } else {
-          previewImg.removeAttribute("src");
-          previewWrap.classList.add("hidden");
-        }
-        currentImageBase64 = result.split(",")[1] || null;
-        analyzeBtn.disabled = !currentImageBase64;
-        scanStatus.textContent = `Datei geladen (${file.name}). Jetzt auf „Mit Gemini auslesen“ tippen.`;
-      };
-      reader.readAsDataURL(file);
-      inputEl.value = "";
-    }
-
-    fileInput.addEventListener("change", () => handleReceiptFile(fileInput));
-    galleryInput.addEventListener("change", () => handleReceiptFile(galleryInput));
-
-    function parseNumberDE(val) {
-      if (typeof val === "number") return Number.isFinite(val) ? val : null;
-      if (val === null || val === undefined) return null;
-      const cleaned = String(val)
-        .replace(/[^\d,.-]/g, "")
-        .replace(/\.(?=\d{3}(\D|$))/g, "")
-        .replace(",", ".");
-      const num = parseFloat(cleaned);
-      return Number.isFinite(num) ? num : null;
-    }
-
-    function normalizeScanItem(item = {}) {
-      const qtyNum = parseNumberDE(item.qty ?? item.quantity ?? item.menge ?? item.amountQty);
-      const priceNum = parseNumberDE(
-        item.unitPrice ?? item.unit_price ?? item.price ?? item.preis ?? item.prezzo ??
-        item.totalPrice ?? item.total_price ?? item.lineTotal ?? item.amount
-      );
-      return {
-        name: String(item.name ?? item.article ?? item.artikel ?? item.description ?? "").trim(),
-        qty: qtyNum ?? "",
-        unit: String(item.unit ?? item.um ?? item.einheit ?? "").trim(),
-        unitPrice: priceNum !== null ? priceNum.toFixed(2) : ""
-      };
-    }
-
-    function normalizeScanPayload(rawData = {}) {
-      const docNumber = String(
-        rawData.docNumber ?? rawData.doc_number ?? rawData.documentNumber ??
-        rawData.invoiceNumber ?? rawData.number ?? rawData.nrDoc ?? rawData.lieferscheinNr ?? rawData.docNo ?? ""
-      ).trim();
-      const crates = String(rawData.crates ?? rawData.deposit ?? rawData.pfand ?? rawData.notes ?? "").trim();
-      const rawItems = Array.isArray(rawData.items) ? rawData.items
-        : Array.isArray(rawData.positions) ? rawData.positions
-        : Array.isArray(rawData.lines) ? rawData.lines : [];
-      return {
-        supplier: String(rawData.supplier ?? rawData.vendor ?? rawData.lieferant ?? "").trim(),
-        date: String(rawData.date ?? rawData.docDate ?? rawData.datum ?? "").trim(),
-        docNumber,
-        crates,
-        items: rawItems.map(normalizeScanItem)
-      };
-    }
-
-    analyzeBtn.addEventListener("click", async () => {
-      const s = Store.get("dc_settings", {});
-      if (!s.sheetUrl) {
-        scanStatus.textContent = "Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.";
-        return;
-      }
-      if (!currentImageBase64) return;
-      analyzeBtn.disabled = true;
-      scanStatus.textContent = "Gemini liest über Apps Script aus...";
-      try {
-        const res = await fetch(s.sheetUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "scan_receipt",
-            imageBase64: currentImageBase64,
-            mimeType: currentImageMime
-          })
-        });
-        const raw = await res.text();
-        if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
-        const result = parseJsonSafe(raw, "Apps Script");
-        if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
-        const data = result.data || result;
-        const normalized = normalizeScanPayload(data);
-
-        document.getElementById("doc-supplier").value = normalized.supplier || document.getElementById("doc-supplier").value;
-        if (normalized.date) document.getElementById("doc-date").value = normalized.date;
-        if (normalized.docNumber) document.getElementById("doc-number").value = normalized.docNumber;
-        if (normalized.crates) document.getElementById("doc-crates").value = normalized.crates;
-
-        itemsContainer.innerHTML = "";
-        normalized.items.forEach(it => addItemRow(it));
-        if (!itemsContainer.children.length) addItemRow();
-
-        scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen, Belegart wählen und speichern.";
-      } catch (err) {
-        scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
-      } finally {
-        analyzeBtn.disabled = false;
+      if (listId === 'del-items-list') {
+        document.getElementById('del-total-display').textContent = formatEuro(sum);
+      } else {
+        document.getElementById('inv-total-display').textContent = formatEuro(sum);
       }
     });
+  }
 
-    saveDocBtn.addEventListener("click", async () => {
-      const items = [];
-      itemsContainer.querySelectorAll(".item-row").forEach(r => {
-        const name = r.querySelector(".it-name").value.trim();
-        const qty = parseFloat(r.querySelector(".it-qty").value) || 0;
-        const unit = r.querySelector(".it-unit").value.trim();
-        const unitPrice = parseFloat(r.querySelector(".it-price").value) || 0;
-        if (name) items.push({ name, qty, unit, unitPrice, totalPrice: (qty * unitPrice).toFixed(2) });
+  function toggleNaegeleBox() {
+    document.getElementById('naegele-empties-box').classList.remove('hidden');
+  }
+
+  function updateNaegeleCalc() {
+    const cIn = parseFloat(document.getElementById('del-crates-in').value) || 0;
+    const cOut = parseFloat(document.getElementById('del-crates-out').value) || 0;
+    const fee = parseFloat(document.getElementById('del-crate-fee').value) || 0;
+    const diff = (cIn - cOut) * fee;
+    document.getElementById('naegele-deposit-diff').textContent = `Pfand-Saldo: ${diff >= 0 ? '+' : ''}${formatEuro(diff)}`;
+  }
+
+  function saveDelivery() {
+    const supplier = document.getElementById('del-supplier').value;
+    const date = document.getElementById('del-date').value;
+    const docNo = document.getElementById('del-docno').value.trim() || ('LS-' + Date.now().toString().slice(-5));
+    const items = collectDocItems('del-items-list');
+    const addStock = document.getElementById('del-add-stock').checked;
+    const emptiesDelivered = parseFloat(document.getElementById('del-crates-in').value) || 0;
+    const emptiesReturned = parseFloat(document.getElementById('del-crates-out').value) || 0;
+    const kegNote = document.getElementById('del-kegs-diff').value.trim();
+    if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0) {
+      showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error');
+      return;
+    }
+    const total = items.reduce((s, i) => s + i.total, 0);
+    const delivery = { id: 'DEL-' + Date.now(), supplier, date, docNo, items, total, emptiesDelivered, emptiesReturned, createdAt: new Date().toISOString() };
+    if (emptiesDelivered > 0 || emptiesReturned > 0 || kegNote) {
+      delivery.emptiesNote = `Geliefert: ${emptiesDelivered} | Retour: ${emptiesReturned}${kegNote ? ' (' + kegNote + ')' : ''}`;
+    }
+    appState.deliveries.unshift(delivery);
+    if (addStock) {
+      items.forEach(item => {
+        const existing = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
+        if (existing) {
+          existing.keller = (Number(existing.keller) || 0) + item.qty;
+          if (item.price > 0) existing.price = Number(item.price.toFixed(2));
+        } else {
+          appState.inventory.push({ id: 'INV-' + Date.now() + Math.floor(Math.random() * 100), cat: 'Wareneingang', supplier, name: item.name, unit: 'Stk', perCrate: 12, bar: 0, keller: item.qty, price: Number(item.price.toFixed(2)), priceBasis: 'Stk', oldPrice: '' });
+        }
       });
+    }
+    saveState(true);
+    renderAll();
+    document.getElementById('del-docno').value = '';
+    document.getElementById('del-crates-in').value = '0';
+    document.getElementById('del-crates-out').value = '0';
+    document.getElementById('del-kegs-diff').value = '';
+    document.getElementById('del-items-list').innerHTML = '';
+    addDocItemRow('del-items-list');
+    updateNaegeleCalc();
+    showToast('Lieferschein gespeichert' + (addStock ? ' & Bestand zugebucht!' : '!'), 'success');
+  }
 
-      const isInvoice = currentDocType === "invoice";
-      const doc = {
-        id: Date.now(),
-        action: isInvoice ? "save_invoice" : "save_receipt",
-        docType: currentDocType,
-        supplier: document.getElementById("doc-supplier").value.trim(),
-        date: document.getElementById("doc-date").value || new Date().toISOString().slice(0, 10),
-        docNumber: document.getElementById("doc-number").value.trim(),
-        crates: document.getElementById("doc-crates").value.trim(),
-        totalAmount: recalcTotal().toFixed(2),
-        items,
-        inventory: Store.get("dc_inv", []),
-        synced: false
-      };
+  function deleteDelivery(id) {
+    if (!confirm('Diesen Lieferschein wirklich löschen?')) return;
+    appState.deliveries = appState.deliveries.filter(d => d.id !== id);
+    saveState(true);
+    renderAll();
+    showToast('Lieferschein gelöscht.', 'info');
+  }
 
-      const s = Store.get("dc_settings", {});
-      if (s.sheetUrl) {
-        scanStatus.textContent = isInvoice
-          ? "Übertrage Rechnung an Google Sheet (Blatt Rechnungen)..."
-          : "Übertrage Lieferschein an Google Sheet (Blatt Lieferscheine)...";
-        try {
-          await fetch(s.sheetUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(doc)
-          });
-          doc.synced = true;
-          scanStatus.textContent = isInvoice
-            ? "Rechnung gespeichert & an Blatt „Rechnungen“ gesendet!"
-            : "Lieferschein gespeichert & an Blatt „Lieferscheine“ gesendet!";
-        } catch {
-          scanStatus.textContent = "Lokal gespeichert, aber Google-Sheet-Übertragung fehlgeschlagen.";
+  function saveInvoice() {
+    const supplier = document.getElementById('inv-supplier').value;
+    const date = document.getElementById('inv-date').value;
+    const docNo = document.getElementById('inv-docno').value.trim() || ('RE-' + Date.now().toString().slice(-5));
+    const items = collectDocItems('inv-items-list');
+    if (items.length === 0) {
+      showToast('Bitte mindestens eine Rechnungsposition eingeben.', 'error');
+      return;
+    }
+    const total = items.reduce((s, i) => s + i.total, 0);
+    const foundAlerts = [];
+    items.forEach(item => {
+      const ref = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
+      if (ref && ref.price > 0 && item.price > 0 && item.price > ref.price * 1.01) {
+        const diffPct = (((item.price - ref.price) / ref.price) * 100).toFixed(1);
+        appState.alerts.unshift({
+          id: 'ALT-' + Date.now() + Math.floor(Math.random() * 100),
+          date, supplier, docNo, itemName: item.name,
+          oldPrice: ref.price, newPrice: Number(item.price.toFixed(2)), diffPct, resolved: false
+        });
+        foundAlerts.push(`${item.name}: ${formatEuro(item.price)} (+${diffPct}%)`);
+      }
+    });
+    appState.invoices.unshift({ id: 'INV-DOC-' + Date.now(), supplier, date, docNo, items, total, status: foundAlerts.length > 0 ? 'PREIS-ALARM' : 'OK', alerts: foundAlerts.join(' | '), createdAt: new Date().toISOString() });
+    saveState(true);
+    renderAll();
+    document.getElementById('inv-docno').value = '';
+    document.getElementById('inv-items-list').innerHTML = '';
+    addDocItemRow('inv-items-list');
+    showToast(foundAlerts.length > 0 ? `⚠️ Achtung: ${foundAlerts.length} Preiserhöhung(en) erkannt!` : 'Rechnung geprüft & gespeichert!', foundAlerts.length > 0 ? 'error' : 'success');
+  }
+
+  function deleteInvoice(id) {
+    if (!confirm('Diese geprüfte Rechnung wirklich löschen?')) return;
+    appState.invoices = appState.invoices.filter(inv => inv.id !== id);
+    compareSelectedA.delete(id);
+    compareSelectedB.delete(id);
+    saveState(true);
+    renderAll();
+    showToast('Rechnung gelöscht.', 'info');
+  }
+
+  function importInvoiceToInventory(id) {
+    const inv = appState.invoices.find(i => i.id === id);
+    if (!inv || !Array.isArray(inv.items)) return;
+    let added = 0, updated = 0;
+    inv.items.forEach(item => {
+      const cleanName = String(item.name || '').trim();
+      if (!cleanName) return;
+      const isFree = (Number(item.price) || 0) === 0;
+      const existing = appState.inventory.find(x => x.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        if (!isFree && item.price > 0) {
+          existing.oldPrice = existing.price;
+          existing.price = Number(Number(item.price).toFixed(2));
+          updated++;
         }
       } else {
-        scanStatus.textContent = "Lokal gespeichert (keine Google-Sheets-URL hinterlegt).";
+        appState.inventory.push({
+          id: 'INV-' + Date.now() + Math.floor(Math.random() * 1000),
+          cat: 'Getränke / Ware', supplier: inv.supplier || '', name: cleanName,
+          unit: cleanName.toUpperCase().includes('FASS') ? 'Fass' : 'Flasche/Kiste',
+          perCrate: cleanName.includes('1/3') ? 24 : 12, bar: 0, keller: 0,
+          price: Number((Number(item.price) || 0).toFixed(2)), priceBasis: 'Einheit', oldPrice: ''
+        });
+        added++;
       }
-
-      const docs = Store.get("dc_docs", []);
-      docs.unshift(doc);
-      Store.set("dc_docs", docs);
-      renderBelege();
     });
+    saveState(true);
+    renderAll();
+    showToast(`✅ Übernommen: ${added} neu angelegt, ${updated} Preise aktualisiert!`, 'success');
+  }
 
-    document.getElementById("load-sheet-btn").addEventListener("click", async () => {
-      const s = Store.get("dc_settings", {});
-      if (!s.sheetUrl) {
-        scanStatus.textContent = "Bitte zuerst unter Einstellungen die Google-Sheets-Web-App-URL eintragen.";
-        return;
+  // --- KI-SCANNER (FOTO + GALERIE + PDF) ---
+  function compressImageToBase64(file, maxWidth = 1400, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve({ base64: String(e.target.result || '').split(',')[1], mimeType: file.type || 'application/pdf' });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function runOcrScan(event, mode) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const boxEl = document.getElementById(mode === 'delivery' ? 'ocr-box-delivery' : 'ocr-box-invoice');
+    const statusEl = document.getElementById(mode === 'delivery' ? 'ocr-status-delivery' : 'ocr-status-invoice');
+    const rawEl = document.getElementById(mode === 'delivery' ? 'ocr-raw-delivery' : 'ocr-raw-invoice');
+    if (!appState.gasUrl) {
+      showToast('Bitte zuerst unter „Backup & Setup“ deine Google Apps Script URL hinterlegen.', 'error');
+      event.target.value = '';
+      return;
+    }
+    boxEl.classList.remove('hidden');
+    statusEl.textContent = `✨ KI analysiert ${file.name}...`;
+    try {
+      const payloadFile = file.type === 'application/pdf'
+        ? await fileToBase64(file)
+        : await compressImageToBase64(file);
+      const res = await fetch(appState.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'scan_receipt', mimeType: payloadFile.mimeType, imageBase64: payloadFile.base64 })
+      });
+      const json = await res.json();
+      if (!json.ok || !json.data) throw new Error(json.error || 'Unbekannter Fehler bei der KI-Erkennung');
+      const result = json.data;
+      rawEl.value = JSON.stringify(result, null, 2);
+      const prefix = mode === 'delivery' ? 'del' : 'inv';
+      if (result.docNo) document.getElementById(`${prefix}-docno`).value = result.docNo;
+      if (result.date && /^\d{4}-\d{2}-\d{2}$/.test(result.date)) document.getElementById(`${prefix}-date`).value = result.date;
+      if (result.supplier) {
+        const supSelect = document.getElementById(`${prefix}-supplier`);
+        const matchOption = Array.from(supSelect.options).find(opt =>
+          result.supplier.toLowerCase().includes(opt.value.toLowerCase()) || opt.value.toLowerCase().includes(result.supplier.toLowerCase())
+        );
+        if (matchOption) supSelect.value = matchOption.value;
       }
-      try {
-        const res = await fetch(s.sheetUrl);
-        if (!res.ok) throw new Error(res.status + " beim Laden");
-        const raw = await res.text();
-        const json = parseJsonSafe(raw, "Google Sheet");
-        const data = json.data || json;
-        if (Array.isArray(data.inventory)) {
-          Store.set("dc_inv", data.inventory.map(r => {
-            const qty = parseNumberDE(r.Gesamt_Stueck ?? r.Menge ?? r.qty ?? 0) || 0;
-            const unitPrice = parseNumberDE(r.Preis ?? r.unitPrice ?? 0) || 0;
-            return {
-              name: r.Artikel || r.name || "",
-              qty,
-              unit: r.Einheit_Gew || r.Einheit || r.unit || "Stk",
-              unitPrice,
-              packSize: 1,
-              priceNote: r.Preis_Basis || r.priceNote || ""
-            };
-          }).filter(x => x.name));
-          renderInv();
+      if (mode === 'delivery') {
+        if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
+        if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
+        updateNaegeleCalc();
+      }
+      const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
+      const items = Array.isArray(result.items) ? result.items : [];
+      if (items.length > 0) {
+        const existingRows = document.querySelectorAll(`#${listId} .doc-item-row`);
+        if (existingRows.length === 1 && !existingRows[0].querySelector('.item-name').value.trim()) existingRows[0].remove();
+        items.forEach(item => addDocItemRow(listId, item));
+        statusEl.textContent = `✅ ${items.length} Position(en) sauber erkannt!`;
+      } else {
+        statusEl.textContent = '⚠️ Keine Artikelpositionen erkannt. Prüfe die KI-Daten.';
+        rawEl.classList.remove('hidden');
+      }
+    } catch (err) {
+      statusEl.textContent = '❌ Fehler beim KI-Scan: ' + err.message;
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  // --- INVENTAR & ZÄHLRECHNER ---
+  function toggleAddInventoryForm() { document.getElementById('add-inv-form').classList.toggle('hidden'); }
+  function addInventoryItem() {
+    const name = document.getElementById('new-inv-name').value.trim();
+    if (!name) { showToast('Bitte Artikelbezeichnung eingeben.', 'error'); return; }
+    appState.inventory.push({
+      id: 'INV-' + Date.now(),
+      name,
+      supplier: document.getElementById('new-inv-supplier').value,
+      cat: document.getElementById('new-inv-cat').value.trim() || 'Allgemein',
+      unit: document.getElementById('new-inv-unit').value.trim() || 'Stk',
+      perCrate: parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12,
+      price: parseFloat(document.getElementById('new-inv-price').value) || 0,
+      bar: parseFloat(document.getElementById('new-inv-bar').value) || 0,
+      keller: parseFloat(document.getElementById('new-inv-keller').value) || 0,
+      priceBasis: 'Stk',
+      oldPrice: ''
+    });
+    document.getElementById('new-inv-name').value = '';
+    document.getElementById('new-inv-price').value = '';
+    document.getElementById('new-inv-bar').value = '0';
+    document.getElementById('new-inv-keller').value = '0';
+    toggleAddInventoryForm();
+    saveState(true);
+    renderAll();
+    showToast('Artikel ins Inventar aufgenommen!', 'success');
+  }
+  function adjustStock(id, zone, delta) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    item[zone] = Math.max(0, (Number(item[zone]) || 0) + delta);
+    saveState(true);
+    renderInventory();
+  }
+  function transferToBar(id) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item || (Number(item.keller) || 0) <= 0) { showToast('Kein Bestand im Keller zum Hochholen vorhanden.', 'error'); return; }
+    item.keller = Number(item.keller) - 1;
+    item.bar = (Number(item.bar) || 0) + 1;
+    saveState(true);
+    renderInventory();
+    showToast(`1x ${item.name} vom Keller in die Bar gebucht.`, 'success');
+  }
+  function deleteInventoryItem(id) {
+    if (!confirm('Artikel wirklich aus dem Inventar löschen?')) return;
+    appState.inventory = appState.inventory.filter(i => i.id !== id);
+    saveState(true);
+    renderAll();
+  }
+  function openCrateCalc(id) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    crateCalcTargetId = id;
+    document.getElementById('crate-calc-item-name').textContent = item.name;
+    document.getElementById('cc-crates').value = 0;
+    document.getElementById('cc-per-crate').value = Number(item.perCrate) || 12;
+    document.getElementById('cc-singles').value = 0;
+    updateCrateCalcPreview();
+    const modal = document.getElementById('crate-calc-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closeCrateCalc() {
+    const modal = document.getElementById('crate-calc-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    crateCalcTargetId = null;
+  }
+  function updateCrateCalcPreview() {
+    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0;
+    const perCrate = parseInt(document.getElementById('cc-per-crate').value, 10) || 1;
+    const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
+    document.getElementById('cc-total-preview').textContent = (crates * perCrate) + singles;
+  }
+  function applyCrateCalc() {
+    const item = appState.inventory.find(i => i.id === crateCalcTargetId);
+    if (!item) return;
+    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0;
+    const perCrate = parseInt(document.getElementById('cc-per-crate').value, 10) || 1;
+    const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
+    item.perCrate = perCrate;
+    item.keller = (crates * perCrate) + singles;
+    saveState(true);
+    renderInventory();
+    closeCrateCalc();
+    showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
+  }
+
+  // --- BESTELLZETTEL ---
+  function getSupplierProductNames(supplier) {
+    const names = new Set();
+    appState.inventory.forEach(i => { if ((i.supplier || '').toLowerCase() === supplier.toLowerCase() && i.name) names.add(i.name); });
+    appState.invoices.forEach(inv => { if ((inv.supplier || '').toLowerCase() === supplier.toLowerCase()) (inv.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
+    appState.deliveries.forEach(d => { if ((d.supplier || '').toLowerCase() === supplier.toLowerCase()) (d.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }
+  function toggleOrderOnlySelected() {
+    orderOnlySelected = !orderOnlySelected;
+    document.getElementById('order-filter-btn').textContent = orderOnlySelected ? 'Alle Artikel anzeigen' : 'Nur ausgewählte anzeigen';
+    renderOrderList();
+  }
+  function changeOrderQtyEncoded(encodedName, delta) {
+    const name = decodeURIComponent(encodedName);
+    const supplier = document.getElementById('order-supplier').value;
+    if (!appState.orderDraft[supplier]) appState.orderDraft[supplier] = {};
+    const next = Math.max(0, (Number(appState.orderDraft[supplier][name]) || 0) + delta);
+    if (next === 0) delete appState.orderDraft[supplier][name];
+    else appState.orderDraft[supplier][name] = next;
+    saveState(false);
+    renderOrderList();
+  }
+  function addCustomOrderItem() {
+    const supplier = document.getElementById('order-supplier').value;
+    const name = document.getElementById('order-custom-name').value.trim();
+    const qty = parseInt(document.getElementById('order-custom-qty').value, 10) || 1;
+    if (!name) return;
+    if (!appState.orderCustom[supplier]) appState.orderCustom[supplier] = [];
+    appState.orderCustom[supplier].push({ name, qty });
+    document.getElementById('order-custom-name').value = '';
+    document.getElementById('order-custom-qty').value = '1';
+    saveState(false);
+    renderOrderList();
+  }
+  function removeCustomOrderItem(index) {
+    const supplier = document.getElementById('order-supplier').value;
+    if (!appState.orderCustom[supplier]) return;
+    appState.orderCustom[supplier].splice(index, 1);
+    saveState(false);
+    renderOrderList();
+  }
+  function clearOrderList() {
+    const supplier = document.getElementById('order-supplier').value;
+    if (!confirm(`Bestellzettel für ${supplier} wirklich leeren?`)) return;
+    delete appState.orderDraft[supplier];
+    delete appState.orderCustom[supplier];
+    saveState(false);
+    renderOrderList();
+  }
+  function buildOrderMessage(supplier) {
+    const draft = appState.orderDraft[supplier] || {};
+    const custom = appState.orderCustom[supplier] || [];
+    const lines = [];
+    Object.keys(draft).forEach(name => { if (draft[name] > 0) lines.push(`• ${draft[name]}x ${name}`); });
+    custom.forEach(c => { if (c.qty > 0) lines.push(`• ${c.qty}x ${c.name} (neu)`); });
+    if (lines.length === 0) return 'Noch keine Artikel ausgewählt (Menge > 0 antippen).';
+    return `Bestellung Dorfcafé Tirol (${new Date().toLocaleDateString('de-DE')}) – ${supplier}:\n${lines.join('\n')}\n\nVielen Dank!`;
+  }
+  function copyOrderText() {
+    const supplier = document.getElementById('order-supplier').value;
+    const text = buildOrderMessage(supplier);
+    if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('✅ Bestellung kopiert!', 'success')).catch(() => showToast('Bitte Text manuell kopieren.', 'info'));
+    }
+  }
+  function renderOrderList() {
+    const supplier = document.getElementById('order-supplier').value;
+    const search = (document.getElementById('order-search').value || '').toLowerCase();
+    const container = document.getElementById('order-items-container');
+    const draft = appState.orderDraft[supplier] || {};
+    const custom = appState.orderCustom[supplier] || [];
+    const filtered = getSupplierProductNames(supplier).filter(n => {
+      if (search && !n.toLowerCase().includes(search)) return false;
+      if (orderOnlySelected && !(draft[n] > 0)) return false;
+      return true;
+    });
+    let html = filtered.map(name => {
+      const qty = draft[name] || 0;
+      const encoded = encodeURIComponent(name);
+      return `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${qty > 0 ? 'bg-emerald-50' : 'bg-white'}">
+          <span class="text-xs sm:text-sm font-bold ${qty > 0 ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(name)}</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800">–</button>
+            <span class="w-6 text-center font-extrabold text-sm">${qty}</span>
+            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', 1)" class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-extrabold text-slate-950">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    custom.forEach((c, idx) => {
+      html += `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50">
+          <span class="text-xs sm:text-sm font-bold text-amber-950">${c.qty}x ${escapeHtml(c.name)} <span class="text-[10px] font-extrabold text-amber-700">(NEU)</span></span>
+          <button type="button" onclick="removeCustomOrderItem(${idx})" class="text-rose-600 text-xs font-extrabold px-2 py-1">Entfernen</button>
+        </div>
+      `;
+    });
+    container.innerHTML = html || '<div class="p-5 text-center text-xs text-slate-400">Keine Artikel gefunden.</div>';
+    document.getElementById('order-preview-text').textContent = buildOrderMessage(supplier);
+    updateBadges();
+  }
+
+  // --- PREISVERGLEICH ---
+  function toggleCompareInvoice(side, id) {
+    const target = side === 'A' ? compareSelectedA : compareSelectedB;
+    if (target.has(id)) target.delete(id); else target.add(id);
+    renderCompare();
+  }
+  function normalizeItemKey(name) { return String(name || '').toLowerCase().replace(/\s+/g, ' ').replace('1000ml', '1l').trim(); }
+  function collectAveragePrices(selectedSet) {
+    const map = {};
+    appState.invoices.forEach(inv => {
+      if (!selectedSet.has(inv.id)) return;
+      (inv.items || []).forEach(it => {
+        const price = Number(it.price) || 0;
+        if (price <= 0) return;
+        const key = normalizeItemKey(it.name);
+        if (!map[key]) map[key] = { name: it.name, sum: 0, count: 0 };
+        map[key].sum += price;
+        map[key].count += 1;
+      });
+    });
+    return map;
+  }
+  function renderCompare() {
+    const listA = document.getElementById('compare-list-a');
+    const listB = document.getElementById('compare-list-b');
+    const tbody = document.getElementById('compare-results-tbody');
+    if (appState.invoices.length === 0) {
+      const emptyMsg = '<p class="text-slate-400">Noch keine Rechnungen vorhanden.</p>';
+      listA.innerHTML = emptyMsg; listB.innerHTML = emptyMsg; tbody.innerHTML = ''; return;
+    }
+    listA.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer"><input type="checkbox" ${compareSelectedA.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('A', '${inv.id}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(inv.supplier)}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
+    listB.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-blue-200 cursor-pointer"><input type="checkbox" ${compareSelectedB.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('B', '${inv.id}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(inv.supplier)}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
+    const avgA = collectAveragePrices(compareSelectedA);
+    const avgB = collectAveragePrices(compareSelectedB);
+    const rows = Array.from(new Set([...Object.keys(avgA), ...Object.keys(avgB)])).sort().filter(k => avgA[k] && avgB[k]).map(k => {
+      const pA = avgA[k].sum / avgA[k].count, pB = avgB[k].sum / avgB[k].count, diff = pB - pA, diffPct = pA > 0 ? (diff / pA) * 100 : 0;
+      const color = diff > 0.01 ? 'text-rose-600' : (diff < -0.01 ? 'text-emerald-600' : 'text-slate-500');
+      return `<tr><td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(avgB[k].name)}</td><td class="py-2.5 px-2 text-right">${formatEuro(pA)}</td><td class="py-2.5 px-2 text-right font-bold">${formatEuro(pB)}</td><td class="py-2.5 px-2 text-right font-extrabold ${color}">${diff >= 0 ? '+' : ''}${formatEuro(diff)}</td><td class="py-2.5 px-2 text-right font-extrabold ${color}">${diff >= 0 ? '+' : ''}${diffPct.toFixed(1)} %</td></tr>`;
+    }).join('');
+    tbody.innerHTML = rows || '<tr><td colspan="5" class="py-4 text-center text-xs text-slate-400">Bitte links und rechts mindestens eine Rechnung mit gemeinsamen Artikeln anhaken.</td></tr>';
+  }
+
+  function acceptNewPrice(alertId) {
+    const alt = appState.alerts.find(a => a.id === alertId); if (!alt) return;
+    const invItem = appState.inventory.find(i => i.name.toLowerCase() === alt.itemName.toLowerCase());
+    if (invItem) { invItem.oldPrice = invItem.price; invItem.price = alt.newPrice; }
+    alt.resolved = true; saveState(true); renderAll(); showToast('Neuer Referenzpreis im Inventar übernommen.', 'success');
+  }
+  function resolveAlertOnly(alertId) { const alt = appState.alerts.find(a => a.id === alertId); if (alt) alt.resolved = true; saveState(true); renderAll(); }
+  function clearResolvedAlerts() { appState.alerts = appState.alerts.filter(a => !a.resolved); saveState(true); renderAll(); }
+
+  function saveVault() {
+    appState.vault.main = parseFloat(document.getElementById('vault-main').value) || 0;
+    appState.vault.register = parseFloat(document.getElementById('vault-register').value) || 0;
+    saveState(true); renderVaultAndCosts();
+  }
+  function addCostItem() {
+    const label = document.getElementById('cost-label').value.trim(), amount = parseFloat(document.getElementById('cost-amount').value) || 0, cycle = document.getElementById('cost-cycle').value;
+    if (!label || amount <= 0) { showToast('Bitte Bezeichnung und Betrag eingeben.', 'error'); return; }
+    appState.costs.push({ id: 'COST-' + Date.now(), area: 'Betrieb', label, amount, cycle, note: '' });
+    document.getElementById('cost-label').value = ''; document.getElementById('cost-amount').value = '';
+    saveState(true); renderVaultAndCosts();
+  }
+  function deleteCostItem(id) { appState.costs = appState.costs.filter(c => c.id !== id); saveState(true); renderVaultAndCosts(); }
+
+  function renderAll() { renderDeliveries(); renderInvoices(); renderAlerts(); renderInventory(); renderOrderList(); renderCompare(); renderVaultAndCosts(); updateBadges(); updateDatalist(); }
+  function updateDatalist() { const dl = document.getElementById('inventory-datalist'); if (dl) dl.innerHTML = appState.inventory.map(i => `<option value="${escapeHtml(i.name)}">`).join(''); }
+  function updateBadges() {
+    document.getElementById('badge-deliveries').textContent = appState.deliveries.length;
+    document.getElementById('badge-invoices').textContent = appState.invoices.length;
+    document.getElementById('badge-alerts').textContent = appState.alerts.filter(a => !a.resolved).length;
+    document.getElementById('badge-inventory').textContent = appState.inventory.length;
+    let orderCount = 0;
+    Object.values(appState.orderDraft || {}).forEach(obj => Object.values(obj).forEach(q => { if (q > 0) orderCount++; }));
+    Object.values(appState.orderCustom || {}).forEach(arr => { orderCount += arr.length; });
+    document.getElementById('badge-orderlist').textContent = orderCount;
+  }
+
+  function renderDeliveries() {
+    let sumIn = 0, sumOut = 0;
+    appState.deliveries.forEach(d => { sumIn += Number(d.emptiesDelivered) || 0; sumOut += Number(d.emptiesReturned) || 0; });
+    const banner = document.getElementById('empties-summary-banner');
+    if (sumIn > 0 || sumOut > 0) {
+      banner.classList.remove('hidden');
+      const diff = sumIn - sumOut;
+      document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}`;
+      const badge = document.getElementById('empties-summary-badge');
+      badge.textContent = diff > 0 ? `${diff} offen beim Lieferanten` : (diff < 0 ? `${Math.abs(diff)} Guthaben` : 'Ausgeglichen (0)');
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${diff > 0 ? 'bg-amber-600' : (diff < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
+    } else banner.classList.add('hidden');
+    const el = document.getElementById('deliveries-history');
+    if (appState.deliveries.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Lieferscheine gespeichert.</p>'; return; }
+    el.innerHTML = appState.deliveries.map(d => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}</div><div class="flex items-center gap-3"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${d.id}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`).join('');
+  }
+
+  function renderInvoices() {
+    const el = document.getElementById('invoices-history');
+    if (appState.invoices.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Rechnungen geprüft.</p>'; return; }
+    el.innerHTML = appState.invoices.map(inv => `<div class="p-3.5 rounded-xl border ${inv.status === 'PREIS-ALARM' ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(inv.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(inv.docNo)} (${escapeHtml(inv.date)})</span><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${inv.status === 'PREIS-ALARM' ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(inv.status)}</span></div><p class="text-[11px] text-slate-600 mt-1">${(inv.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${formatEuro(i.price)}${i.discount ? `, -${i.discount}%` : ''})`).join(', ')}</p>${inv.alerts ? `<p class="text-[11px] font-bold text-rose-700 mt-1">⚠️ ${escapeHtml(inv.alerts)}</p>` : ''}</div><span class="text-sm font-extrabold text-slate-900">${formatEuro(inv.total)}</span></div><div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200/80"><button type="button" onclick="importInvoiceToInventory('${inv.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg">📦 Ins Lager übernehmen</button><button type="button" onclick="deleteInvoice('${inv.id}')" class="bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">🗑️ Löschen</button></div></div>`).join('');
+  }
+
+  function renderAlerts() {
+    const el = document.getElementById('alerts-list');
+    if (appState.alerts.length === 0) { el.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Keine Preisabweichungen vorhanden.</div>'; return; }
+    el.innerHTML = appState.alerts.map(a => `<div class="p-4 rounded-2xl border ${a.resolved ? 'border-slate-200 bg-slate-50 opacity-60' : 'border-rose-300 bg-rose-50'} flex flex-wrap items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-rose-950">${escapeHtml(a.itemName)}</span><span class="text-[11px] font-bold text-slate-500">(${escapeHtml(a.supplier)} • ${escapeHtml(a.date)})</span></div><p class="text-xs text-rose-800 font-bold mt-1">Alter Preis: ${formatEuro(a.oldPrice)} → Neuer Rechnungspreis: <span class="underline">${formatEuro(a.newPrice)}</span> (+${a.diffPct} %)</p></div>${!a.resolved ? `<div class="flex items-center gap-2"><button type="button" onclick="acceptNewPrice('${a.id}')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3 py-2 rounded-xl">Neuen Preis übernehmen</button><button type="button" onclick="resolveAlertOnly('${a.id}')" class="bg-white border border-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">Ignorieren</button></div>` : '<span class="text-[11px] font-bold text-slate-500">Erledigt</span>'}</div>`).join('');
+  }
+
+  function renderInventory() {
+    const search = (document.getElementById('inv-search').value || '').toLowerCase();
+    const supFilter = document.getElementById('inv-filter-supplier').value;
+    const tbody = document.getElementById('inventory-tbody');
+    let totalBar = 0, totalKeller = 0, totalValue = 0;
+    appState.inventory.forEach(item => {
+      const b = Number(item.bar) || 0, k = Number(item.keller) || 0;
+      totalBar += b; totalKeller += k; totalValue += (b + k) * (Number(item.price) || 0);
+    });
+    document.getElementById('kpi-inv-count').textContent = appState.inventory.length;
+    document.getElementById('kpi-inv-bar').textContent = totalBar;
+    document.getElementById('kpi-inv-keller').textContent = totalKeller;
+    document.getElementById('kpi-inv-value').textContent = formatEuro(totalValue);
+    const filtered = appState.inventory.filter(item =>
+      (item.name.toLowerCase().includes(search) || (item.supplier || '').toLowerCase().includes(search) || (item.cat || '').toLowerCase().includes(search))
+      && (!supFilter || item.supplier === supFilter)
+    );
+    tbody.innerHTML = filtered.map(item => {
+      const b = Number(item.bar) || 0, k = Number(item.keller) || 0, ges = b + k, val = ges * (Number(item.price) || 0);
+      return `<tr class="hover:bg-slate-50"><td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${item.id}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="w-7 text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${item.id}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${item.id}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="w-7 text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${item.id}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td><td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(item.price)}</td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="openCrateCalc('${item.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${item.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${item.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td></tr>`;
+    }).join('');
+  }
+
+  function renderVaultAndCosts() {
+    document.getElementById('vault-main').value = appState.vault.main || 0;
+    document.getElementById('vault-register').value = appState.vault.register || 0;
+    document.getElementById('vault-total-display').textContent = formatEuro((Number(appState.vault.main) || 0) + (Number(appState.vault.register) || 0));
+    let monthlySum = 0;
+    document.getElementById('costs-list').innerHTML = appState.costs.map(c => {
+      const amt = Number(c.amount) || 0;
+      monthlySum += c.cycle === 'Jährlich' ? amt / 12 : (c.cycle === 'Vierteljährlich' ? amt / 3 : amt);
+      return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><div><span class="font-extrabold text-slate-900">${escapeHtml(c.label)}</span><span class="text-slate-500 ml-1">(${escapeHtml(c.cycle)})</span></div><div class="flex items-center gap-3"><span class="font-extrabold text-slate-900">${formatEuro(amt)}</span><button type="button" onclick="deleteCostItem('${c.id}')" class="text-rose-500 font-bold">✕</button></div></div>`;
+    }).join('');
+    document.getElementById('costs-monthly-total').textContent = formatEuro(monthlySum);
+  }
+
+  function openBackupModal() {
+    document.getElementById('gas-url-input').value = appState.gasUrl || '';
+    document.getElementById('auto-sync-checkbox').checked = !!appState.autoSync;
+    document.getElementById('last-sync-info').textContent = appState.lastSyncAt ? `Letzter erfolgreicher Abgleich: ${appState.lastSyncAt}` : 'Noch kein Abgleich durchgeführt.';
+    const modal = document.getElementById('backup-modal');
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+  }
+  function closeBackupModal() { const modal = document.getElementById('backup-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  function toggleAutoSync() { appState.autoSync = document.getElementById('auto-sync-checkbox').checked; saveState(false); updateSyncPill(); }
+  function saveGasUrl() {
+    const url = document.getElementById('gas-url-input').value.trim();
+    if (url && !url.startsWith('https://script.google.com/')) { showToast('Die URL muss mit https://script.google.com/ beginnen.', 'error'); return; }
+    appState.gasUrl = url; saveState(false); updateSyncPill(); showToast('Google Web-App-URL gespeichert!', 'success');
+    if (url) syncToGoogleSheets(false);
+  }
+  async function syncToGoogleSheets(silent = false) {
+    if (!appState.gasUrl) { if (!silent) { openBackupModal(); showToast('Bitte zuerst deine Google Apps Script Web-App-URL eintragen.', 'error'); } return; }
+    if (isSyncing) return;
+    isSyncing = true; updateSyncPill('syncing');
+    const combinedCosts = [
+      ...appState.costs.map(c => ({ area: c.area || 'Fixkosten', label: c.label, amount: Number(c.amount) || 0, cycle: c.cycle || 'Monatlich', note: c.note || '' })),
+      { area: 'Tresor', label: 'Tresor Hauptbestand', amount: Number(appState.vault.main) || 0, cycle: 'Bestand', note: 'Bargeld Tresor' },
+      { area: 'Tresor', label: 'Kassenlade Wechselgeld', amount: Number(appState.vault.register) || 0, cycle: 'Bestand', note: 'Wechselgeld Bar' }
+    ];
+    try {
+      const res = await fetch(appState.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ inventory: appState.inventory, deliveries: appState.deliveries, invoices: appState.invoices, costs: combinedCosts }) });
+      const json = await res.json();
+      if (json.ok) { appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); updateSyncPill('idle'); if (!silent) showToast('✅ Alle 4 Blätter mit Google Sheets synchronisiert!', 'success'); }
+      else { updateSyncPill('error'); if (!silent) showToast('Sync-Fehler: ' + (json.error || 'Unbekannt'), 'error'); }
+    } catch (e) { updateSyncPill('error'); if (!silent) showToast('Verbindung zu Google Sheets fehlgeschlagen.', 'error'); }
+    finally { isSyncing = false; }
+  }
+  function parseDetailsString(detailsStr) {
+    if (!detailsStr) return [];
+    return String(detailsStr).split(';').map(part => {
+      const m = part.trim().match(/^(\d+(?:[.,]\d+)?)x\s+(.+?)\s+\((\d+(?:[.,]\d+)?)\s*€\)$/);
+      if (m) { const qty = parseFloat(m[1].replace(',', '.')) || 1, price = parseFloat(m[3].replace(',', '.')) || 0; return { name: m[2].trim(), qty, price, total: qty * price }; }
+      return { name: part.trim(), qty: 1, price: 0, total: 0 };
+    }).filter(i => i.name);
+  }
+  async function pullAllFromGoogleSheets(silent = false) {
+    if (!appState.gasUrl) { if (!silent) showToast('Bitte zuerst die Web-App-URL speichern.', 'error'); return; }
+    updateSyncPill('syncing');
+    try {
+      const res = await fetch(appState.gasUrl);
+      const json = await res.json();
+      if (json.ok && json.data) {
+        if (Array.isArray(json.data.inventory) && json.data.inventory.length > 0) {
+          appState.inventory = json.data.inventory.map((r, idx) => ({ id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '', unit: r.Einheit_Gew || 'Stk', perCrate: 12, bar: Number(r.Bar) || 0, keller: Number(r.Keller) || 0, price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || 'Stk', oldPrice: r.Alter_Preis || '' }));
         }
-        scanStatus.textContent = "Daten aus Google Sheet geladen.";
-      } catch (err) {
-        scanStatus.textContent = "Laden aus Sheet fehlgeschlagen: " + err.message;
+        if (Array.isArray(json.data.deliveries)) {
+          appState.deliveries = json.data.deliveries.map((d, idx) => ({ id: d.ID || ('DEL-' + idx), date: String(d.Datum || '').slice(0, 10), supplier: d.Lieferant || '', docNo: d.Beleg_Nr || '', total: Number(d.Gesamtsumme_EUR) || 0, emptiesDelivered: Number(d.Leergut_Geliefert) || 0, emptiesReturned: Number(d.Leergut_Retour) || 0, emptiesNote: (Number(d.Leergut_Geliefert) || Number(d.Leergut_Retour)) ? `Geliefert: ${Number(d.Leergut_Geliefert) || 0} | Retour: ${Number(d.Leergut_Retour) || 0}` : '', items: parseDetailsString(d.Artikel_Details), createdAt: d.Erfasst_am || '' }));
+        }
+        if (Array.isArray(json.data.invoices)) {
+          appState.invoices = json.data.invoices.map((inv, idx) => ({ id: inv.ID || ('INV-DOC-' + idx), date: String(inv.Datum || '').slice(0, 10), supplier: inv.Lieferant || '', docNo: inv.Rechnungs_Nr || '', status: inv.Status || 'OK', alerts: inv.Preis_Abweichungen || '', total: Number(inv.Gesamtsumme_EUR) || 0, items: parseDetailsString(inv.Artikel_Details), createdAt: inv.Erfasst_am || '' }));
+        }
+        if (Array.isArray(json.data.costs) && json.data.costs.length > 0) {
+          const loadedCosts = [];
+          json.data.costs.forEach((c, idx) => {
+            if (c.Bereich === 'Tresor') {
+              if (String(c.Bezeichnung).includes('Hauptbestand')) appState.vault.main = Number(c.Betrag_EUR) || 0;
+              if (String(c.Bezeichnung).includes('Wechselgeld')) appState.vault.register = Number(c.Betrag_EUR) || 0;
+            } else loadedCosts.push({ id: 'COST-' + idx, area: c.Bereich || 'Betrieb', label: c.Bezeichnung || '', amount: Number(c.Betrag_EUR) || 0, cycle: c.Zyklus || 'Monatlich', note: c.Notiz || '' });
+          });
+          if (loadedCosts.length > 0) appState.costs = loadedCosts;
+        }
+        appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); renderAll(); updateSyncPill('idle');
+        if (!silent) showToast('✅ Alle 4 Blätter geladen!', 'success');
       }
-    });
+    } catch (e) { updateSyncPill('error'); if (!silent) showToast('Fehler beim Abrufen aus Google Sheets.', 'error'); }
+  }
 
-    function renderBelege() {
-      const tbody = document.getElementById("belege-tbody");
-      const allDocs = Store.get("dc_docs", []);
-      const docs = allDocs.filter(d => {
-        const type = d.docType === "invoice" || d.action === "save_invoice" ? "invoice" : "receipt";
-        if (currentBelegeFilter === "all") return true;
-        return type === currentBelegeFilter;
-      });
-      tbody.innerHTML = "";
-      if (!docs.length) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 7;
-        td.className = "py-4 text-slate-400";
-        td.textContent = "Noch keine passenden Einträge gespeichert.";
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-        return;
-      }
-      docs.forEach(d => {
-        const isInvoice = d.docType === "invoice" || d.action === "save_invoice";
-        const tr = document.createElement("tr");
-        const cols = [
-          isInvoice ? "💶 Rechnung" : "📄 Lieferschein",
-          d.date || "-",
-          d.supplier || "-",
-          d.docNumber || "-",
-          String((d.items || []).length),
-          formatEur(d.totalAmount || 0),
-          d.synced ? "✅ Gesendet" : "⏳ Lokal"
-        ];
-        cols.forEach((val, idx) => {
-          const td = document.createElement("td");
-          td.className = idx === 6 ? "py-2" : "py-2 pr-3";
-          if (idx === 0) td.className += isInvoice ? " text-amber-300 font-medium whitespace-nowrap" : " text-teal-300 font-medium whitespace-nowrap";
-          if (idx === 2) td.className += " font-medium";
-          td.textContent = val;
-          tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-      });
-    }
+  function exportJsonBackup() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Dorfcafe_Tirol_Backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+  }
+  function importJsonBackup(event) {
+    const file = event.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try { appState = { ...appState, ...JSON.parse(e.target.result) }; saveState(true); renderAll(); showToast('✅ Backup erfolgreich wiederhergestellt!', 'success'); }
+      catch (err) { showToast('Ungültige Backup-Datei.', 'error'); }
+    };
+    reader.readAsText(file);
+  }
 
-    function renderPfand() {
-      const list = Store.get("dc_pfand", {});
-      const el = document.getElementById("pfand-list");
-      el.innerHTML = "";
-      const keys = Object.keys(list);
-      if (!keys.length) {
-        el.innerHTML = '<p class="text-slate-400 text-xs">Noch keine Pfandbuchungen.</p>';
-        return;
-      }
-      keys.forEach(k => {
-        const row = document.createElement("div");
-        row.className = "flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2";
-        const span = document.createElement("span");
-        span.textContent = k;
-        const strong = document.createElement("strong");
-        strong.textContent = `${list[k]} Kisten`;
-        row.append(span, strong);
-        el.appendChild(row);
-      });
-    }
-
-    document.getElementById("pfand-add-btn").addEventListener("click", () => {
-      const sup = document.getElementById("pfand-supplier").value.trim();
-      const cnt = parseInt(document.getElementById("pfand-count").value, 10) || 0;
-      if (!sup || !cnt) return;
-      const list = Store.get("dc_pfand", {});
-      list[sup] = (list[sup] || 0) + cnt;
-      Store.set("dc_pfand", list);
-      document.getElementById("pfand-count").value = "";
-      renderPfand();
-    });
-
-    const invNameInput = document.getElementById("inv-name");
-    const invUnitInput = document.getElementById("inv-unit");
-    const invQtyInput = document.getElementById("inv-qty");
-    const invUnitPriceInput = document.getElementById("inv-unit-price");
-    const invPackSizeInput = document.getElementById("inv-pack-size");
-    const invPreviewUnitPrice = document.getElementById("inv-preview-unit-price");
-    const invPreviewTotal = document.getElementById("inv-preview-total");
-
-    function updateInvPreview() {
-      const qty = parseFloat(invQtyInput.value) || 0;
-      const inputPrice = parseFloat(invUnitPriceInput.value) || 0;
-      const packSize = Math.max(1, parseFloat(invPackSizeInput.value) || 1);
-      const calcUnitPrice = inputPrice / packSize;
-      invPreviewUnitPrice.textContent = formatEur(calcUnitPrice);
-      invPreviewTotal.textContent = formatEur(qty * calcUnitPrice);
-    }
-
-    [invQtyInput, invUnitPriceInput, invPackSizeInput].forEach(el => el.addEventListener("input", updateInvPreview));
-
-    function renderInv() {
-      const items = Store.get("dc_inv", []);
-      const tbody = document.getElementById("inv-tbody");
-      tbody.innerHTML = "";
-      let totalValue = 0;
-
-      if (!items.length) {
-        document.getElementById("inv-total-display").textContent = formatEur(0);
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 7;
-        td.className = "py-4 text-slate-400";
-        td.textContent = "Noch keine Inventareinträge.";
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-        return;
-      }
-
-      items.forEach((item, idx) => {
-        const qty = parseFloat(item.qty) || 0;
-        const unitPrice = parseFloat(item.unitPrice) || 0;
-        const rowTotal = qty * unitPrice;
-        totalValue += rowTotal;
-
-        const tr = document.createElement("tr");
-        const vals = [
-          item.name || "-",
-          item.unit || "Stk",
-          String(qty),
-          formatEur(unitPrice),
-          item.priceNote || "-",
-          formatEur(rowTotal)
-        ];
-        vals.forEach((val, cIdx) => {
-          const td = document.createElement("td");
-          td.className = "py-2 pr-3";
-          if (cIdx === 0) td.className += " font-medium text-white";
-          if (cIdx === 5) td.className += " text-teal-300 font-medium";
-          td.textContent = val;
-          tr.appendChild(td);
-        });
-
-        const actionTd = document.createElement("td");
-        actionTd.className = "py-2 text-right";
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "✕";
-        delBtn.className = "text-xs text-rose-400 hover:text-rose-300";
-        delBtn.addEventListener("click", () => {
-          const updated = Store.get("dc_inv", []);
-          updated.splice(idx, 1);
-          Store.set("dc_inv", updated);
-          renderInv();
-        });
-        actionTd.appendChild(delBtn);
-        tr.appendChild(actionTd);
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById("inv-total-display").textContent = formatEur(totalValue);
-    }
-
-    document.getElementById("inv-add-btn").addEventListener("click", () => {
-      const name = invNameInput.value.trim();
-      const unit = invUnitInput.value.trim() || "Stk";
-      const qty = parseFloat(invQtyInput.value) || 0;
-      const inputPrice = parseFloat(invUnitPriceInput.value) || 0;
-      const packSize = Math.max(1, parseFloat(invPackSizeInput.value) || 1);
-      const unitPrice = inputPrice / packSize;
-      const priceNote = packSize > 1 ? `${formatEur(inputPrice)} / ${packSize}` : "Einzelpreis";
-      if (!name) return;
-
-      const items = Store.get("dc_inv", []);
-      items.push({ name, unit, qty, unitPrice, packSize, rawPrice: inputPrice, priceNote });
-      Store.set("dc_inv", items);
-
-      invNameInput.value = "";
-      invUnitInput.value = "";
-      invQtyInput.value = "";
-      invUnitPriceInput.value = "";
-      invPackSizeInput.value = "";
-      updateInvPreview();
-      renderInv();
-    });
-
-    updatePinUI();
-    loadSettings();
-    setDocType("receipt");
-    document.getElementById("doc-date").value = new Date().toISOString().slice(0, 10);
-    addItemRow();
-    updateInvPreview();
-    renderBelege();
-    renderPfand();
-    renderInv();
-  </script>
+  function formatEuro(val) { return (Number(val) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }); }
+  function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    const bg = type === 'error' ? 'bg-rose-600 text-white' : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white');
+    toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs font-extrabold pointer-events-auto transition`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+  window.addEventListener('DOMContentLoaded', initApp);
+</script>
 </body>
 </html>
