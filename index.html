@@ -41,7 +41,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v10-proxy</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v11-rechnungen</span>
         </div>
         <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
       </div>
@@ -63,10 +63,10 @@
     <!-- Navigation Tabs -->
     <nav id="tab-nav" class="flex flex-wrap gap-2 mb-6">
       <button type="button" data-tab="scanner" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-teal-500 text-slate-950">
-        📷 Lieferschein-Scanner
+        📷 Scanner
       </button>
       <button type="button" data-tab="belege" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
-        🧾 Belege
+        🧾 Belege &amp; Rechnungen
       </button>
       <button type="button" data-tab="pfand" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
         📦 Kistenpfand
@@ -82,9 +82,9 @@
     <!-- Tab 1: Scanner -->
     <section id="tab-scanner" class="tab-panel space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <h2 class="text-lg font-semibold mb-1">Lieferschein fotografieren &amp; automatisch auslesen</h2>
+        <h2 class="text-lg font-semibold mb-1">Beleg fotografieren &amp; automatisch auslesen</h2>
         <p class="text-xs text-slate-400 mb-4">
-          Läuft über dein Google-Apps-Script-Backend (Proxy) und überträgt beim Speichern ins Google Sheet.
+          Läuft über dein Google-Apps-Script-Backend (Proxy) und überträgt beim Speichern ins passende Google-Sheet-Blatt (<strong>Lieferscheine</strong> oder <strong>Rechnungen</strong>).
         </p>
 
         <div class="flex flex-wrap items-center gap-3 mb-4">
@@ -99,14 +99,27 @@
         </div>
 
         <div id="preview-wrap" class="hidden mb-4">
-          <img id="receipt-preview" alt="Lieferschein Vorschau" class="max-h-72 rounded-xl border border-slate-700" />
+          <img id="receipt-preview" alt="Beleg Vorschau" class="max-h-72 rounded-xl border border-slate-700" />
         </div>
 
         <p id="scan-status" class="text-xs text-slate-300 min-h-[1.25rem]"></p>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <h3 class="text-base font-semibold">Erkannte Daten prüfen &amp; speichern</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-semibold">Erkannte Daten prüfen &amp; speichern</h3>
+          <div class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl p-1">
+            <button type="button" id="doctype-receipt-btn" data-doctype="receipt"
+              class="doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500 text-slate-950">
+              📄 Lieferschein
+            </button>
+            <button type="button" id="doctype-invoice-btn" data-doctype="invoice"
+              class="doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
+              💶 Rechnung
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Lieferant</label>
@@ -119,12 +132,12 @@
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Belegnummer</label>
+            <label id="doc-number-label" class="block text-xs text-slate-400 mb-1">Belegnummer</label>
             <input id="doc-number" type="text" placeholder="z. B. LS-12345"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Kisten / Pfand-Hinweis</label>
+            <label id="doc-crates-label" class="block text-xs text-slate-400 mb-1">Kisten / Pfand-Hinweis</label>
             <input id="doc-crates" type="text" placeholder="z. B. 2 Kisten geliefert"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
@@ -144,23 +157,37 @@
           </div>
           <button id="save-doc-btn" type="button"
             class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm">
-            Speichern &amp; an Google Sheet senden
+            Als Lieferschein speichern &amp; senden
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Tab 2: Belege -->
+    <!-- Tab 2: Belege & Rechnungen -->
     <section id="tab-belege" class="tab-panel hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <h2 class="text-lg font-semibold mb-3">Gespeicherte Belege</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="text-lg font-semibold">Gespeicherte Belege &amp; Rechnungen</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" data-filter="all" class="belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-500 text-slate-950">
+              Alle
+            </button>
+            <button type="button" data-filter="receipt" class="belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+              📄 Lieferscheine
+            </button>
+            <button type="button" data-filter="invoice" class="belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">
+              💶 Rechnungen
+            </button>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="text-xs text-slate-400 border-b border-slate-800">
               <tr>
+                <th class="py-2 pr-3">Typ</th>
                 <th class="py-2 pr-3">Datum</th>
                 <th class="py-2 pr-3">Lieferant</th>
-                <th class="py-2 pr-3">Beleg-Nr.</th>
+                <th class="py-2 pr-3">Beleg- / Re.-Nr.</th>
                 <th class="py-2 pr-3">Positionen</th>
                 <th class="py-2 pr-3">Summe</th>
                 <th class="py-2">Sheet-Sync</th>
@@ -334,6 +361,61 @@
       });
     });
 
+    // Belegart Umschalter (Lieferschein / Rechnung)
+    let currentDocType = "receipt";
+    let currentBelegeFilter = "all";
+    const docTypeBtns = document.querySelectorAll(".doctype-btn");
+    const saveDocBtn = document.getElementById("save-doc-btn");
+    const docNumberLabel = document.getElementById("doc-number-label");
+    const docNumberInput = document.getElementById("doc-number");
+    const docCratesLabel = document.getElementById("doc-crates-label");
+    const docCratesInput = document.getElementById("doc-crates");
+
+    function setDocType(type) {
+      currentDocType = type === "invoice" ? "invoice" : "receipt";
+      docTypeBtns.forEach(btn => {
+        const active = btn.getAttribute("data-doctype") === currentDocType;
+        btn.className = active
+          ? (currentDocType === "invoice"
+              ? "doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950"
+              : "doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500 text-slate-950")
+          : "doctype-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white";
+      });
+      if (currentDocType === "invoice") {
+        docNumberLabel.textContent = "Rechnungsnummer";
+        docNumberInput.placeholder = "z. B. RE-2026-001";
+        docCratesLabel.textContent = "Notiz / Preisabweichung";
+        docCratesInput.placeholder = "z. B. OK / Sconto prüfen";
+        saveDocBtn.textContent = "Als Rechnung speichern & senden";
+        saveDocBtn.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm";
+      } else {
+        docNumberLabel.textContent = "Belegnummer";
+        docNumberInput.placeholder = "z. B. LS-12345";
+        docCratesLabel.textContent = "Kisten / Pfand-Hinweis";
+        docCratesInput.placeholder = "z. B. 2 Kisten geliefert";
+        saveDocBtn.textContent = "Als Lieferschein speichern & senden";
+        saveDocBtn.className = "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm";
+      }
+    }
+
+    docTypeBtns.forEach(btn => {
+      btn.addEventListener("click", () => setDocType(btn.getAttribute("data-doctype")));
+    });
+
+    // Filter im Tab Belege & Rechnungen
+    const belegeFilterBtns = document.querySelectorAll(".belege-filter-btn");
+    belegeFilterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentBelegeFilter = btn.getAttribute("data-filter") || "all";
+        belegeFilterBtns.forEach(b => {
+          b.className = b === btn
+            ? "belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-500 text-slate-950"
+            : "belege-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700";
+        });
+        renderBelege();
+      });
+    });
+
     // Einstellungen
     const settingSheetUrl = document.getElementById("setting-sheet-url");
     const syncBadge = document.getElementById("sync-badge");
@@ -449,55 +531,57 @@
       };
       reader.readAsDataURL(file);
     });
-function parseNumberDE(val) {
-  if (typeof val === "number") return Number.isFinite(val) ? val : null;
-  if (val === null || val === undefined) return null;
-  const cleaned = String(val)
-    .replace(/[^\d,.-]/g, "")
-    .replace(/\.(?=\d{3}(\D|$))/g, "")
-    .replace(",", ".");
-  const num = parseFloat(cleaned);
-  return Number.isFinite(num) ? num : null;
-}
 
-function normalizeScanItem(item = {}) {
-  const qtyNum = parseNumberDE(item.qty ?? item.quantity ?? item.menge ?? item.amountQty);
-  const priceNum = parseNumberDE(
-    item.unitPrice ??
-    item.unit_price ??
-    item.price ??
-    item.preis ??
-    item.prezzo ??
-    item.totalPrice ??
-    item.total_price ??
-    item.lineTotal ??
-    item.amount
-  );
-  return {
-    name: String(item.name ?? item.article ?? item.artikel ?? item.description ?? "").trim(),
-    qty: qtyNum ?? "",
-    unit: String(item.unit ?? item.um ?? item.einheit ?? "").trim(),
-    unitPrice: priceNum !== null ? priceNum.toFixed(2) : ""
-  };
-}
+    function parseNumberDE(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : null;
+      if (val === null || val === undefined) return null;
+      const cleaned = String(val)
+        .replace(/[^\d,.-]/g, "")
+        .replace(/\.(?=\d{3}(\D|$))/g, "")
+        .replace(",", ".");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
 
-function normalizeScanPayload(rawData = {}) {
-  const docNumber = String(
-    rawData.docNumber ?? rawData.doc_number ?? rawData.documentNumber ??
-    rawData.invoiceNumber ?? rawData.number ?? rawData.nrDoc ?? rawData.lieferscheinNr ?? ""
-  ).trim();
-  const crates = String(rawData.crates ?? rawData.deposit ?? rawData.pfand ?? rawData.notes ?? "").trim();
-  const rawItems = Array.isArray(rawData.items) ? rawData.items
-    : Array.isArray(rawData.positions) ? rawData.positions
-    : Array.isArray(rawData.lines) ? rawData.lines : [];
-  return {
-    supplier: String(rawData.supplier ?? rawData.vendor ?? rawData.lieferant ?? "").trim(),
-    date: String(rawData.date ?? rawData.docDate ?? rawData.datum ?? "").trim(),
-    docNumber,
-    crates,
-    items: rawItems.map(normalizeScanItem)
-  };
-}
+    function normalizeScanItem(item = {}) {
+      const qtyNum = parseNumberDE(item.qty ?? item.quantity ?? item.menge ?? item.amountQty);
+      const priceNum = parseNumberDE(
+        item.unitPrice ??
+        item.unit_price ??
+        item.price ??
+        item.preis ??
+        item.prezzo ??
+        item.totalPrice ??
+        item.total_price ??
+        item.lineTotal ??
+        item.amount
+      );
+      return {
+        name: String(item.name ?? item.article ?? item.artikel ?? item.description ?? "").trim(),
+        qty: qtyNum ?? "",
+        unit: String(item.unit ?? item.um ?? item.einheit ?? "").trim(),
+        unitPrice: priceNum !== null ? priceNum.toFixed(2) : ""
+      };
+    }
+
+    function normalizeScanPayload(rawData = {}) {
+      const docNumber = String(
+        rawData.docNumber ?? rawData.doc_number ?? rawData.documentNumber ??
+        rawData.invoiceNumber ?? rawData.number ?? rawData.nrDoc ?? rawData.lieferscheinNr ?? rawData.docNo ?? ""
+      ).trim();
+      const crates = String(rawData.crates ?? rawData.deposit ?? rawData.pfand ?? rawData.notes ?? "").trim();
+      const rawItems = Array.isArray(rawData.items) ? rawData.items
+        : Array.isArray(rawData.positions) ? rawData.positions
+        : Array.isArray(rawData.lines) ? rawData.lines : [];
+      return {
+        supplier: String(rawData.supplier ?? rawData.vendor ?? rawData.lieferant ?? "").trim(),
+        date: String(rawData.date ?? rawData.docDate ?? rawData.datum ?? "").trim(),
+        docNumber,
+        crates,
+        items: rawItems.map(normalizeScanItem)
+      };
+    }
+
     analyzeBtn.addEventListener("click", async () => {
       const s = Store.get("dc_settings", {});
       if (!s.sheetUrl) {
@@ -521,25 +605,25 @@ function normalizeScanPayload(rawData = {}) {
         if (!res.ok) throw new Error(res.status + ": " + raw.slice(0, 200));
         const result = parseJsonSafe(raw, "Apps Script");
         if (result.ok === false) throw new Error(result.error || "Apps-Script-Fehler");
-      const data = result.data || result;
-const normalized = normalizeScanPayload(data);
+        const data = result.data || result;
+        const normalized = normalizeScanPayload(data);
 
-document.getElementById("doc-supplier").value = normalized.supplier || document.getElementById("doc-supplier").value;
-if (normalized.date) {
-  document.getElementById("doc-date").value = normalized.date;
-}
-if (normalized.docNumber) {
-  document.getElementById("doc-number").value = normalized.docNumber;
-}
-if (normalized.crates) {
-  document.getElementById("doc-crates").value = normalized.crates;
-}
+        document.getElementById("doc-supplier").value = normalized.supplier || document.getElementById("doc-supplier").value;
+        if (normalized.date) {
+          document.getElementById("doc-date").value = normalized.date;
+        }
+        if (normalized.docNumber) {
+          document.getElementById("doc-number").value = normalized.docNumber;
+        }
+        if (normalized.crates) {
+          document.getElementById("doc-crates").value = normalized.crates;
+        }
 
-itemsContainer.innerHTML = "";
-normalized.items.forEach(it => addItemRow(it));
-if (!itemsContainer.children.length) addItemRow();
+        itemsContainer.innerHTML = "";
+        normalized.items.forEach(it => addItemRow(it));
+        if (!itemsContainer.children.length) addItemRow();
 
-        scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen und speichern.";
+        scanStatus.textContent = "Erfolgreich ausgelesen! Bitte kurz prüfen, Belegart wählen und speichern.";
       } catch (err) {
         scanStatus.textContent = "Fehler beim Auslesen: " + err.message;
       } finally {
@@ -547,8 +631,8 @@ if (!itemsContainer.children.length) addItemRow();
       }
     });
 
-    // Speichern & Sync
-    document.getElementById("save-doc-btn").addEventListener("click", async () => {
+    // Speichern & Sync (unterscheidet Lieferschein vs. Rechnung)
+    saveDocBtn.addEventListener("click", async () => {
       const items = [];
       itemsContainer.querySelectorAll(".item-row").forEach(r => {
         const name = r.querySelector(".it-name").value.trim();
@@ -558,9 +642,11 @@ if (!itemsContainer.children.length) addItemRow();
         if (name) items.push({ name, qty, unit, unitPrice, totalPrice: (qty * unitPrice).toFixed(2) });
       });
 
+      const isInvoice = currentDocType === "invoice";
       const doc = {
         id: Date.now(),
-        action: "save_receipt",
+        action: isInvoice ? "save_invoice" : "save_receipt",
+        docType: currentDocType,
         supplier: document.getElementById("doc-supplier").value.trim(),
         date: document.getElementById("doc-date").value || new Date().toISOString().slice(0, 10),
         docNumber: document.getElementById("doc-number").value.trim(),
@@ -573,7 +659,9 @@ if (!itemsContainer.children.length) addItemRow();
 
       const s = Store.get("dc_settings", {});
       if (s.sheetUrl) {
-        scanStatus.textContent = "Übertrage an Google Sheet...";
+        scanStatus.textContent = isInvoice
+          ? "Übertrage Rechnung an Google Sheet (Blatt Rechnungen)..."
+          : "Übertrage Lieferschein an Google Sheet (Blatt Lieferscheine)...";
         try {
           await fetch(s.sheetUrl, {
             method: "POST",
@@ -582,7 +670,9 @@ if (!itemsContainer.children.length) addItemRow();
             body: JSON.stringify(doc)
           });
           doc.synced = true;
-          scanStatus.textContent = "Gespeichert & an Google Sheet gesendet!";
+          scanStatus.textContent = isInvoice
+            ? "Rechnung gespeichert & an Blatt „Rechnungen“ gesendet!"
+            : "Lieferschein gespeichert & an Blatt „Lieferscheine“ gesendet!";
         } catch {
           scanStatus.textContent = "Lokal gespeichert, aber Google-Sheet-Übertragung fehlgeschlagen.";
         }
@@ -625,21 +715,28 @@ if (!itemsContainer.children.length) addItemRow();
 
     function renderBelege() {
       const tbody = document.getElementById("belege-tbody");
-      const docs = Store.get("dc_docs", []);
+      const allDocs = Store.get("dc_docs", []);
+      const docs = allDocs.filter(d => {
+        const type = d.docType === "invoice" || d.action === "save_invoice" ? "invoice" : "receipt";
+        if (currentBelegeFilter === "all") return true;
+        return type === currentBelegeFilter;
+      });
       tbody.innerHTML = "";
       if (!docs.length) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 6;
+        td.colSpan = 7;
         td.className = "py-4 text-slate-400";
-        td.textContent = "Noch keine Belege gespeichert.";
+        td.textContent = "Noch keine passenden Einträge gespeichert.";
         tr.appendChild(td);
         tbody.appendChild(tr);
         return;
       }
       docs.forEach(d => {
+        const isInvoice = d.docType === "invoice" || d.action === "save_invoice";
         const tr = document.createElement("tr");
         const cols = [
+          isInvoice ? "💶 Rechnung" : "📄 Lieferschein",
           d.date || "-",
           d.supplier || "-",
           d.docNumber || "-",
@@ -649,8 +746,11 @@ if (!itemsContainer.children.length) addItemRow();
         ];
         cols.forEach((val, idx) => {
           const td = document.createElement("td");
-          td.className = idx === 5 ? "py-2" : "py-2 pr-3";
-          if (idx === 1) td.className += " font-medium";
+          td.className = idx === 6 ? "py-2" : "py-2 pr-3";
+          if (idx === 0) {
+            td.className += isInvoice ? " text-amber-300 font-medium whitespace-nowrap" : " text-teal-300 font-medium whitespace-nowrap";
+          }
+          if (idx === 2) td.className += " font-medium";
           td.textContent = val;
           tr.appendChild(td);
         });
@@ -725,6 +825,7 @@ if (!itemsContainer.children.length) addItemRow();
 
     updatePinUI();
     loadSettings();
+    setDocType("receipt");
     document.getElementById("doc-date").value = new Date().toISOString().slice(0, 10);
     addItemRow();
     renderBelege();
