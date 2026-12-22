@@ -41,7 +41,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-xl font-bold text-white">Dorfcafé Tirol</h1>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v11-rechnungen</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">v13-inventar-gebinde</span>
         </div>
         <p class="text-xs text-slate-400">Waren-, Rechnungs-, Kistenpfand- &amp; Inventarkontrolle</p>
       </div>
@@ -215,14 +215,56 @@
     <!-- Tab 4: Inventar -->
     <section id="tab-inventar" class="tab-panel hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-semibold">Inventarliste</h2>
-        <div class="flex flex-wrap gap-2">
-          <input id="inv-name" type="text" placeholder="Artikel" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="inv-qty" type="number" step="0.1" placeholder="Menge" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <input id="inv-unit" type="text" placeholder="Einheit (Stk, Kg...)" class="w-36 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          <button id="inv-add-btn" type="button" class="bg-teal-500 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">Speichern</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold">Inventarliste</h2>
+            <p class="text-xs text-slate-400">Mit Gebindegröße (z. B. 24) zur automatischen Umrechnung von Kistenpreisen auf den Flaschen-/Stückpreis.</p>
+          </div>
+          <div class="text-sm">
+            Inventarwert: <strong id="inv-total-display" class="text-teal-400">0,00 €</strong>
+          </div>
         </div>
-        <div id="inv-list" class="space-y-2 text-sm"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+          <input id="inv-name" type="text" placeholder="Artikel (z. B. FORST 00)"
+            class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="inv-unit" type="text" placeholder="Einheit (0,33L, 30L)"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="inv-qty" type="number" step="0.1" placeholder="Stück / Menge"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="inv-unit-price" type="number" step="0.01" placeholder="Kisten-/Stückpreis €"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <input id="inv-pack-size" type="number" min="1" step="1" placeholder="Gebindegröße (z. B. 24)"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-400 space-x-3">
+            <span>Flaschen-/Stückpreis: <strong id="inv-preview-unit-price" class="text-amber-300">0,00 €</strong></span>
+            <span>Vorschau Gesamt (€): <strong id="inv-preview-total" class="text-slate-200">0,00 €</strong></span>
+          </div>
+          <button id="inv-add-btn" type="button"
+            class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm">
+            Artikel speichern
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 pr-3">Artikel</th>
+                <th class="py-2 pr-3">Einheit</th>
+                <th class="py-2 pr-3">Stück</th>
+                <th class="py-2 pr-3">Flaschen-/Stückpreis</th>
+                <th class="py-2 pr-3">Gebinde / Hinweis</th>
+                <th class="py-2 pr-3">Gesamt (€)</th>
+                <th class="py-2 text-right">Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -488,6 +530,10 @@
       recalcTotal();
     }
 
+    function formatEur(val) {
+      return (Number(val) || 0).toFixed(2).replace(".", ",") + " €";
+    }
+
     function recalcTotal() {
       let sum = 0;
       itemsContainer.querySelectorAll(".item-row").forEach(r => {
@@ -495,7 +541,7 @@
         const p = parseFloat(r.querySelector(".it-price").value) || 0;
         sum += q * p;
       });
-      document.getElementById("doc-total-display").textContent = sum.toFixed(2).replace(".", ",") + " €";
+      document.getElementById("doc-total-display").textContent = formatEur(sum);
       return sum;
     }
 
@@ -700,11 +746,18 @@
         const json = parseJsonSafe(raw, "Google Sheet");
         const data = json.data || json;
         if (Array.isArray(data.inventory)) {
-          Store.set("dc_inv", data.inventory.map(r => ({
-            name: r.Artikel || r.name || "",
-            qty: parseFloat(r.Menge ?? r.qty ?? 0) || 0,
-            unit: r.Einheit || r.unit || "Stk"
-          })).filter(x => x.name));
+          Store.set("dc_inv", data.inventory.map(r => {
+            const qty = parseNumberDE(r.Gesamt_Stueck ?? r.Menge ?? r.qty ?? 0) || 0;
+            const unitPrice = parseNumberDE(r.Preis ?? r.unitPrice ?? 0) || 0;
+            return {
+              name: r.Artikel || r.name || "",
+              qty,
+              unit: r.Einheit_Gew || r.Einheit || r.unit || "Stk",
+              unitPrice,
+              packSize: 1,
+              priceNote: r.Preis_Basis || r.priceNote || ""
+            };
+          }).filter(x => x.name));
           renderInv();
         }
         scanStatus.textContent = "Daten aus Google Sheet geladen.";
@@ -741,7 +794,7 @@
           d.supplier || "-",
           d.docNumber || "-",
           String((d.items || []).length),
-          Number(d.totalAmount || 0).toFixed(2).replace(".", ",") + " €",
+          formatEur(d.totalAmount || 0),
           d.synced ? "✅ Gesendet" : "⏳ Lokal"
         ];
         cols.forEach((val, idx) => {
@@ -790,36 +843,108 @@
       renderPfand();
     });
 
+    // Inventar mit Gebindegröße -> automatischer Flaschen-/Stückpreis
+    const invNameInput = document.getElementById("inv-name");
+    const invUnitInput = document.getElementById("inv-unit");
+    const invQtyInput = document.getElementById("inv-qty");
+    const invUnitPriceInput = document.getElementById("inv-unit-price");
+    const invPackSizeInput = document.getElementById("inv-pack-size");
+    const invPreviewUnitPrice = document.getElementById("inv-preview-unit-price");
+    const invPreviewTotal = document.getElementById("inv-preview-total");
+
+    function updateInvPreview() {
+      const qty = parseFloat(invQtyInput.value) || 0;
+      const inputPrice = parseFloat(invUnitPriceInput.value) || 0;
+      const packSize = Math.max(1, parseFloat(invPackSizeInput.value) || 1);
+      const calcUnitPrice = inputPrice / packSize;
+      invPreviewUnitPrice.textContent = formatEur(calcUnitPrice);
+      invPreviewTotal.textContent = formatEur(qty * calcUnitPrice);
+    }
+
+    [invQtyInput, invUnitPriceInput, invPackSizeInput].forEach(el => el.addEventListener("input", updateInvPreview));
+
     function renderInv() {
       const items = Store.get("dc_inv", []);
-      const el = document.getElementById("inv-list");
-      el.innerHTML = "";
+      const tbody = document.getElementById("inv-tbody");
+      tbody.innerHTML = "";
+      let totalValue = 0;
+
       if (!items.length) {
-        el.innerHTML = '<p class="text-slate-400 text-xs">Noch keine Inventareinträge.</p>';
+        document.getElementById("inv-total-display").textContent = formatEur(0);
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.className = "py-4 text-slate-400";
+        td.textContent = "Noch keine Inventareinträge.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
-      items.forEach(i => {
-        const row = document.createElement("div");
-        row.className = "flex justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2";
-        const span = document.createElement("span");
-        span.textContent = i.name;
-        const strong = document.createElement("strong");
-        strong.textContent = `${i.qty} ${i.unit}`;
-        row.append(span, strong);
-        el.appendChild(row);
+
+      items.forEach((item, idx) => {
+        const qty = parseFloat(item.qty) || 0;
+        const unitPrice = parseFloat(item.unitPrice) || 0;
+        const rowTotal = qty * unitPrice;
+        totalValue += rowTotal;
+
+        const tr = document.createElement("tr");
+        const vals = [
+          item.name || "-",
+          item.unit || "Stk",
+          String(qty),
+          formatEur(unitPrice),
+          item.priceNote || "-",
+          formatEur(rowTotal)
+        ];
+        vals.forEach((val, cIdx) => {
+          const td = document.createElement("td");
+          td.className = "py-2 pr-3";
+          if (cIdx === 0) td.className += " font-medium text-white";
+          if (cIdx === 5) td.className += " text-teal-300 font-medium";
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+
+        const actionTd = document.createElement("td");
+        actionTd.className = "py-2 text-right";
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "✕";
+        delBtn.className = "text-xs text-rose-400 hover:text-rose-300";
+        delBtn.addEventListener("click", () => {
+          const updated = Store.get("dc_inv", []);
+          updated.splice(idx, 1);
+          Store.set("dc_inv", updated);
+          renderInv();
+        });
+        actionTd.appendChild(delBtn);
+        tr.appendChild(actionTd);
+        tbody.appendChild(tr);
       });
+
+      document.getElementById("inv-total-display").textContent = formatEur(totalValue);
     }
 
     document.getElementById("inv-add-btn").addEventListener("click", () => {
-      const name = document.getElementById("inv-name").value.trim();
-      const qty = parseFloat(document.getElementById("inv-qty").value) || 0;
-      const unit = document.getElementById("inv-unit").value.trim() || "Stk";
+      const name = invNameInput.value.trim();
+      const unit = invUnitInput.value.trim() || "Stk";
+      const qty = parseFloat(invQtyInput.value) || 0;
+      const inputPrice = parseFloat(invUnitPriceInput.value) || 0;
+      const packSize = Math.max(1, parseFloat(invPackSizeInput.value) || 1);
+      const unitPrice = inputPrice / packSize;
+      const priceNote = packSize > 1 ? `${formatEur(inputPrice)} / ${packSize}` : "Einzelpreis";
       if (!name) return;
+
       const items = Store.get("dc_inv", []);
-      items.push({ name, qty, unit });
+      items.push({ name, unit, qty, unitPrice, packSize, rawPrice: inputPrice, priceNote });
       Store.set("dc_inv", items);
-      document.getElementById("inv-name").value = "";
-      document.getElementById("inv-qty").value = "";
+
+      invNameInput.value = "";
+      invUnitInput.value = "";
+      invQtyInput.value = "";
+      invUnitPriceInput.value = "";
+      invPackSizeInput.value = "";
+      updateInvPreview();
       renderInv();
     });
 
@@ -828,6 +953,7 @@
     setDocType("receipt");
     document.getElementById("doc-date").value = new Date().toISOString().slice(0, 10);
     addItemRow();
+    updateInvPreview();
     renderBelege();
     renderPfand();
     renderInv();
