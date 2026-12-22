@@ -82,15 +82,19 @@
     <!-- Tab 1: Scanner -->
     <section id="tab-scanner" class="tab-panel space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-        <h2 class="text-lg font-semibold mb-1">Beleg fotografieren &amp; automatisch auslesen</h2>
+        <h2 class="text-lg font-semibold mb-1">Beleg fotografieren oder aus Galerie wählen</h2>
         <p class="text-xs text-slate-400 mb-4">
           Läuft über dein Google-Apps-Script-Backend (Proxy) und überträgt beim Speichern ins passende Google-Sheet-Blatt (<strong>Lieferscheine</strong> oder <strong>Rechnungen</strong>).
         </p>
 
         <div class="flex flex-wrap items-center gap-3 mb-4">
           <label class="cursor-pointer bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
-            <span>📸 Foto aufnehmen / wählen</span>
+            <span>📸 Foto aufnehmen</span>
             <input id="receipt-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-semibold px-4 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+            <span>🖼️ Aus Galerie / Datei</span>
+            <input id="receipt-gallery-input" type="file" accept="image/*,application/pdf" class="hidden" />
           </label>
           <button id="analyze-btn" type="button" disabled
             class="bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 text-white font-semibold px-4 py-2.5 rounded-xl text-sm">
@@ -555,28 +559,40 @@
       return JSON.parse(trimmed);
     }
 
-    // Foto & Gemini über Apps-Script-Proxy
+    // Foto / Galerie & Gemini über Apps-Script-Proxy
     let currentImageBase64 = null;
     let currentImageMime = "image/jpeg";
     const fileInput = document.getElementById("receipt-file-input");
+    const galleryInput = document.getElementById("receipt-gallery-input");
     const analyzeBtn = document.getElementById("analyze-btn");
     const scanStatus = document.getElementById("scan-status");
 
-    fileInput.addEventListener("change", () => {
-      const file = fileInput.files[0];
+    function handleReceiptFile(inputEl) {
+      const file = inputEl.files[0];
       if (!file) return;
       currentImageMime = file.type || "image/jpeg";
       const reader = new FileReader();
       reader.onload = () => {
         const result = String(reader.result || "");
-        document.getElementById("receipt-preview").src = result;
-        document.getElementById("preview-wrap").classList.remove("hidden");
+        const previewWrap = document.getElementById("preview-wrap");
+        const previewImg = document.getElementById("receipt-preview");
+        if (currentImageMime.startsWith("image/")) {
+          previewImg.src = result;
+          previewWrap.classList.remove("hidden");
+        } else {
+          previewImg.removeAttribute("src");
+          previewWrap.classList.add("hidden");
+        }
         currentImageBase64 = result.split(",")[1] || null;
         analyzeBtn.disabled = !currentImageBase64;
-        scanStatus.textContent = "Foto geladen. Jetzt auf „Mit Gemini auslesen“ tippen.";
+        scanStatus.textContent = `Datei geladen (${file.name}). Jetzt auf „Mit Gemini auslesen“ tippen.`;
       };
       reader.readAsDataURL(file);
-    });
+      inputEl.value = "";
+    }
+
+    fileInput.addEventListener("change", () => handleReceiptFile(fileInput));
+    galleryInput.addEventListener("change", () => handleReceiptFile(galleryInput));
 
     function parseNumberDE(val) {
       if (typeof val === "number") return Number.isFinite(val) ? val : null;
