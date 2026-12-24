@@ -89,7 +89,7 @@
         <div class="flex items-center gap-2">
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Dorfcafé Tirol</h1>
           <span id="sync-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-400">Lokal</span>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Galerie-Fix</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Galerie-Fix + Einzelpreis</span>
         </div>
         <p class="text-[11px] text-slate-400">Lieferscheine, Rechnungen, Bestellzettel & Inventar</p>
       </div>
@@ -442,6 +442,7 @@
               <th class="py-2.5 px-2 text-center">Unten (Keller)</th>
               <th class="py-2.5 px-2 text-right">Gesamt</th>
               <th class="py-2.5 px-2 text-right">EK-Preis</th>
+              <th class="py-2.5 px-2 text-right">Einzelpreis</th>
               <th class="py-2.5 px-2 text-right">Wert</th>
               <th class="py-2.5 px-2 text-right">Aktion</th>
             </tr>
@@ -1257,6 +1258,51 @@
     showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
   }
 
+  // --- EINZELPREIS-LOGIK ---
+  function detectPackCount(item) {
+    if (item.packCount && Number(item.packCount) > 0) return Number(item.packCount);
+    const text = `${item.name || ''} ${item.unit || ''}`.toLowerCase();
+    // Salami und Gewichtsartikel nicht automatisch aufsplitten
+    if (/(salami|\bkg\b|\bgramm\b|\bgr\b|\bg\b)/.test(text) && !/(\d+\s*[x×]\s*\d+|\(\s*\d+\s*st)/.test(text)) {
+      return 1;
+    }
+    // Explizite Stückzahl in Klammern, z. B. (70 St.) oder (60 Stk)
+    const parenMatch = text.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?|beutel|btl\.?)\s*\)/i);
+    if (parenMatch) return parseInt(parenMatch[1], 10);
+    // Multiplikator-Format z. B. 28 x 25 oder 24x0,33
+    const multMatch = text.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\b/i);
+    if (multMatch) {
+      const a = parseInt(multMatch[1], 10);
+      if (a > 1 && a <= 500) return a;
+    }
+    // Kiste / Karton mit Zahl, z. B. "Karton 60 Stk" oder "Kiste 24"
+    const boxMatch = text.match(/(?:karton|kiste|pack|tray|kasten)\s*(\d+)/i);
+    if (boxMatch) return parseInt(boxMatch[1], 10);
+    // Fallback auf perCrate bei Gebinde-Preisbasis
+    const basis = String(item.priceBasis || '').toLowerCase();
+    if ((basis.includes('kiste') || basis.includes('karton') || basis.includes('pack')) && Number(item.perCrate) > 1) {
+      return Number(item.perCrate);
+    }
+    return 1;
+  }
+
+  function editPackCount(id) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    const current = detectPackCount(item);
+    const input = prompt(`Stückzahl pro Gebinde für "${item.name}" eingeben (1 = kein Aufsplitten):`, current);
+    if (input === null) return;
+    const val = parseInt(input, 10);
+    if (!val || val < 1) {
+      showToast('Bitte eine gültige Zahl ab 1 eingeben.', 'error');
+      return;
+    }
+    item.packCount = val;
+    saveState(true);
+    renderInventory();
+    showToast(`Stückzahl auf ${val} gesetzt.`, 'success');
+  }
+
   // --- BESTELLZETTEL ---
   function getSupplierProductNames(supplier) {
     const names = new Set();
@@ -1487,8 +1533,22 @@
       && (!supFilter || item.supplier === supFilter)
     );
     tbody.innerHTML = filtered.map(item => {
-      const b = Number(item.bar) || 0, k = Number(item.keller) || 0, ges = b + k, val = ges * (Number(item.price) || 0);
-      return `<tr class="hover:bg-slate-50"><td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${item.id}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="w-7 text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${item.id}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${item.id}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="w-7 text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${item.id}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td><td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(item.price)}</td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="openCrateCalc('${item.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${item.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${item.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td></tr>`;
+      const b = Number(item.bar) || 0, k = Number(item.keller) || 0, ges = b + k, price = Number(item.price) || 0, val = ges * price;
+      const packCount = detectPackCount(item);
+      const unitPrice = packCount > 1 ? (price / packCount) : price;
+      return `<tr class="hover:bg-slate-50">
+        <td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td>
+        <td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${item.id}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="w-7 text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${item.id}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td>
+        <td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${item.id}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="w-7 text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${item.id}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td>
+        <td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td>
+        <td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td>
+        <td class="py-3 px-2 text-right whitespace-nowrap">
+          <div class="font-extrabold ${packCount > 1 ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)}</div>
+          <button type="button" onclick="editPackCount('${item.id}')" title="Stückzahl pro Gebinde ändern" class="text-[10px] font-bold text-blue-700 hover:underline">${packCount > 1 ? `÷ ${packCount} Stk` : '# Stk'}</button>
+        </td>
+        <td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td>
+        <td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="openCrateCalc('${item.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${item.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${item.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td>
+      </tr>`;
     }).join('');
   }
 
