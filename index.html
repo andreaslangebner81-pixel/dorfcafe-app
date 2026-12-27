@@ -66,7 +66,7 @@
       Entsperren
     </button>
     <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
-      <span>Auto-Sync & Google Sheets Integration</span>
+      <span>Auto-Sync & 4-Blatt Google Sheets Integration</span>
       <button type="button" onclick="resetPinPrompt()" class="text-slate-400 hover:text-white underline">PIN zurücksetzen</button>
     </div>
   </div>
@@ -89,8 +89,9 @@
         <div class="flex items-center gap-2">
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Dorfcafé Tirol</h1>
           <span id="sync-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-400">Lokal</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Leergut-Einzelkisten</span>
         </div>
-        <p class="text-[11px] text-slate-400">Lieferscheine, Rechnungen, Leergut Nägele, Bestellzettel & Inventar</p>
+        <p class="text-[11px] text-slate-400">Lieferscheine, Rechnungen, Bestellzettel & Inventar</p>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
@@ -122,9 +123,6 @@
       <button type="button" onclick="switchTab('invoices')" id="tab-btn-invoices" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
         <span>🧾 Rechnungen</span> <span id="badge-invoices" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 font-extrabold">0</span>
       </button>
-      <button type="button" onclick="switchTab('leergut')" id="tab-btn-leergut" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
-        <span>🍺 Leergut Nägele</span> <span id="badge-leergut" class="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/20 text-blue-300 font-extrabold">0</span>
-      </button>
       <button type="button" onclick="switchTab('alerts')" id="tab-btn-alerts" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
         <span>⚠️ Preis-Alarm</span> <span id="badge-alerts" class="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-300 font-extrabold">0</span>
       </button>
@@ -153,20 +151,17 @@
   <section id="tab-deliveries" class="tab-panel space-y-6">
     <div id="empties-summary-banner" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <span class="text-xs font-extrabold text-blue-950">🍺 Offener Leergut-Saldo (Nägele)</span>
+        <span class="text-xs font-extrabold text-blue-950">🍺 Offener Leergut-Saldo (alle Lieferscheine)</span>
         <p id="empties-summary-text" class="text-[11px] text-blue-800 font-semibold mt-0.5"></p>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="empties-summary-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white"></span>
-        <button type="button" onclick="switchTab('leergut')" class="text-xs font-extrabold text-blue-900 bg-white border border-blue-300 px-3 py-1 rounded-xl">Zum Tab Leergut Nägele</button>
-      </div>
+      <span id="empties-summary-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white"></span>
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Neuen Lieferschein erfassen</h2>
-          <p class="text-xs text-slate-500">Kisten- & Pfand-Details von Nägele verwaltest du separat im Tab <strong>Leergut Nägele</strong>.</p>
+          <p class="text-xs text-slate-500">KI erkennt auch handschriftliches Leergut (retour / mitgenommen). Vor dem Speichern kurz prüfen!</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
@@ -191,7 +186,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferant</label>
-          <select id="del-supplier" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
+          <select id="del-supplier" onchange="toggleNaegeleBox()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
             <option value="Nägele">Nägele (Getränke & Leergut)</option>
             <option value="Schnitzer">Schnitzer</option>
             <option value="Raffl">Raffl</option>
@@ -209,7 +204,86 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferschein-Nr.</label>
-          <input id="del-docno" type="text" placeholder="z. B. 01-Boll 031379" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold">
+          <input id="del-docno" type="text" placeholder="z. B. LS-2026-481" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold">
+        </div>
+      </div>
+
+      <div id="naegele-empties-box" class="mb-4 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- & Kisten-Kontrolle (gedruckt & handschriftlich)</span>
+          <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Pfand-Saldo: 0,00 €</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Gesamt geliefert</label>
+            <input id="del-crates-in" type="number" min="0" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Gesamt retour</label>
+            <input id="del-crates-out" type="number" min="0" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">Pfand pro Kiste (€)</label>
+            <input id="del-crate-fee" type="number" step="0.10" value="3.50" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600">A Credito (€)</label>
+            <input id="del-credit-eur" type="number" step="0.01" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[10px] font-bold text-slate-600">Fässer (KEG) Notiz</label>
+            <input id="del-kegs-diff" type="text" placeholder="z. B. -2 KEG" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+          </div>
+        </div>
+
+        <div id="naegele-breakdown-wrap" class="pt-2 border-t border-blue-200/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Einzelkisten Nägele (optional – summiert automatisch nach oben)</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="addCustomEmptyRow()" class="text-[10px] font-extrabold text-emerald-700 underline">+ Eigener Code / Zeile</button>
+              <button type="button" onclick="resetNaegeleBreakdown()" class="text-[10px] font-bold text-blue-700 underline">Auf 0 setzen</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-[11px]" id="naegele-breakdown-grid">
+            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
+              <div class="font-extrabold text-slate-800">Forst 0,33l</div>
+              <div class="grid grid-cols-2 gap-1">
+                <input data-empty-key="forst033" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+                <input data-empty-key="forst033" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+              </div>
+            </div>
+            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
+              <div class="font-extrabold text-slate-800">Plose 0,75l</div>
+              <div class="grid grid-cols-2 gap-1">
+                <input data-empty-key="plose075" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+                <input data-empty-key="plose075" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+              </div>
+            </div>
+            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
+              <div class="font-extrabold text-slate-800">Saft / Softdrink</div>
+              <div class="grid grid-cols-2 gap-1">
+                <input data-empty-key="softdrink" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+                <input data-empty-key="softdrink" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+              </div>
+            </div>
+            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
+              <div class="font-extrabold text-slate-800">KEG / Fass</div>
+              <div class="grid grid-cols-2 gap-1">
+                <input data-empty-key="keg" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+                <input data-empty-key="keg" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+              </div>
+            </div>
+            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
+              <div class="font-extrabold text-slate-800">Sonstige Kisten</div>
+              <div class="grid grid-cols-2 gap-1">
+                <input data-empty-key="other" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+                <input data-empty-key="other" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+              </div>
+            </div>
+          </div>
+          <div id="naegele-custom-rows" class="space-y-1.5"></div>
+          <p class="text-[10px] text-slate-500">Links = geliefert (+), rechts = retour (-).</p>
         </div>
       </div>
 
@@ -321,97 +395,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: LEERGUT NÄGELE (EIGENER TAB) -->
-  <section id="tab-leergut" class="tab-panel hidden space-y-6">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <span class="text-[11px] font-bold text-slate-500 uppercase">Beleg-Pfand (A Debito)</span>
-        <div id="lg-kpi-debito" class="text-2xl font-extrabold text-slate-900 mt-1">0,00 €</div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <span class="text-[11px] font-bold text-slate-500 uppercase">Retour-Gutschrift (A Credito)</span>
-        <div id="lg-kpi-credito" class="text-2xl font-extrabold text-emerald-600 mt-1">0,00 €</div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <span class="text-[11px] font-bold text-slate-500 uppercase">Pfand-Saldo Beleg</span>
-        <div id="lg-kpi-net" class="text-2xl font-extrabold text-blue-600 mt-1">0,00 €</div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <span class="text-[11px] font-bold text-slate-500 uppercase">Abgleich Cauzioni</span>
-        <div id="lg-kpi-diff" class="text-2xl font-extrabold text-slate-900 mt-1">–</div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">🍺 Leergut Nägele – A Debito / A Credito & Retouren</h2>
-          <p class="text-xs text-slate-500">Nur für Nägele. Jede Kistenart hat ihren eigenen Pfandwert (<code>Cauzione</code>). Die Spalte <code>Giac</code> wird bewusst nicht als Bewegung gezählt.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="applySampleNaegeleDoc()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold px-3.5 py-2 rounded-xl">Beispiel 031379 laden</button>
-          <button type="button" onclick="resetNaegeleForm()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold px-3.5 py-2 rounded-xl">Formular leeren</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Belegdatum</label>
-          <input id="lg-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Beleg-Nr. (Bolla / LS)</label>
-          <input id="lg-docno" type="text" placeholder="z. B. 01-Boll 031379" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Cauzioni addebitate laut Beleg (€)</label>
-          <input id="lg-doc-cauzioni" type="number" step="0.01" placeholder="z. B. 28.00" oninput="recalcLeergutSheet()" class="w-full rounded-xl border border-blue-300 bg-blue-50/40 px-3 py-2 text-sm font-extrabold text-blue-950">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Handschriftliche Retour-Notiz</label>
-          <input id="lg-hand-note" type="text" placeholder="z. B. ORANGE NEKTAR 1L -> 2 CS" oninput="recalcLeergutSheet()" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2 text-sm font-semibold">
-        </div>
-      </div>
-
-      <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-900 text-white text-[11px] font-extrabold uppercase">
-              <th class="py-2.5 px-3">Code</th>
-              <th class="py-2.5 px-3">Kistenart (Descrizione)</th>
-              <th class="py-2.5 px-3 text-right">Cauzione €</th>
-              <th class="py-2.5 px-3 text-center">A Debito (Cons.)</th>
-              <th class="py-2.5 px-3 text-center">A Credito (Resi)</th>
-              <th class="py-2.5 px-3 text-center">Korrektur Retour</th>
-              <th class="py-2.5 px-3 text-right">Saldo Stk.</th>
-              <th class="py-2.5 px-3 text-right">Pfand-Saldo €</th>
-            </tr>
-          </thead>
-          <tbody id="lg-matrix-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm bg-white"></tbody>
-        </table>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <p id="lg-check-message" class="text-xs font-bold text-slate-600">Trage oben den Belegwert ein, um den Pfand-Check zu starten.</p>
-        <button type="button" onclick="saveNaegeleLeergut()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition">💾 Leergut-Buchung speichern &amp; Sync</button>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-base font-extrabold text-slate-900">Kumulierter Kisten-Saldo (alle Buchungen)</h3>
-        <span class="text-[11px] text-slate-500 font-semibold">Plus = offen beim Lieferanten / Minus = Guthaben</span>
-      </div>
-      <div id="lg-cum-saldo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-    </div>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-      <h3 class="text-base font-extrabold text-slate-900 mb-3">Gespeicherte Leergut-Buchungen (Nägele)</h3>
-      <div id="lg-history" class="space-y-2.5"></div>
-    </div>
-  </section>
-
-  <!-- TAB 4: PREIS-ALARM -->
+  <!-- TAB 3: PREIS-ALARM -->
   <section id="tab-alerts" class="tab-panel hidden space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -425,7 +409,7 @@
     </div>
   </section>
 
-  <!-- TAB 5: INVENTAR -->
+  <!-- TAB 4: INVENTAR -->
   <section id="tab-inventory" class="tab-panel hidden space-y-6">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
@@ -523,7 +507,7 @@
     </div>
   </section>
 
-  <!-- TAB 6: DIGITALER BESTELLZETTEL -->
+  <!-- TAB 5: DIGITALER BESTELLZETTEL -->
   <section id="tab-orderlist" class="tab-panel hidden space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -566,14 +550,18 @@
       <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-emerald-400">Vorschau (nur ausgewählte Produkte)</span>
-          <button type="button" onclick="copyOrderText()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm">📋 Bestellung kopieren (WhatsApp / E-Mail)</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyOrderText()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm">📋 Kopieren</button>
+            <button type="button" onclick="shareOrderWhatsApp()" class="bg-green-600 hover:bg-green-500 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm">💬 WhatsApp</button>
+            <button type="button" onclick="shareOrderEmail()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm">✉️ E-Mail</button>
+          </div>
         </div>
         <pre id="order-preview-text" class="text-xs font-mono whitespace-pre-wrap text-slate-200 bg-slate-950/60 p-3 rounded-xl border border-slate-800"></pre>
       </div>
     </div>
   </section>
 
-  <!-- TAB 7: VORJAHRES-PREISVERGLEICH -->
+  <!-- TAB 6: VORJAHRES-PREISVERGLEICH -->
   <section id="tab-compare" class="tab-panel hidden space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
       <div>
@@ -607,7 +595,7 @@
     </div>
   </section>
 
-  <!-- TAB 8: TRESOR & FIXKOSTEN -->
+  <!-- TAB 7: TRESOR & FIXKOSTEN -->
   <section id="tab-costs" class="tab-panel hidden space-y-6">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
@@ -672,7 +660,7 @@
     <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
       <div>
         <label class="block text-xs font-extrabold text-blue-950">Google Apps Script Web-App-URL</label>
-        <p class="text-[11px] text-blue-800">Verbindet <code>Inventar</code>, <code>Lieferscheine</code>, <code>Rechnungen</code>, <code>Fixkosten_Tresor</code> &amp; <code>Leergut_Naegele</code>.</p>
+        <p class="text-[11px] text-blue-800">Verbindet alle 4 Tabellenblätter (<code>Inventar</code>, <code>Lieferscheine</code>, <code>Rechnungen</code>, <code>Fixkosten_Tresor</code>).</p>
       </div>
       <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-blue-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900">
       <label class="flex items-center gap-2 text-xs font-bold text-blue-950 cursor-pointer pt-1">
@@ -681,7 +669,7 @@
       </label>
       <div class="flex flex-wrap gap-2 pt-1">
         <button type="button" onclick="saveGasUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl">URL speichern & hochladen</button>
-        <button type="button" onclick="pullAllFromGoogleSheets(false)" class="bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-xs px-3.5 py-2 rounded-xl">⬇️ Blätter aus Tabelle laden</button>
+        <button type="button" onclick="pullAllFromGoogleSheets(false)" class="bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-xs px-3.5 py-2 rounded-xl">⬇️ Alle 4 Blätter aus Tabelle laden</button>
       </div>
       <p id="last-sync-info" class="text-[11px] text-blue-700 font-semibold"></p>
     </div>
@@ -736,24 +724,91 @@
   </div>
 </div>
 
-<!-- 6. JAVASCRIPT LOGIK -->
+<!-- 6. MODAL: INVENTAR-ARTIKEL BEARBEITEN -->
+<div id="edit-inv-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+      <h3 class="text-sm font-extrabold text-slate-900">✏️ Artikel bearbeiten</h3>
+      <button type="button" onclick="closeEditInventoryModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+    <div class="space-y-2.5 text-xs">
+      <div>
+        <label class="block font-bold text-slate-600 mb-1">Artikelbezeichnung</label>
+        <input id="edit-inv-name" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Lieferant</label>
+          <select id="edit-inv-supplier" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold bg-white">
+            <option value="Nägele">Nägele</option>
+            <option value="Schnitzer">Schnitzer</option>
+            <option value="Raffl">Raffl</option>
+            <option value="Back Magic">Back Magic</option>
+            <option value="Meinl">Meinl</option>
+            <option value="Bepa">Bepa</option>
+            <option value="Vioropa">Vioropa</option>
+            <option value="Pirpamer">Pirpamer</option>
+            <option value="Sonstiger">Sonstiger</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Kategorie</label>
+          <input id="edit-inv-cat" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Einheit</label>
+          <input id="edit-inv-unit" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">EK-Preis (€)</label>
+          <input id="edit-inv-price" type="number" step="0.01" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Fl./Stk. pro Kiste</label>
+          <input id="edit-inv-per-crate" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Teiler Einzelpreis (1 = aus)</label>
+          <input id="edit-inv-pack-count" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Bar (Oben)</label>
+          <input id="edit-inv-bar" type="number" step="0.01" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Keller (Unten)</label>
+          <input id="edit-inv-keller" type="number" step="0.01" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="closeEditInventoryModal()" class="flex-1 bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl">Abbrechen</button>
+      <button type="button" onclick="saveEditedInventoryItem()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs py-2.5 rounded-xl">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. JAVASCRIPT LOGIK -->
 <script>
-  const STORAGE_KEY = 'dorfcafe_tirol_app_v3';
-  const LEGACY_STORAGE_KEYS = ['dorfcafe_tirol_app_v2', 'dorfcafe_tirol_app_v1'];
+  const STORAGE_KEY = 'dorfcafe_tirol_app_v2';
+  const LEGACY_STORAGE_KEY = 'dorfcafe_tirol_app_v1';
   const PIN_STORAGE_KEY = 'dorfcafe_tirol_pin_v1';
   const memoryStorage = {};
   let storageBlocked = false;
 
-  const NAEGELE_CRATE_CATALOG = [
-    { code: '01', name: 'KISTE NAEGELE', deposit: 3.50 },
-    { code: '02', name: 'KISTE BIER', deposit: 3.50 },
-    { code: '03', name: 'KISTE WASSER', deposit: 3.50 },
-    { code: '05', name: 'KISTE WEIN', deposit: 3.50 },
-    { code: '22', name: 'KISTE COCA COLA', deposit: 10.00 },
-    { code: '28', name: 'FASS BIER NEU', deposit: 20.00 },
-    { code: '29', name: 'GASFLASCHE NEU', deposit: 95.00 },
-    { code: '49', name: 'KISTE FORST NEU', deposit: 4.50 }
-  ];
+  const EMPTY_TYPE_LABELS = {
+    forst033: 'Forst 0,33l',
+    plose075: 'Plose 0,75l',
+    softdrink: 'Saft/Softdrink',
+    keg: 'KEG/Fass',
+    other: 'Sonstige'
+  };
 
   function safeGetStorage(key) {
     try { return window.localStorage.getItem(key); }
@@ -770,8 +825,7 @@
 
   function roundQty(val) {
     const n = Number(val);
-    if (!Number.isFinite(n)) return 0;
-    return Number(n.toFixed(3));
+    return Number.isFinite(n) ? Number(n.toFixed(3)) : 0;
   }
   function makeUniqueId(prefix) {
     return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
@@ -780,6 +834,7 @@
   let autoSyncTimer = null;
   let isSyncing = false;
   let crateCalcTargetId = null;
+  let editInvTargetId = null;
   let orderOnlySelected = false;
   let compareSelectedA = new Set();
   let compareSelectedB = new Set();
@@ -798,7 +853,6 @@
     ],
     deliveries: [],
     invoices: [],
-    leergutBookings: [],
     alerts: [],
     costs: [
       { id: 'COST-1', area: 'Lokal', label: 'Miete & Betriebskosten Café', amount: 1450, cycle: 'Monatlich', note: '' },
@@ -812,40 +866,35 @@
       document.getElementById('local-protocol-warning').classList.remove('hidden');
     }
     try {
-      const saved = safeGetStorage(STORAGE_KEY) || LEGACY_STORAGE_KEYS.map(k => safeGetStorage(k)).find(Boolean);
+      const saved = safeGetStorage(STORAGE_KEY) || safeGetStorage(LEGACY_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         appState = { ...appState, ...parsed };
         if (typeof appState.autoSync !== 'boolean') appState.autoSync = true;
         if (!appState.orderDraft) appState.orderDraft = {};
         if (!appState.orderCustom) appState.orderCustom = {};
-        if (!Array.isArray(appState.leergutBookings)) appState.leergutBookings = [];
+        if (!appState.vault) appState.vault = { main: 0, register: 0 };
       }
-    } catch (e) { console.error('Fehler beim Laden:', e); }
-
+    } catch (e) {
+      console.error('Fehler beim Laden:', e);
+    }
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('del-date').value = today;
     document.getElementById('inv-date').value = today;
-    document.getElementById('lg-date').value = today;
-
     addDocItemRow('del-items-list');
     addDocItemRow('inv-items-list');
-    renderLeergutMatrix();
     setupPinScreen();
+    toggleNaegeleBox();
     renderAll();
     updateSyncPill();
   }
 
   function saveState(triggerAutoSync = true) {
     const ok = safeSetStorage(STORAGE_KEY, JSON.stringify(appState));
-    if (!ok && storageBlocked) {
-      showToast('Hinweis: Browser-Speicher ist in dieser Vorschau eingeschränkt.', 'info');
-    }
+    if (!ok && storageBlocked) showToast('Hinweis: Browser-Speicher ist in dieser Vorschau eingeschränkt.', 'info');
     updateBadges();
     updateDatalist();
-    if (triggerAutoSync && appState.autoSync && appState.gasUrl) {
-      scheduleAutoSync();
-    }
+    if (triggerAutoSync && appState.autoSync && appState.gasUrl) scheduleAutoSync();
   }
 
   function scheduleAutoSync() {
@@ -862,22 +911,13 @@
       pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-400';
       return;
     }
-    if (state === 'syncing') {
-      pill.textContent = '⏳ Synct...';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-300';
-    } else if (state === 'pending') {
-      pill.textContent = '● Änderung...';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300';
-    } else if (state === 'error') {
-      pill.textContent = '⚠️ Sync-Fehler';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300';
-    } else {
-      pill.textContent = appState.autoSync ? '☁️ Auto-Sync' : '☁️ Verbunden';
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300';
-    }
+    if (state === 'syncing') { pill.textContent = '⏳ Synct...'; pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-300'; }
+    else if (state === 'pending') { pill.textContent = '● Änderung...'; pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300'; }
+    else if (state === 'error') { pill.textContent = '⚠️ Sync-Fehler'; pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300'; }
+    else { pill.textContent = appState.autoSync ? '☁️ Auto-Sync' : '☁️ Verbunden'; pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300'; }
   }
 
-  // --- PIN-SPERRE ---
+  // --- PIN ---
   function setupPinScreen() {
     const savedPin = safeGetStorage(PIN_STORAGE_KEY);
     const titleEl = document.getElementById('pin-title');
@@ -885,10 +925,8 @@
     const confirmEl = document.getElementById('pin-confirm-input');
     const btnEl = document.getElementById('pin-submit-btn');
     const warnEl = document.getElementById('pin-storage-warn');
-    if (storageBlocked) {
-      warnEl.textContent = 'Hinweis: Der lokale Browser-Speicher ist hier eingeschränkt (PIN gilt nur für diese Sitzung).';
-      warnEl.classList.remove('hidden');
-    } else warnEl.classList.add('hidden');
+    if (storageBlocked) { warnEl.textContent = 'Hinweis: Lokaler Speicher eingeschränkt (PIN gilt nur für diese Sitzung).'; warnEl.classList.remove('hidden'); }
+    else warnEl.classList.add('hidden');
     if (!savedPin) {
       titleEl.textContent = 'Dorfcafé Tirol • Neue PIN festlegen';
       subEl.textContent = 'Vergib beim ersten Start eine 4- bis 6-stellige Schutz-PIN.';
@@ -901,35 +939,21 @@
       btnEl.textContent = 'Entsperren';
     }
   }
-
   function handlePinSubmit() {
     const pinInput = document.getElementById('pin-input').value.trim();
     const confirmInput = document.getElementById('pin-confirm-input').value.trim();
     const errEl = document.getElementById('pin-error');
     const savedPin = safeGetStorage(PIN_STORAGE_KEY);
     errEl.classList.add('hidden');
-    if (!/^\d{4,6}$/.test(pinInput)) {
-      errEl.textContent = 'Bitte 4 bis 6 Ziffern eingeben.';
-      errEl.classList.remove('hidden');
-      return;
-    }
+    if (!/^\d{4,6}$/.test(pinInput)) { errEl.textContent = 'Bitte 4 bis 6 Ziffern eingeben.'; errEl.classList.remove('hidden'); return; }
     if (!savedPin) {
-      if (pinInput !== confirmInput) {
-        errEl.textContent = 'Die beiden PINs stimmen nicht überein.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+      if (pinInput !== confirmInput) { errEl.textContent = 'Die beiden PINs stimmen nicht überein.'; errEl.classList.remove('hidden'); return; }
       safeSetStorage(PIN_STORAGE_KEY, pinInput);
       unlockApp();
       showToast('PIN erfolgreich eingerichtet!', 'success');
-    } else if (pinInput === savedPin) {
-      unlockApp();
-    } else {
-      errEl.textContent = 'Falsche PIN. Bitte erneut versuchen oder unten zurücksetzen.';
-      errEl.classList.remove('hidden');
-    }
+    } else if (pinInput === savedPin) unlockApp();
+    else { errEl.textContent = 'Falsche PIN. Bitte erneut versuchen oder unten zurücksetzen.'; errEl.classList.remove('hidden'); }
   }
-
   function unlockApp() {
     document.getElementById('pin-input').value = '';
     document.getElementById('pin-confirm-input').value = '';
@@ -937,12 +961,7 @@
     document.getElementById('pin-lock-screen').classList.add('hidden');
     if (appState.gasUrl) pullAllFromGoogleSheets(true);
   }
-
-  function lockApp() {
-    setupPinScreen();
-    document.getElementById('pin-lock-screen').classList.remove('hidden');
-  }
-
+  function lockApp() { setupPinScreen(); document.getElementById('pin-lock-screen').classList.remove('hidden'); }
   function resetPinPrompt() {
     safeRemoveStorage(PIN_STORAGE_KEY);
     document.getElementById('pin-input').value = '';
@@ -964,24 +983,36 @@
     activeBtn.classList.add('bg-emerald-500', 'text-slate-950');
     if (tabId === 'orderlist') renderOrderList();
     if (tabId === 'compare') renderCompare();
-    if (tabId === 'leergut') recalcLeergutSheet();
   }
 
-  // --- BELEGZEILEN ---
+  function resetOcrBox(mode) {
+    const box = document.getElementById(mode === 'delivery' ? 'ocr-box-delivery' : 'ocr-box-invoice');
+    const status = document.getElementById(mode === 'delivery' ? 'ocr-status-delivery' : 'ocr-status-invoice');
+    const raw = document.getElementById(mode === 'delivery' ? 'ocr-raw-delivery' : 'ocr-raw-invoice');
+    if (box) box.classList.add('hidden');
+    if (status) status.textContent = '';
+    if (raw) { raw.value = ''; raw.classList.add('hidden'); }
+  }
+
   function addDocItemRow(containerId, prefill = {}) {
     const container = document.getElementById(containerId);
     const row = document.createElement('div');
     row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 doc-item-row';
     row.innerHTML = `
-      <input type="text" placeholder="Artikelname" value="${escapeHtml(prefill.name || '')}" class="col-span-12 sm:col-span-4 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white item-name" list="inventory-datalist">
-      <input type="number" step="0.01" placeholder="Menge" value="${prefill.qty != null ? prefill.qty : ''}" oninput="recalcDocTotals()" class="col-span-3 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-qty">
-      <input type="number" step="0.01" placeholder="Preis €" value="${prefill.price != null ? prefill.price : ''}" oninput="recalcDocTotals()" class="col-span-4 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-price" title="Einzelpreis Netto">
-      <input type="number" step="0.1" placeholder="Rab. %" value="${prefill.discount || ''}" oninput="recalcDocTotals()" class="col-span-2 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-discount" title="Rabatt / Sconto in %">
+      <input type="text" placeholder="Artikelname" class="col-span-12 sm:col-span-4 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-semibold bg-white item-name" list="inventory-datalist">
+      <input type="number" step="0.01" placeholder="Menge" oninput="recalcDocTotals()" class="col-span-3 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-qty">
+      <input type="number" step="0.01" placeholder="Preis €" oninput="recalcDocTotals()" class="col-span-4 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-price" title="Einzelpreis Netto">
+      <input type="number" step="0.1" placeholder="Rab. %" oninput="recalcDocTotals()" class="col-span-2 sm:col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-xs font-bold bg-white item-discount" title="Rabatt / Sconto in %">
       <div class="col-span-3 sm:col-span-2 flex items-center justify-end gap-1">
         <span class="text-xs font-extrabold text-slate-700 item-subtotal">0,00 €</span>
-        <button type="button" onclick="this.closest('.doc-item-row').remove(); recalcDocTotals();" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
+        <button type="button" class="text-rose-500 hover:text-rose-700 font-bold px-1 item-remove">✕</button>
       </div>
     `;
+    row.querySelector('.item-name').value = prefill.name || '';
+    row.querySelector('.item-qty').value = prefill.qty != null ? prefill.qty : '';
+    row.querySelector('.item-price').value = prefill.price != null ? prefill.price : '';
+    row.querySelector('.item-discount').value = prefill.discount != null ? prefill.discount : '';
+    row.querySelector('.item-remove').addEventListener('click', () => { row.remove(); recalcDocTotals(); });
     container.appendChild(row);
     recalcDocTotals();
   }
@@ -1018,20 +1049,121 @@
     });
   }
 
+  // --- NÄGELE LEERGUT ---
+  function toggleNaegeleBox() {
+    document.getElementById('naegele-empties-box').classList.remove('hidden');
+    const sup = document.getElementById('del-supplier').value;
+    const wrap = document.getElementById('naegele-breakdown-wrap');
+    if (wrap) wrap.classList.toggle('hidden', sup !== 'Nägele');
+  }
+
+  function addCustomEmptyRow() {
+    const wrap = document.getElementById('naegele-custom-rows');
+    const row = document.createElement('div');
+    row.className = 'grid grid-cols-12 gap-1.5 items-center bg-white/90 border border-blue-200 rounded-xl p-2 text-[11px] custom-empty-row';
+    row.innerHTML = `
+      <input type="text" placeholder="Code / Kiste (z. B. K24)" class="col-span-6 rounded border border-blue-200 px-2 py-1 font-bold empty-custom-label">
+      <input type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="col-span-2 rounded border border-blue-200 px-1 py-1 font-bold text-center empty-custom-in" title="Geliefert">
+      <input type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="col-span-2 rounded border border-emerald-200 px-1 py-1 font-bold text-center empty-custom-out" title="Retour">
+      <button type="button" class="col-span-2 text-rose-600 font-extrabold text-center empty-custom-remove">✕</button>
+    `;
+    row.querySelector('.empty-custom-remove').addEventListener('click', () => { row.remove(); syncBreakdownToTotals(); });
+    wrap.appendChild(row);
+  }
+
+  function readNaegeleBreakdown() {
+    const breakdown = {};
+    Object.keys(EMPTY_TYPE_LABELS).forEach(key => {
+      const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
+      const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
+      const vIn = parseFloat(inEl?.value) || 0;
+      const vOut = parseFloat(outEl?.value) || 0;
+      if (vIn > 0 || vOut > 0) breakdown[key] = { in: vIn, out: vOut };
+    });
+    const customRows = [];
+    document.querySelectorAll('#naegele-custom-rows .custom-empty-row').forEach(r => {
+      const label = r.querySelector('.empty-custom-label').value.trim();
+      const vIn = parseFloat(r.querySelector('.empty-custom-in').value) || 0;
+      const vOut = parseFloat(r.querySelector('.empty-custom-out').value) || 0;
+      if (label && (vIn > 0 || vOut > 0)) customRows.push({ label, in: vIn, out: vOut });
+    });
+    return { breakdown, customRows };
+  }
+
+  function syncBreakdownToTotals() {
+    const { breakdown, customRows } = readNaegeleBreakdown();
+    let sumIn = 0, sumOut = 0;
+    Object.values(breakdown).forEach(entry => { sumIn += Number(entry.in) || 0; sumOut += Number(entry.out) || 0; });
+    customRows.forEach(entry => { sumIn += Number(entry.in) || 0; sumOut += Number(entry.out) || 0; });
+    document.getElementById('del-crates-in').value = sumIn;
+    document.getElementById('del-crates-out').value = sumOut;
+    updateNaegeleCalc();
+  }
+
+  function resetNaegeleBreakdown() {
+    document.querySelectorAll('#naegele-breakdown-grid input').forEach(el => { el.value = '0'; });
+    document.getElementById('naegele-custom-rows').innerHTML = '';
+    syncBreakdownToTotals();
+  }
+
+  function formatBreakdownNote(breakdown, customRows = []) {
+    const parts = [];
+    if (breakdown && typeof breakdown === 'object') {
+      Object.entries(breakdown).forEach(([, v]) => {
+        if ((Number(v?.in) || 0) > 0 || (Number(v?.out) || 0) > 0) {
+          parts.push(`${EMPTY_TYPE_LABELS[arguments[2]] || ''}`);
+        }
+      });
+      Object.entries(breakdown).forEach(([k, v]) => {
+        if ((Number(v?.in) || 0) > 0 || (Number(v?.out) || 0) > 0) {
+          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: +${Number(v.in) || 0}/-${Number(v.out) || 0}`);
+        }
+      });
+    }
+    const cleanParts = parts.filter(Boolean);
+    (customRows || []).forEach(c => cleanParts.push(`${c.label}: +${Number(c.in) || 0}/-${Number(c.out) || 0}`));
+    return cleanParts.join(' | ');
+  }
+
+  function updateNaegeleCalc() {
+    const cIn = parseFloat(document.getElementById('del-crates-in').value) || 0;
+    const cOut = parseFloat(document.getElementById('del-crates-out').value) || 0;
+    const fee = parseFloat(document.getElementById('del-crate-fee').value) || 0;
+    const credit = parseFloat(document.getElementById('del-credit-eur').value) || 0;
+    const diff = ((cIn - cOut) * fee) - credit;
+    document.getElementById('naegele-deposit-diff').textContent = `Pfand-Saldo: ${diff >= 0 ? '+' : ''}${formatEuro(diff)}`;
+  }
+
   function saveDelivery() {
     const supplier = document.getElementById('del-supplier').value;
     const date = document.getElementById('del-date').value;
     const docNo = document.getElementById('del-docno').value.trim() || ('LS-' + Date.now().toString().slice(-5));
     const items = collectDocItems('del-items-list');
     const addStock = document.getElementById('del-add-stock').checked;
-    if (items.length === 0) {
-      showToast('Bitte mindestens einen Artikel eingeben.', 'error');
+    const emptiesDelivered = parseFloat(document.getElementById('del-crates-in').value) || 0;
+    const emptiesReturned = parseFloat(document.getElementById('del-crates-out').value) || 0;
+    const creditEur = parseFloat(document.getElementById('del-credit-eur').value) || 0;
+    const kegNote = document.getElementById('del-kegs-diff').value.trim();
+    const { breakdown: emptiesBreakdown, customRows: emptiesCustom } = supplier === 'Nägele' ? readNaegeleBreakdown() : { breakdown: {}, customRows: [] };
+    const breakdownText = formatBreakdownNote(emptiesBreakdown, emptiesCustom);
+
+    if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0 && creditEur === 0) {
+      showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error');
       return;
     }
     const total = items.reduce((s, i) => s + i.total, 0);
-    appState.deliveries.unshift({
-      id: makeUniqueId('DEL'), supplier, date, docNo, items, total, createdAt: new Date().toISOString()
-    });
+    const delivery = {
+      id: makeUniqueId('DEL'),
+      supplier, date, docNo, items, total,
+      emptiesDelivered, emptiesReturned, creditEur,
+      emptiesBreakdown, emptiesCustom,
+      createdAt: new Date().toISOString()
+    };
+    if (emptiesDelivered > 0 || emptiesReturned > 0 || kegNote || breakdownText || creditEur > 0) {
+      const baseNote = `Geliefert: ${emptiesDelivered} | Retour: ${emptiesReturned}${creditEur > 0 ? ' | A Credito: ' + formatEuro(creditEur) : ''}${kegNote ? ' (' + kegNote + ')' : ''}`;
+      delivery.emptiesNote = breakdownText ? `${baseNote} — ${breakdownText}` : baseNote;
+    }
+    appState.deliveries.unshift(delivery);
     if (addStock) {
       items.forEach(item => {
         const existing = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
@@ -1046,8 +1178,15 @@
     saveState(true);
     renderAll();
     document.getElementById('del-docno').value = '';
+    document.getElementById('del-crates-in').value = '0';
+    document.getElementById('del-crates-out').value = '0';
+    document.getElementById('del-credit-eur').value = '0';
+    document.getElementById('del-kegs-diff').value = '';
+    resetNaegeleBreakdown();
+    resetOcrBox('delivery');
     document.getElementById('del-items-list').innerHTML = '';
     addDocItemRow('del-items-list');
+    updateNaegeleCalc();
     showToast('Lieferschein gespeichert' + (addStock ? ' & Bestand zugebucht!' : '!'), 'success');
   }
 
@@ -1064,20 +1203,14 @@
     const date = document.getElementById('inv-date').value;
     const docNo = document.getElementById('inv-docno').value.trim() || ('RE-' + Date.now().toString().slice(-5));
     const items = collectDocItems('inv-items-list');
-    if (items.length === 0) {
-      showToast('Bitte mindestens eine Rechnungsposition eingeben.', 'error');
-      return;
-    }
+    if (items.length === 0) { showToast('Bitte mindestens eine Rechnungsposition eingeben.', 'error'); return; }
     const total = items.reduce((s, i) => s + i.total, 0);
     const foundAlerts = [];
     items.forEach(item => {
       const ref = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
       if (ref && ref.price > 0 && item.price > 0 && item.price > ref.price * 1.01) {
         const diffPct = (((item.price - ref.price) / ref.price) * 100).toFixed(1);
-        appState.alerts.unshift({
-          id: makeUniqueId('ALT'), date, supplier, docNo, itemName: item.name,
-          oldPrice: ref.price, newPrice: Number(item.price.toFixed(2)), diffPct, resolved: false
-        });
+        appState.alerts.unshift({ id: makeUniqueId('ALT'), date, supplier, docNo, itemName: item.name, oldPrice: ref.price, newPrice: Number(item.price.toFixed(2)), diffPct, resolved: false });
         foundAlerts.push(`${item.name}: ${formatEuro(item.price)} (+${diffPct}%)`);
       }
     });
@@ -1085,6 +1218,7 @@
     saveState(true);
     renderAll();
     document.getElementById('inv-docno').value = '';
+    resetOcrBox('invoice');
     document.getElementById('inv-items-list').innerHTML = '';
     addDocItemRow('inv-items-list');
     showToast(foundAlerts.length > 0 ? `⚠️ Achtung: ${foundAlerts.length} Preiserhöhung(en) erkannt!` : 'Rechnung geprüft & gespeichert!', foundAlerts.length > 0 ? 'error' : 'success');
@@ -1100,6 +1234,16 @@
     showToast('Rechnung gelöscht.', 'info');
   }
 
+  function guessPerCrateFromName(name) {
+    const s = String(name || '');
+    const paren = s.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?)\s*\)/i);
+    if (paren) return parseInt(paren[1], 10);
+    const mult = s.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\b/i);
+    if (mult) { const n = parseInt(mult[1], 10); if (n > 1 && n <= 500) return n; }
+    if (s.includes('1/3')) return 24;
+    return 12;
+  }
+
   function importInvoiceToInventory(id) {
     const inv = appState.invoices.find(i => i.id === id);
     if (!inv || !Array.isArray(inv.items)) return;
@@ -1110,16 +1254,13 @@
       const isFree = (Number(item.price) || 0) === 0;
       const existing = appState.inventory.find(x => x.name.toLowerCase() === cleanName.toLowerCase());
       if (existing) {
-        if (!isFree && item.price > 0) {
-          existing.oldPrice = existing.price;
-          existing.price = Number(Number(item.price).toFixed(2));
-          updated++;
-        }
+        if (!isFree && item.price > 0) { existing.oldPrice = existing.price; existing.price = Number(Number(item.price).toFixed(2)); updated++; }
       } else {
+        const guessed = guessPerCrateFromName(cleanName);
         appState.inventory.push({
           id: makeUniqueId('INV'), cat: 'Getränke / Ware', supplier: inv.supplier || '', name: cleanName,
           unit: cleanName.toUpperCase().includes('FASS') ? 'Fass' : 'Flasche/Kiste',
-          perCrate: cleanName.includes('1/3') ? 24 : 12, bar: 0, keller: 0,
+          perCrate: guessed, bar: 0, keller: 0,
           price: Number((Number(item.price) || 0).toFixed(2)), priceBasis: 'Einheit', oldPrice: ''
         });
         added++;
@@ -1128,256 +1269,6 @@
     saveState(true);
     renderAll();
     showToast(`✅ Übernommen: ${added} neu angelegt, ${updated} Preise aktualisiert!`, 'success');
-  }
-
-  // --- EIGENER TAB: LEERGUT NÄGELE ---
-  function renderLeergutMatrix() {
-    const tbody = document.getElementById('lg-matrix-tbody');
-    tbody.innerHTML = NAEGELE_CRATE_CATALOG.map(c => `
-      <tr data-lg-code="${c.code}" data-lg-name="${escapeHtml(c.name)}">
-        <td class="py-2 px-3 font-extrabold text-slate-700">${c.code}</td>
-        <td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(c.name)}</td>
-        <td class="py-2 px-3 text-right">
-          <input type="number" step="0.01" value="${c.deposit.toFixed(2)}" oninput="recalcLeergutSheet()" class="lg-deposit w-20 text-right rounded-lg border border-slate-300 px-2 py-1 font-bold">
-        </td>
-        <td class="py-2 px-3 text-center">
-          <input type="number" min="0" value="0" oninput="recalcLeergutSheet()" class="lg-debito w-16 text-center rounded-lg border border-blue-200 bg-blue-50/40 px-1.5 py-1 font-extrabold">
-        </td>
-        <td class="py-2 px-3 text-center">
-          <input type="number" min="0" value="0" oninput="recalcLeergutSheet()" class="lg-credito w-16 text-center rounded-lg border border-emerald-200 bg-emerald-50/40 px-1.5 py-1 font-extrabold">
-        </td>
-        <td class="py-2 px-3 text-center">
-          <input type="number" min="0" placeholder="–" oninput="recalcLeergutSheet()" class="lg-correction w-16 text-center rounded-lg border border-amber-300 bg-amber-50/40 px-1.5 py-1 font-bold">
-        </td>
-        <td class="py-2 px-3 text-right font-extrabold lg-row-diff">0</td>
-        <td class="py-2 px-3 text-right font-extrabold lg-row-eur">0,00 €</td>
-      </tr>
-    `).join('');
-    recalcLeergutSheet();
-  }
-
-  function collectLeergutRows() {
-    const rows = [];
-    document.querySelectorAll('#lg-matrix-tbody tr').forEach(tr => {
-      const code = tr.dataset.lgCode;
-      const name = tr.dataset.lgName;
-      const deposit = parseFloat(tr.querySelector('.lg-deposit').value) || 0;
-      const debito = parseFloat(tr.querySelector('.lg-debito').value) || 0;
-      const credito = parseFloat(tr.querySelector('.lg-credito').value) || 0;
-      const corrRaw = tr.querySelector('.lg-correction').value;
-      const hasCorr = corrRaw !== '' && corrRaw !== null;
-      const correction = hasCorr ? (parseFloat(corrRaw) || 0) : null;
-      const effectiveCredito = hasCorr ? correction : credito;
-      const diffQty = debito - effectiveCredito;
-      const netEur = diffQty * deposit;
-      rows.push({ code, name, deposit, debito, credito, correction, effectiveCredito, diffQty, netEur });
-    });
-    return rows;
-  }
-
-  function recalcLeergutSheet() {
-    const rows = collectLeergutRows();
-    let debitoEur = 0, creditoEur = 0, netEur = 0;
-    const trList = document.querySelectorAll('#lg-matrix-tbody tr');
-    rows.forEach((r, idx) => {
-      const tr = trList[idx];
-      debitoEur += r.debito * r.deposit;
-      creditoEur += r.effectiveCredito * r.deposit;
-      netEur += r.netEur;
-      const diffEl = tr.querySelector('.lg-row-diff');
-      const eurEl = tr.querySelector('.lg-row-eur');
-      diffEl.textContent = (r.diffQty > 0 ? '+' : '') + r.diffQty;
-      diffEl.className = `py-2 px-3 text-right font-extrabold lg-row-diff ${r.diffQty > 0 ? 'text-amber-700' : (r.diffQty < 0 ? 'text-emerald-700' : 'text-slate-500')}`;
-      eurEl.textContent = (r.netEur > 0 ? '+' : '') + formatEuro(r.netEur);
-      eurEl.className = `py-2 px-3 text-right font-extrabold lg-row-eur ${r.netEur > 0 ? 'text-slate-900' : (r.netEur < 0 ? 'text-emerald-700' : 'text-slate-500')}`;
-    });
-
-    document.getElementById('lg-kpi-debito').textContent = formatEuro(debitoEur);
-    document.getElementById('lg-kpi-credito').textContent = formatEuro(creditoEur);
-    document.getElementById('lg-kpi-net').textContent = (netEur > 0 ? '+' : '') + formatEuro(netEur);
-
-    const docCauzioniRaw = document.getElementById('lg-doc-cauzioni').value;
-    const diffEl = document.getElementById('lg-kpi-diff');
-    const msgEl = document.getElementById('lg-check-message');
-    if (docCauzioniRaw !== '') {
-      const docCauzioni = parseFloat(docCauzioniRaw) || 0;
-      const delta = debitoEur - docCauzioni;
-      diffEl.textContent = (delta >= 0 ? '+' : '') + formatEuro(delta);
-      if (Math.abs(delta) < 0.01) {
-        diffEl.className = 'text-2xl font-extrabold text-emerald-600 mt-1';
-        msgEl.textContent = `✅ Perfekt: A Debito (${formatEuro(debitoEur)}) stimmt exakt mit Cauzioni addebitate (${formatEuro(docCauzioni)}) überein.`;
-        msgEl.className = 'text-xs font-extrabold text-emerald-700';
-      } else {
-        diffEl.className = 'text-2xl font-extrabold text-rose-600 mt-1';
-        msgEl.textContent = `⚠️ Abweichung: A Debito (${formatEuro(debitoEur)}) vs. Beleg (${formatEuro(docCauzioni)}). Bitte Kisten-Zeilen prüfen.`;
-        msgEl.className = 'text-xs font-extrabold text-rose-700';
-      }
-    } else {
-      diffEl.textContent = '–';
-      diffEl.className = 'text-2xl font-extrabold text-slate-400 mt-1';
-      msgEl.textContent = 'Trage oben den Belegwert ein, um den Pfand-Check zu starten.';
-      msgEl.className = 'text-xs font-bold text-slate-600';
-    }
-  }
-
-  function applySampleNaegeleDoc() {
-    document.getElementById('lg-date').value = '2026-12-14';
-    document.getElementById('lg-docno').value = '01-Boll 031379';
-    document.getElementById('lg-doc-cauzioni').value = '28.00';
-    document.getElementById('lg-hand-note').value = 'Retour ORANGE NEKTAR 1L -> 2 CS';
-    document.querySelectorAll('#lg-matrix-tbody tr').forEach(tr => {
-      const code = tr.dataset.lgCode;
-      tr.querySelector('.lg-debito').value = code === '03' ? '6' : (code === '05' ? '2' : '0');
-      tr.querySelector('.lg-credito').value = '0';
-      tr.querySelector('.lg-correction').value = '';
-    });
-    recalcLeergutSheet();
-    showToast('Beispiel 01-Boll 031379 (28,00 €) geladen.', 'info');
-  }
-
-  function resetNaegeleForm() {
-    document.getElementById('lg-docno').value = '';
-    document.getElementById('lg-doc-cauzioni').value = '';
-    document.getElementById('lg-hand-note').value = '';
-    document.querySelectorAll('#lg-matrix-tbody tr').forEach(tr => {
-      tr.querySelector('.lg-debito').value = '0';
-      tr.querySelector('.lg-credito').value = '0';
-      tr.querySelector('.lg-correction').value = '';
-    });
-    recalcLeergutSheet();
-  }
-
-  function saveNaegeleLeergut() {
-    const date = document.getElementById('lg-date').value || new Date().toISOString().split('T')[0];
-    const docNo = document.getElementById('lg-docno').value.trim() || ('LG-' + Date.now().toString().slice(-5));
-    const docCauzioni = document.getElementById('lg-doc-cauzioni').value !== '' ? (parseFloat(document.getElementById('lg-doc-cauzioni').value) || 0) : null;
-    const handNote = document.getElementById('lg-hand-note').value.trim();
-    const rows = collectLeergutRows().filter(r => r.debito > 0 || r.credito > 0 || r.correction !== null);
-    if (rows.length === 0 && !handNote) {
-      showToast('Bitte mindestens eine Kistenzeile oder Notiz eintragen.', 'error');
-      return;
-    }
-    const netEur = rows.reduce((s, r) => s + r.netEur, 0);
-    const booking = {
-      id: makeUniqueId('LG'),
-      date,
-      docNo,
-      docCauzioni,
-      handNote,
-      netEur,
-      entries: rows,
-      createdAt: new Date().toISOString()
-    };
-    appState.leergutBookings.unshift(booking);
-    saveState(true);
-    renderLeergutHistory();
-    updateBadges();
-    postLeergutBookingToSheet(booking);
-    showToast('Leergut-Buchung gespeichert!', 'success');
-  }
-
-  async function postLeergutBookingToSheet(booking) {
-    if (!appState.gasUrl) return;
-    try {
-      await fetch(appState.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'save_leergut',
-          booking: {
-            date: booking.date,
-            docNo: booking.docNo,
-            docCauzioni: booking.docCauzioni,
-            handNote: booking.handNote,
-            entries: booking.entries.map(e => ({
-              code: e.code,
-              name: e.name,
-              delivered: e.debito,
-              returned: e.credito,
-              correction: e.correction,
-              deposit: e.deposit,
-              note: booking.handNote
-            }))
-          }
-        })
-      });
-    } catch (e) { /* Sync über Haupt-Backup bleibt erhalten */ }
-  }
-
-  function deleteLeergutBooking(id) {
-    if (!confirm('Diese Leergut-Buchung wirklich löschen?')) return;
-    appState.leergutBookings = appState.leergutBookings.filter(b => b.id !== id);
-    saveState(true);
-    renderLeergutHistory();
-    updateBadges();
-  }
-
-  function renderLeergutHistory() {
-    const cumMap = {};
-    NAEGELE_CRATE_CATALOG.forEach(c => { cumMap[c.code] = { name: c.name, qty: 0, eur: 0 }; });
-    let totalIn = 0, totalOut = 0, totalNetEur = 0;
-
-    appState.leergutBookings.forEach(b => {
-      (b.entries || []).forEach(e => {
-        const d = Number(e.debito) || 0;
-        const r = e.correction !== null && e.correction !== undefined && e.correction !== '' ? Number(e.correction) : (Number(e.credito) || 0);
-        const dep = Number(e.deposit) || 0;
-        const diff = d - r;
-        totalIn += d;
-        totalOut += r;
-        totalNetEur += diff * dep;
-        if (!cumMap[e.code]) cumMap[e.code] = { name: e.name, qty: 0, eur: 0 };
-        cumMap[e.code].qty += diff;
-        cumMap[e.code].eur += diff * dep;
-      });
-    });
-
-    const banner = document.getElementById('empties-summary-banner');
-    if (appState.leergutBookings.length > 0) {
-      banner.classList.remove('hidden');
-      const diffTotal = totalIn - totalOut;
-      document.getElementById('empties-summary-text').textContent =
-        `Buchungen: ${appState.leergutBookings.length} | A Debito: ${totalIn} | Retour: ${totalOut} | Pfand-Saldo: ${formatEuro(totalNetEur)}`;
-      const badge = document.getElementById('empties-summary-badge');
-      badge.textContent = diffTotal > 0 ? `${diffTotal} offen` : (diffTotal < 0 ? `${Math.abs(diffTotal)} Guthaben` : 'Ausgeglichen');
-      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${diffTotal > 0 ? 'bg-amber-600' : (diffTotal < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
-    } else banner.classList.add('hidden');
-
-    document.getElementById('lg-cum-saldo').innerHTML = Object.entries(cumMap).map(([code, info]) => `
-      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-        <div>
-          <span class="text-[10px] font-extrabold text-slate-400">CODE ${code}</span>
-          <div class="text-xs font-extrabold text-slate-900">${escapeHtml(info.name)}</div>
-        </div>
-        <div class="text-right">
-          <div class="text-sm font-extrabold ${info.qty > 0 ? 'text-amber-700' : (info.qty < 0 ? 'text-emerald-700' : 'text-slate-500')}">${info.qty > 0 ? '+' : ''}${info.qty} Stk</div>
-          <div class="text-[10px] font-bold text-slate-500">${formatEuro(info.eur)}</div>
-        </div>
-      </div>
-    `).join('');
-
-    const histEl = document.getElementById('lg-history');
-    if (appState.leergutBookings.length === 0) {
-      histEl.innerHTML = '<p class="text-xs text-slate-400">Noch keine Leergut-Buchungen gespeichert.</p>';
-      return;
-    }
-    histEl.innerHTML = appState.leergutBookings.map(b => `
-      <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex-1 min-w-[220px]">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-extrabold text-slate-900">${escapeHtml(b.docNo)}</span>
-            <span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(b.date)}</span>
-            ${b.docCauzioni != null ? `<span class="text-[10px] font-extrabold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Beleg: ${formatEuro(b.docCauzioni)}</span>` : ''}
-          </div>
-          <p class="text-[11px] text-slate-600 mt-1">${(b.entries || []).map(e => `${e.code} ${escapeHtml(e.name)} (${e.debito} / ${e.correction !== null && e.correction !== '' ? e.correction + ' korr.' : e.credito})`).join(' • ')}</p>
-          ${b.handNote ? `<p class="text-[11px] font-bold text-amber-800 mt-0.5">✍️ ${escapeHtml(b.handNote)}</p>` : ''}
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="text-sm font-extrabold text-slate-900">${formatEuro(b.netEur)}</span>
-          <button type="button" onclick="deleteLeergutBooking('${b.id}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button>
-        </div>
-      </div>
-    `).join('');
   }
 
   // --- KI-SCANNER ---
@@ -1391,8 +1282,7 @@
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL('image/jpeg', quality);
           resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
         };
@@ -1411,27 +1301,18 @@
       reader.readAsDataURL(file);
     });
   }
-
   async function runOcrScan(event, mode) {
     const file = event.target.files[0];
     if (!file) return;
     const boxEl = document.getElementById(mode === 'delivery' ? 'ocr-box-delivery' : 'ocr-box-invoice');
     const statusEl = document.getElementById(mode === 'delivery' ? 'ocr-status-delivery' : 'ocr-status-invoice');
     const rawEl = document.getElementById(mode === 'delivery' ? 'ocr-raw-delivery' : 'ocr-raw-invoice');
-    if (!appState.gasUrl) {
-      showToast('Bitte zuerst unter „Backup & Setup“ deine Google Apps Script URL hinterlegen.', 'error');
-      event.target.value = '';
-      return;
-    }
+    if (!appState.gasUrl) { showToast('Bitte zuerst unter „Backup & Setup“ deine Google Apps Script URL hinterlegen.', 'error'); event.target.value = ''; return; }
     boxEl.classList.remove('hidden');
     statusEl.textContent = `✨ KI analysiert ${file.name}...`;
     try {
       const payloadFile = file.type === 'application/pdf' ? await fileToBase64(file) : await compressImageToBase64(file);
-      const res = await fetch(appState.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'scan_receipt', mimeType: payloadFile.mimeType, imageBase64: payloadFile.base64 })
-      });
+      const res = await fetch(appState.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'scan_receipt', mimeType: payloadFile.mimeType, imageBase64: payloadFile.base64 }) });
       const json = await res.json();
       if (!json.ok || !json.data) throw new Error(json.error || 'Unbekannter Fehler bei der KI-Erkennung');
       const result = json.data;
@@ -1441,14 +1322,320 @@
       if (result.date && /^\d{4}-\d{2}-\d{2}$/.test(result.date)) document.getElementById(`${prefix}-date`).value = result.date;
       if (result.supplier) {
         const supSelect = document.getElementById(`${prefix}-supplier`);
-        const matchOption = Array.from(supSelect.options).find(opt =>
-          result.supplier.toLowerCase().includes(opt.value.toLowerCase()) || opt.value.toLowerCase().includes(result.supplier.toLowerCase())
-        );
+        const matchOption = Array.from(supSelect.options).find(opt => result.supplier.toLowerCase().includes(opt.value.toLowerCase()) || opt.value.toLowerCase().includes(result.supplier.toLowerCase()));
         if (matchOption) supSelect.value = matchOption.value;
       }
-      if (mode === 'delivery' && Array.isArray(result.emptiesBreakdown) && result.emptiesBreakdown.length > 0) {
-        document.getElementById('lg-docno').value = result.docNo || '';
-        if (result.date && /^\d{4}-\d{2}-\d{2}$/.test(result.date)) document.getElementById('lg-date').value = result.date;
-        result.emptiesBreakdown.forEach(entry => {
-          const code = String(entry.code || '').padStart(2, '0');
-          const tr =
+      if (mode === 'delivery') {
+        toggleNaegeleBox();
+        if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
+        if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
+        updateNaegeleCalc();
+      }
+      const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
+      const items = Array.isArray(result.items) ? result.items : [];
+      if (items.length > 0) {
+        const existingRows = document.querySelectorAll(`#${listId} .doc-item-row`);
+        if (existingRows.length === 1 && !existingRows[0].querySelector('.item-name').value.trim()) existingRows[0].remove();
+        items.forEach(item => addDocItemRow(listId, item));
+        statusEl.textContent = `✅ ${items.length} Position(en) sauber erkannt!`;
+      } else {
+        statusEl.textContent = '⚠️ Keine Artikelpositionen erkannt. Prüfe die KI-Daten.';
+        rawEl.classList.remove('hidden');
+      }
+    } catch (err) { statusEl.textContent = '❌ Fehler beim KI-Scan: ' + err.message; }
+    finally { event.target.value = ''; }
+  }
+
+  // --- INVENTAR & BEARBEITEN ---
+  function toggleAddInventoryForm() { document.getElementById('add-inv-form').classList.toggle('hidden'); }
+  function addInventoryItem() {
+    const name = document.getElementById('new-inv-name').value.trim();
+    if (!name) { showToast('Bitte Artikelbezeichnung eingeben.', 'error'); return; }
+    appState.inventory.push({
+      id: makeUniqueId('INV'), name,
+      supplier: document.getElementById('new-inv-supplier').value,
+      cat: document.getElementById('new-inv-cat').value.trim() || 'Allgemein',
+      unit: document.getElementById('new-inv-unit').value.trim() || 'Stk',
+      perCrate: parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12,
+      price: parseFloat(document.getElementById('new-inv-price').value) || 0,
+      bar: roundQty(document.getElementById('new-inv-bar').value),
+      keller: roundQty(document.getElementById('new-inv-keller').value),
+      priceBasis: 'Stk', oldPrice: ''
+    });
+    document.getElementById('new-inv-name').value = '';
+    document.getElementById('new-inv-price').value = '';
+    document.getElementById('new-inv-bar').value = '0';
+    document.getElementById('new-inv-keller').value = '0';
+    toggleAddInventoryForm();
+    saveState(true);
+    renderAll();
+    showToast('Artikel ins Inventar aufgenommen!', 'success');
+  }
+  function openEditInventoryModal(id) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    editInvTargetId = id;
+    document.getElementById('edit-inv-name').value = item.name || '';
+    document.getElementById('edit-inv-supplier').value = item.supplier || 'Sonstiger';
+    document.getElementById('edit-inv-cat').value = item.cat || '';
+    document.getElementById('edit-inv-unit').value = item.unit || '';
+    document.getElementById('edit-inv-price').value = Number(item.price) || 0;
+    document.getElementById('edit-inv-per-crate').value = Number(item.perCrate) || 12;
+    document.getElementById('edit-inv-pack-count').value = detectPackCount(item);
+    document.getElementById('edit-inv-bar').value = roundQty(item.bar);
+    document.getElementById('edit-inv-keller').value = roundQty(item.keller);
+    const modal = document.getElementById('edit-inv-modal');
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+  }
+  function closeEditInventoryModal() {
+    const modal = document.getElementById('edit-inv-modal');
+    modal.classList.add('hidden'); modal.classList.remove('flex');
+    editInvTargetId = null;
+  }
+  function saveEditedInventoryItem() {
+    const item = appState.inventory.find(i => i.id === editInvTargetId);
+    if (!item) return;
+    const name = document.getElementById('edit-inv-name').value.trim();
+    if (!name) { showToast('Bitte Artikelnamen angeben.', 'error'); return; }
+    item.name = name;
+    item.supplier = document.getElementById('edit-inv-supplier').value;
+    item.cat = document.getElementById('edit-inv-cat').value.trim() || 'Allgemein';
+    item.unit = document.getElementById('edit-inv-unit').value.trim() || 'Stk';
+    item.oldPrice = item.price;
+    item.price = parseFloat(document.getElementById('edit-inv-price').value) || 0;
+    item.perCrate = Math.max(1, parseInt(document.getElementById('edit-inv-per-crate').value, 10) || 12);
+    item.packCount = Math.max(1, parseInt(document.getElementById('edit-inv-pack-count').value, 10) || 1);
+    item.bar = Math.max(0, roundQty(document.getElementById('edit-inv-bar').value));
+    item.keller = Math.max(0, roundQty(document.getElementById('edit-inv-keller').value));
+    saveState(true);
+    renderAll();
+    closeEditInventoryModal();
+    showToast('Artikel aktualisiert.', 'success');
+  }
+  function adjustStock(id, zone, delta) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    item[zone] = Math.max(0, roundQty((Number(item[zone]) || 0) + Number(delta || 0)));
+    saveState(true);
+    renderInventory();
+  }
+  function transferToBar(id) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item || (Number(item.keller) || 0) <= 0) { showToast('Kein Bestand im Keller zum Hochholen vorhanden.', 'error'); return; }
+    item.keller = Math.max(0, roundQty((Number(item.keller) || 0) - 1));
+    item.bar = roundQty((Number(item.bar) || 0) + 1);
+    saveState(true);
+    renderInventory();
+    showToast(`1x ${item.name} vom Keller in die Bar gebucht.`, 'success');
+  }
+  function deleteInventoryItem(id) {
+    if (!confirm('Artikel wirklich aus dem Inventar löschen?')) return;
+    appState.inventory = appState.inventory.filter(i => i.id !== id);
+    saveState(true);
+    renderAll();
+  }
+  function openCrateCalc(id) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    crateCalcTargetId = id;
+    document.getElementById('crate-calc-item-name').textContent = item.name;
+    document.getElementById('cc-crates').value = 0;
+    document.getElementById('cc-per-crate').value = Number(item.perCrate) || 12;
+    document.getElementById('cc-singles').value = 0;
+    updateCrateCalcPreview();
+    const modal = document.getElementById('crate-calc-modal');
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+  }
+  function closeCrateCalc() {
+    const modal = document.getElementById('crate-calc-modal');
+    modal.classList.add('hidden'); modal.classList.remove('flex');
+    crateCalcTargetId = null;
+  }
+  function updateCrateCalcPreview() {
+    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0;
+    const perCrate = parseInt(document.getElementById('cc-per-crate').value, 10) || 1;
+    const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
+    document.getElementById('cc-total-preview').textContent = (crates * perCrate) + singles;
+  }
+  function applyCrateCalc() {
+    const item = appState.inventory.find(i => i.id === crateCalcTargetId);
+    if (!item) return;
+    const perCrate = Math.max(1, parseInt(document.getElementById('cc-per-crate').value, 10) || 1);
+    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0;
+    const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
+    item.perCrate = perCrate;
+    item.keller = (crates * perCrate) + singles;
+    saveState(true);
+    renderInventory();
+    closeCrateCalc();
+    showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
+  }
+
+  function detectPackCount(item) {
+    if (item.packCount && Number(item.packCount) > 0) return Number(item.packCount);
+    const text = `${item.name || ''} ${item.unit || ''}`.toLowerCase();
+    if (/(salami|\bkg\b|\bgramm\b|\bgr\b|\bg\b)/.test(text) && !/(\d+\s*[x×]\s*\d+|\(\s*\d+\s*st)/.test(text)) return 1;
+    const parenMatch = text.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?|beutel|btl\.?)\s*\)/i);
+    if (parenMatch) return parseInt(parenMatch[1], 10);
+    const multMatch = text.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\b/i);
+    if (multMatch) { const a = parseInt(multMatch[1], 10); if (a > 1 && a <= 500) return a; }
+    const boxMatch = text.match(/(?:karton|kiste|pack|tray|kasten)\s*(\d+)/i);
+    if (boxMatch) return parseInt(boxMatch[1], 10);
+    const basis = String(item.priceBasis || '').toLowerCase();
+    if ((basis.includes('kiste') || basis.includes('karton') || basis.includes('pack')) && Number(item.perCrate) > 1) return Number(item.perCrate);
+    return 1;
+  }
+
+  // --- BESTELLZETTEL ---
+  function getSupplierProductNames(supplier) {
+    const names = new Set();
+    appState.inventory.forEach(i => { if ((i.supplier || '').toLowerCase() === supplier.toLowerCase() && i.name) names.add(i.name); });
+    appState.invoices.forEach(inv => { if ((inv.supplier || '').toLowerCase() === supplier.toLowerCase()) (inv.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
+    appState.deliveries.forEach(d => { if ((d.supplier || '').toLowerCase() === supplier.toLowerCase()) (d.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }
+  function toggleOrderOnlySelected() {
+    orderOnlySelected = !orderOnlySelected;
+    document.getElementById('order-filter-btn').textContent = orderOnlySelected ? 'Alle Artikel anzeigen' : 'Nur ausgewählte anzeigen';
+    renderOrderList();
+  }
+  function changeOrderQtyEncoded(encodedName, delta) {
+    const name = decodeURIComponent(encodedName);
+    const supplier = document.getElementById('order-supplier').value;
+    if (!appState.orderDraft[supplier]) appState.orderDraft[supplier] = {};
+    const next = Math.max(0, (Number(appState.orderDraft[supplier][name]) || 0) + delta);
+    if (next === 0) delete appState.orderDraft[supplier][name];
+    else appState.orderDraft[supplier][name] = next;
+    saveState(false);
+    renderOrderList();
+  }
+  function addCustomOrderItem() {
+    const supplier = document.getElementById('order-supplier').value;
+    const name = document.getElementById('order-custom-name').value.trim();
+    const qty = parseInt(document.getElementById('order-custom-qty').value, 10) || 1;
+    if (!name) return;
+    if (!appState.orderCustom[supplier]) appState.orderCustom[supplier] = [];
+    appState.orderCustom[supplier].push({ name, qty });
+    document.getElementById('order-custom-name').value = '';
+    document.getElementById('order-custom-qty').value = '1';
+    saveState(false);
+    renderOrderList();
+  }
+  function removeCustomOrderItem(index) {
+    const supplier = document.getElementById('order-supplier').value;
+    if (!appState.orderCustom[supplier]) return;
+    appState.orderCustom[supplier].splice(index, 1);
+    saveState(false);
+    renderOrderList();
+  }
+  function clearOrderList() {
+    const supplier = document.getElementById('order-supplier').value;
+    if (!confirm(`Bestellzettel für ${supplier} wirklich leeren?`)) return;
+    delete appState.orderDraft[supplier];
+    delete appState.orderCustom[supplier];
+    saveState(false);
+    renderOrderList();
+  }
+  function buildOrderMessage(supplier) {
+    const draft = appState.orderDraft[supplier] || {};
+    const custom = appState.orderCustom[supplier] || [];
+    const lines = [];
+    Object.keys(draft).forEach(name => { if (draft[name] > 0) lines.push(`• ${draft[name]}x ${name}`); });
+    custom.forEach(c => { if (c.qty > 0) lines.push(`• ${c.qty}x ${c.name} (neu)`); });
+    if (lines.length === 0) return 'Noch keine Artikel ausgewählt (Menge > 0 antippen).';
+    return `Bestellung Dorfcafé Tirol (${new Date().toLocaleDateString('de-DE')}) – ${supplier}:\n${lines.join('\n')}\n\nVielen Dank!`;
+  }
+  function copyOrderText() {
+    const supplier = document.getElementById('order-supplier').value;
+    const text = buildOrderMessage(supplier);
+    if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('✅ Bestellung kopiert!', 'success')).catch(() => showToast('Bitte Text manuell kopieren.', 'info'));
+    }
+  }
+  function shareOrderWhatsApp() {
+    const supplier = document.getElementById('order-supplier').value;
+    const text = buildOrderMessage(supplier);
+    if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  }
+  function shareOrderEmail() {
+    const supplier = document.getElementById('order-supplier').value;
+    const text = buildOrderMessage(supplier);
+    if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
+    const subject = `Bestellung Dorfcafé Tirol – ${supplier}`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  }
+  function renderOrderList() {
+    const supplier = document.getElementById('order-supplier').value;
+    const search = (document.getElementById('order-search').value || '').toLowerCase();
+    const container = document.getElementById('order-items-container');
+    const draft = appState.orderDraft[supplier] || {};
+    const custom = appState.orderCustom[supplier] || [];
+    const filtered = getSupplierProductNames(supplier).filter(n => {
+      if (search && !n.toLowerCase().includes(search)) return false;
+      if (orderOnlySelected && !(draft[n] > 0)) return false;
+      return true;
+    });
+    let html = filtered.map(name => {
+      const qty = draft[name] || 0;
+      const encoded = encodeURIComponent(name);
+      return `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${qty > 0 ? 'bg-emerald-50' : 'bg-white'}">
+          <span class="text-xs sm:text-sm font-bold ${qty > 0 ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(name)}</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800">–</button>
+            <span class="w-6 text-center font-extrabold text-sm">${qty}</span>
+            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', 1)" class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-extrabold text-slate-950">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    custom.forEach((c, idx) => {
+      html += `
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50">
+          <span class="text-xs sm:text-sm font-bold text-amber-950">${c.qty}x ${escapeHtml(c.name)} <span class="text-[10px] font-extrabold text-amber-700">(NEU)</span></span>
+          <button type="button" onclick="removeCustomOrderItem(${idx})" class="text-rose-600 text-xs font-extrabold px-2 py-1">Entfernen</button>
+        </div>
+      `;
+    });
+    container.innerHTML = html || '<div class="p-5 text-center text-xs text-slate-400">Keine Artikel gefunden.</div>';
+    document.getElementById('order-preview-text').textContent = buildOrderMessage(supplier);
+    updateBadges();
+  }
+
+  // --- PREISVERGLEICH ---
+  function toggleCompareInvoice(side, id) {
+    const target = side === 'A' ? compareSelectedA : compareSelectedB;
+    if (target.has(id)) target.delete(id); else target.add(id);
+    renderCompare();
+  }
+  function normalizeItemKey(name) { return String(name || '').toLowerCase().replace(/\s+/g, ' ').replace('1000ml', '1l').trim(); }
+  function collectAveragePrices(selectedSet) {
+    const map = {};
+    appState.invoices.forEach(inv => {
+      if (!selectedSet.has(inv.id)) return;
+      (inv.items || []).forEach(it => {
+        const price = Number(it.price) || 0;
+        if (price <= 0) return;
+        const key = normalizeItemKey(it.name);
+        if (!map[key]) map[key] = { name: it.name, sum: 0, count: 0 };
+        map[key].sum += price; map[key].count += 1;
+      });
+    });
+    return map;
+  }
+  function renderCompare() {
+    const listA = document.getElementById('compare-list-a');
+    const listB = document.getElementById('compare-list-b');
+    const tbody = document.getElementById('compare-results-tbody');
+    if (appState.invoices.length === 0) {
+      const emptyMsg = '<p class="text-slate-400">Noch keine Rechnungen vorhanden.</p>';
+      listA.innerHTML = emptyMsg; listB.innerHTML = emptyMsg; tbody.innerHTML = ''; return;
+    }
+    listA.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer"><input type="checkbox" ${compareSelectedA.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('A', '${escapeAttr(inv.id)}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(inv.supplier)}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
+    listB.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-blue-200 cursor-pointer"><input type="checkbox" ${compareSelectedB.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('B', '${escapeAttr(inv.id)}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(inv.supplier)}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
+    const avgA = collectAveragePrices(compareSelectedA);
+    const avgB = collectAveragePrices(compareSelectedB);
+    const rows = Array.from(new Set([...Object.keys(avgA), ...Object.keys(avgB)])).sort().filter(k => avgA[k] && avgB[k]).map(k => {
+      const pA = avgA[k].sum / avgA[k].count, pB = avgB[k].sum /
