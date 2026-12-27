@@ -1160,6 +1160,51 @@
     syncBreakdownToTotals();
   }
 
+  function applyOcrEmptiesToForm(result) {
+    resetNaegeleBreakdown();
+
+    const bd = result && typeof result.emptiesBreakdown === 'object' ? result.emptiesBreakdown : null;
+    let appliedBreakdown = false;
+
+    if (bd) {
+      Object.entries(bd).forEach(([rawKey, val]) => {
+        const key = String(rawKey || '').trim().padStart(2, '0');
+        const vIn = Number(val?.in ?? val?.cons ?? 0) || 0;
+        const vOut = Number(val?.out ?? val?.resi ?? 0) || 0;
+        if (vIn === 0 && vOut === 0) return;
+
+        const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
+        const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
+        if (inEl && outEl) {
+          inEl.value = vIn;
+          outEl.value = vOut;
+          appliedBreakdown = true;
+        } else {
+          addCustomEmptyRow();
+          const rows = document.querySelectorAll('#naegele-custom-rows .custom-empty-row');
+          const last = rows[rows.length - 1];
+          if (last) {
+            last.querySelector('.empty-custom-label').value = rawKey;
+            last.querySelector('.empty-custom-in').value = vIn;
+            last.querySelector('.empty-custom-out').value = vOut;
+            appliedBreakdown = true;
+          }
+        }
+      });
+    }
+
+    if (result && result.creditEur != null) {
+      document.getElementById('del-credit-eur').value = Number(result.creditEur) || 0;
+    }
+
+    syncBreakdownToTotals();
+
+    if (!appliedBreakdown && result) {
+      if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
+      if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
+    }
+  }
+
   function formatBreakdownNote(breakdown, customRows = []) {
     const parts = [];
     if (breakdown && typeof breakdown === 'object') {
@@ -1441,9 +1486,7 @@
       }
       if (mode === 'delivery') {
         toggleNaegeleBox();
-        if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
-        if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
-        syncBreakdownToTotals();
+        applyOcrEmptiesToForm(result);
       }
       const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
       const items = Array.isArray(result.items) ? result.items : [];
