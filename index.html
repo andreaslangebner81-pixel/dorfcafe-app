@@ -1163,35 +1163,50 @@
   function applyOcrEmptiesToForm(result) {
     resetNaegeleBreakdown();
 
-    const bd = result && typeof result.emptiesBreakdown === 'object' ? result.emptiesBreakdown : null;
+    const bd = result && result.emptiesBreakdown;
     let appliedBreakdown = false;
 
-    if (bd) {
+    const entries = [];
+    if (Array.isArray(bd)) {
+      bd.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const rawKey = String(item.code ?? item.key ?? item.name ?? '').trim();
+        const vIn = Number(item.delivered ?? item.in ?? item.cons ?? 0) || 0;
+        const vOut = Number(item.returned ?? item.out ?? item.resi ?? 0) || 0;
+        if (rawKey && (vIn !== 0 || vOut !== 0)) {
+          entries.push({ rawKey, vIn, vOut });
+        }
+      });
+    } else if (bd && typeof bd === 'object') {
       Object.entries(bd).forEach(([rawKey, val]) => {
-        const key = String(rawKey || '').trim().padStart(2, '0');
-        const vIn = Number(val?.in ?? val?.cons ?? 0) || 0;
-        const vOut = Number(val?.out ?? val?.resi ?? 0) || 0;
-        if (vIn === 0 && vOut === 0) return;
-
-        const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
-        const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
-        if (inEl && outEl) {
-          inEl.value = vIn;
-          outEl.value = vOut;
-          appliedBreakdown = true;
-        } else {
-          addCustomEmptyRow();
-          const rows = document.querySelectorAll('#naegele-custom-rows .custom-empty-row');
-          const last = rows[rows.length - 1];
-          if (last) {
-            last.querySelector('.empty-custom-label').value = rawKey;
-            last.querySelector('.empty-custom-in').value = vIn;
-            last.querySelector('.empty-custom-out').value = vOut;
-            appliedBreakdown = true;
-          }
+        const vIn = Number(val?.delivered ?? val?.in ?? val?.cons ?? 0) || 0;
+        const vOut = Number(val?.returned ?? val?.out ?? val?.resi ?? 0) || 0;
+        if (rawKey && (vIn !== 0 || vOut !== 0)) {
+          entries.push({ rawKey, vIn, vOut });
         }
       });
     }
+
+    entries.forEach(({ rawKey, vIn, vOut }) => {
+      const key = String(rawKey).trim().padStart(2, '0');
+      const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
+      const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
+      if (inEl && outEl) {
+        inEl.value = vIn;
+        outEl.value = vOut;
+        appliedBreakdown = true;
+      } else {
+        addCustomEmptyRow();
+        const rows = document.querySelectorAll('#naegele-custom-rows .custom-empty-row');
+        const last = rows[rows.length - 1];
+        if (last) {
+          last.querySelector('.empty-custom-label').value = rawKey;
+          last.querySelector('.empty-custom-in').value = vIn;
+          last.querySelector('.empty-custom-out').value = vOut;
+          appliedBreakdown = true;
+        }
+      }
+    });
 
     if (result && result.creditEur != null) {
       document.getElementById('del-credit-eur').value = Number(result.creditEur) || 0;
