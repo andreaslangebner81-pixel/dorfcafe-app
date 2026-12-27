@@ -66,7 +66,7 @@
       Entsperren
     </button>
     <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
-      <span>Auto-Sync & 4-Blatt Google Sheets Integration</span>
+      <span>Auto-Sync &amp; 4-Blatt Google Sheets Integration</span>
       <button type="button" onclick="resetPinPrompt()" class="text-slate-400 hover:text-white underline">PIN zurücksetzen</button>
     </div>
   </div>
@@ -89,9 +89,8 @@
         <div class="flex items-center gap-2">
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Dorfcafé Tirol</h1>
           <span id="sync-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-400">Lokal</span>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Leergut-Einzelkisten</span>
         </div>
-        <p class="text-[11px] text-slate-400">Lieferscheine, Rechnungen, Bestellzettel & Inventar</p>
+        <p class="text-[11px] text-slate-400">Lieferscheine, Rechnungen, Bestellzettel &amp; Inventar</p>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
@@ -105,7 +104,7 @@
       </button>
       <button type="button" onclick="openBackupModal()"
         class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
-        <span>💾 Backup & Setup</span>
+        <span>💾 Backup &amp; Setup</span>
       </button>
       <button type="button" onclick="lockApp()" title="App sperren"
         class="bg-slate-800 hover:bg-rose-900/50 border border-slate-700 text-slate-300 px-3 py-2.5 rounded-xl text-xs font-bold transition">
@@ -119,6 +118,9 @@
     <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar gap-1 py-1.5">
       <button type="button" onclick="switchTab('deliveries')" id="tab-btn-deliveries" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950">
         <span>🚚 Lieferscheine</span> <span id="badge-deliveries" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-950/20 font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="switchTab('empties')" id="tab-btn-empties" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
+        <span>🍺 Leergut &amp; Kisten</span> <span id="badge-empties" class="px-2 py-0.5 rounded-full text-[10px] bg-blue-500/20 text-blue-300 font-extrabold">0</span>
       </button>
       <button type="button" onclick="switchTab('invoices')" id="tab-btn-invoices" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
         <span>🧾 Rechnungen</span> <span id="badge-invoices" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 font-extrabold">0</span>
@@ -136,7 +138,7 @@
         <span>📈 Preisvergleich</span>
       </button>
       <button type="button" onclick="switchTab('costs')" id="tab-btn-costs" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800">
-        <span>🏦 Tresor & Fixkosten</span>
+        <span>🏦 Tresor &amp; Fixkosten</span>
       </button>
     </div>
   </nav>
@@ -187,7 +189,7 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferant</label>
           <select id="del-supplier" onchange="toggleNaegeleBox()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
-            <option value="Nägele">Nägele (Getränke & Leergut)</option>
+            <option value="Nägele">Nägele (Getränke &amp; Leergut)</option>
             <option value="Schnitzer">Schnitzer</option>
             <option value="Raffl">Raffl</option>
             <option value="Back Magic">Back Magic</option>
@@ -210,28 +212,24 @@
 
       <div id="naegele-empties-box" class="mb-4 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- & Kisten-Kontrolle (gedruckt & handschriftlich)</span>
+          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- &amp; Kisten-Kontrolle (gedruckt &amp; handschriftlich)</span>
           <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Pfand-Saldo: 0,00 €</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div>
             <label class="block text-[10px] font-bold text-slate-600">Gesamt geliefert</label>
-            <input id="del-crates-in" type="number" min="0" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+            <input id="del-crates-in" type="number" min="0" readonly class="w-full rounded-lg border border-blue-200 bg-slate-50 px-2.5 py-1.5 font-bold text-slate-700">
           </div>
           <div>
             <label class="block text-[10px] font-bold text-slate-600">Gesamt retour</label>
-            <input id="del-crates-out" type="number" min="0" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600">Pfand pro Kiste (€)</label>
-            <input id="del-crate-fee" type="number" step="0.10" value="3.50" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
+            <input id="del-crates-out" type="number" min="0" readonly class="w-full rounded-lg border border-blue-200 bg-slate-50 px-2.5 py-1.5 font-bold text-slate-700">
           </div>
           <div>
             <label class="block text-[10px] font-bold text-slate-600">A Credito (€)</label>
-            <input id="del-credit-eur" type="number" step="0.01" value="0" oninput="updateNaegeleCalc()" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-bold">
+            <input id="del-credit-eur" type="number" step="0.01" value="0" oninput="syncBreakdownToTotals()" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 font-bold">
           </div>
-          <div class="col-span-2 sm:col-span-1">
+          <div>
             <label class="block text-[10px] font-bold text-slate-600">Fässer (KEG) Notiz</label>
             <input id="del-kegs-diff" type="text" placeholder="z. B. -2 KEG" class="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-bold">
           </div>
@@ -239,51 +237,28 @@
 
         <div id="naegele-breakdown-wrap" class="pt-2 border-t border-blue-200/80 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Einzelkisten Nägele (optional – summiert automatisch nach oben)</span>
+            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Original Nägele-Leergut (Cons. = geliefert, Resi = retour)</span>
             <div class="flex items-center gap-3">
               <button type="button" onclick="addCustomEmptyRow()" class="text-[10px] font-extrabold text-emerald-700 underline">+ Eigener Code / Zeile</button>
               <button type="button" onclick="resetNaegeleBreakdown()" class="text-[10px] font-bold text-blue-700 underline">Auf 0 setzen</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-[11px]" id="naegele-breakdown-grid">
-            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
-              <div class="font-extrabold text-slate-800">Forst 0,33l</div>
-              <div class="grid grid-cols-2 gap-1">
-                <input data-empty-key="forst033" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
-                <input data-empty-key="forst033" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
-              </div>
-            </div>
-            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
-              <div class="font-extrabold text-slate-800">Plose 0,75l</div>
-              <div class="grid grid-cols-2 gap-1">
-                <input data-empty-key="plose075" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
-                <input data-empty-key="plose075" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
-              </div>
-            </div>
-            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
-              <div class="font-extrabold text-slate-800">Saft / Softdrink</div>
-              <div class="grid grid-cols-2 gap-1">
-                <input data-empty-key="softdrink" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
-                <input data-empty-key="softdrink" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
-              </div>
-            </div>
-            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
-              <div class="font-extrabold text-slate-800">KEG / Fass</div>
-              <div class="grid grid-cols-2 gap-1">
-                <input data-empty-key="keg" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
-                <input data-empty-key="keg" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
-              </div>
-            </div>
-            <div class="bg-white/90 border border-blue-200 rounded-xl p-2 space-y-1">
-              <div class="font-extrabold text-slate-800">Sonstige Kisten</div>
-              <div class="grid grid-cols-2 gap-1">
-                <input data-empty-key="other" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
-                <input data-empty-key="other" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
-              </div>
-            </div>
+          <div class="overflow-x-auto bg-white rounded-xl border border-blue-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-blue-100 bg-blue-50/70 text-[10px] font-extrabold text-blue-900 uppercase">
+                  <th class="py-2 px-2">Cod.</th>
+                  <th class="py-2 px-2">Descrizione</th>
+                  <th class="py-2 px-2 text-right">Cauzione</th>
+                  <th class="py-2 px-2 text-center">Geliefert (+)</th>
+                  <th class="py-2 px-2 text-center">Retour (-)</th>
+                  <th class="py-2 px-2 text-right">Saldo €</th>
+                </tr>
+              </thead>
+              <tbody id="naegele-breakdown-grid" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
           <div id="naegele-custom-rows" class="space-y-1.5"></div>
-          <p class="text-[10px] text-slate-500">Links = geliefert (+), rechts = retour (-).</p>
         </div>
       </div>
 
@@ -316,13 +291,44 @@
     </div>
   </section>
 
+  <!-- TAB: LEERGUT & KISTEN -->
+  <section id="tab-empties" class="tab-panel hidden space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">🍺 Leergut &amp; Kisten-Konto (Nägele)</h2>
+          <p class="text-xs text-slate-500">Laufender Gesamtsaldo über alle erfassten Lieferscheine nach Original-Nägele-Codes.</p>
+        </div>
+        <div id="empties-tab-total-eur" class="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-sm font-extrabold text-blue-900">
+          Pfand-Saldo: 0,00 €
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase bg-slate-50">
+              <th class="py-2.5 px-2">Cod.</th>
+              <th class="py-2.5 px-2">Descrizione</th>
+              <th class="py-2.5 px-2 text-right">Cauzione</th>
+              <th class="py-2.5 px-2 text-center">Geliefert (+)</th>
+              <th class="py-2.5 px-2 text-center">Retour (-)</th>
+              <th class="py-2.5 px-2 text-right">Saldo (Giac)</th>
+              <th class="py-2.5 px-2 text-right">Pfandwert €</th>
+            </tr>
+          </thead>
+          <tbody id="empties-tab-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- TAB 2: RECHNUNGEN -->
   <section id="tab-invoices" class="tab-panel hidden space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Rechnung prüfen & buchen</h2>
-          <p class="text-xs text-slate-500">Erkennt Belegzeilen inkl. Rabatt %, prüft Preise & synct automatisch.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">Rechnung prüfen &amp; buchen</h2>
+          <p class="text-xs text-slate-500">Erkennt Belegzeilen inkl. Rabatt %, prüft Preise &amp; synct automatisch.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
@@ -384,7 +390,7 @@
             <span class="block text-[10px] text-slate-500 font-bold uppercase">Rechnungsbetrag Netto</span>
             <span id="inv-total-display" class="text-lg font-extrabold text-slate-900">0,00 €</span>
           </div>
-          <button type="button" onclick="saveInvoice()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition">🧾 Rechnung prüfen & speichern</button>
+          <button type="button" onclick="saveInvoice()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition">🧾 Rechnung prüfen &amp; speichern</button>
         </div>
       </div>
     </div>
@@ -400,7 +406,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">⚠️ Preis-Alarm & Preiserhöhungen</h2>
+          <h2 class="text-lg font-extrabold text-slate-900">⚠️ Preis-Alarm &amp; Preiserhöhungen</h2>
           <p class="text-xs text-slate-500">Automatisch erkannte Preissteigerungen bei Lieferantenrechnungen im Vergleich zu deinen Referenzpreisen.</p>
         </div>
         <button type="button" onclick="clearResolvedAlerts()" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 px-3.5 py-2 rounded-xl">Erledigte ausblenden</button>
@@ -599,20 +605,20 @@
   <section id="tab-costs" class="tab-panel hidden space-y-6">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-        <h2 class="text-lg font-extrabold text-slate-900 mb-1">🔐 Tresor- & Wechselgeld-Bestand</h2>
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">🔐 Tresor- &amp; Wechselgeld-Bestand</h2>
         <p class="text-xs text-slate-500 mb-4">Aktueller Bargeldbestand im Tresor und in der Café-Kasse (wird in Google Sheets gesichert).</p>
         <div class="space-y-3">
           <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div>
               <span class="block text-xs font-bold text-slate-500">Tresor Hauptbestand (€)</span>
-              <span class="text-[11px] text-slate-400">Scheine & Rollen</span>
+              <span class="text-[11px] text-slate-400">Scheine &amp; Rollen</span>
             </div>
             <input id="vault-main" type="number" step="0.01" onchange="saveVault()" class="w-32 text-right font-extrabold text-base rounded-xl border border-slate-300 px-3 py-2 bg-white">
           </div>
           <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div>
               <span class="block text-xs font-bold text-slate-500">Kassenlade Wechselgeld (€)</span>
-              <span class="text-[11px] text-slate-400">Münzen & Kleingeld Bar</span>
+              <span class="text-[11px] text-slate-400">Münzen &amp; Kleingeld Bar</span>
             </div>
             <input id="vault-register" type="number" step="0.01" onchange="saveVault()" class="w-32 text-right font-extrabold text-base rounded-xl border border-slate-300 px-3 py-2 bg-white">
           </div>
@@ -627,7 +633,7 @@
         <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">📊 Fixkosten Dorfcafé Tirol</h2>
-            <p class="text-xs text-slate-500">Miete, Strom/Klima, Personal, Versicherungen & Abos.</p>
+            <p class="text-xs text-slate-500">Miete, Strom/Klima, Personal, Versicherungen &amp; Abos.</p>
           </div>
           <div class="text-right">
             <span class="block text-[10px] font-bold text-slate-400 uppercase">Monatlich gesamt</span>
@@ -654,7 +660,7 @@
 <div id="backup-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
   <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-      <h3 class="text-base font-extrabold text-slate-900">☁️ Google Sheets Sync & Datensicherung</h3>
+      <h3 class="text-base font-extrabold text-slate-900">☁️ Google Sheets Sync &amp; Datensicherung</h3>
       <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
     </div>
     <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
@@ -668,7 +674,7 @@
         <span>Automatischer Hintergrund-Sync bei jeder Änderung aktiv</span>
       </label>
       <div class="flex flex-wrap gap-2 pt-1">
-        <button type="button" onclick="saveGasUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl">URL speichern & hochladen</button>
+        <button type="button" onclick="saveGasUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl">URL speichern &amp; hochladen</button>
         <button type="button" onclick="pullAllFromGoogleSheets(false)" class="bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-xs px-3.5 py-2 rounded-xl">⬇️ Alle 4 Blätter aus Tabelle laden</button>
       </div>
       <p id="last-sync-info" class="text-[11px] text-blue-700 font-semibold"></p>
@@ -802,13 +808,20 @@
   const memoryStorage = {};
   let storageBlocked = false;
 
-  const EMPTY_TYPE_LABELS = {
-    forst033: 'Forst 0,33l',
-    plose075: 'Plose 0,75l',
-    softdrink: 'Saft/Softdrink',
-    keg: 'KEG/Fass',
-    other: 'Sonstige'
-  };
+  const NAEGELE_EMPTY_TYPES = [
+    { key: '01', label: 'KISTE NAEGELE', fee: 3.50 },
+    { key: '02', label: 'KISTE BIER', fee: 3.50 },
+    { key: '03', label: 'KISTE WASSER', fee: 3.50 },
+    { key: '05', label: 'KISTE WEIN', fee: 3.50 },
+    { key: '22', label: 'KISTE COCA COLA', fee: 10.00 },
+    { key: '28', label: 'FASS BIER NEU', fee: 20.00 },
+    { key: '29', label: 'GASFLASCHE NEU', fee: 95.00 },
+    { key: '49', label: 'KISTE FORST NEU', fee: 4.50 }
+  ];
+
+  const EMPTY_TYPE_LABELS = Object.fromEntries(
+    NAEGELE_EMPTY_TYPES.map(t => [t.key, `${t.key} ${t.label}`])
+  );
 
   function safeGetStorage(key) {
     try { return window.localStorage.getItem(key); }
@@ -822,7 +835,6 @@
     try { window.localStorage.removeItem(key); }
     catch (e) { storageBlocked = true; delete memoryStorage[key]; }
   }
-
   function roundQty(val) {
     const n = Number(val);
     return Number.isFinite(n) ? Number(n.toFixed(3)) : 0;
@@ -889,8 +901,9 @@
     addDocItemRow('del-items-list');
     addDocItemRow('inv-items-list');
     setupPinScreen();
+    renderNaegeleInputTable();
     toggleNaegeleBox();
-    updateNaegeleCalc();
+    syncBreakdownToTotals();
     renderAll();
     updateSyncPill();
   }
@@ -989,6 +1002,7 @@
     activeBtn.classList.add('bg-emerald-500', 'text-slate-950');
     if (tabId === 'orderlist') renderOrderList();
     if (tabId === 'compare') renderCompare();
+    if (tabId === 'empties') renderEmptiesTab();
   }
 
   function resetOcrBox(mode) {
@@ -1056,6 +1070,25 @@
   }
 
   // --- NÄGELE LEERGUT ---
+  function renderNaegeleInputTable() {
+    const tbody = document.getElementById('naegele-breakdown-grid');
+    if (!tbody) return;
+    tbody.innerHTML = NAEGELE_EMPTY_TYPES.map(t => `
+      <tr>
+        <td class="py-1.5 px-2 font-mono font-extrabold text-slate-700">${t.key}</td>
+        <td class="py-1.5 px-2 font-bold text-slate-900">${t.label}</td>
+        <td class="py-1.5 px-2 text-right font-semibold text-slate-600">${formatEuro(t.fee)}</td>
+        <td class="py-1.5 px-2 text-center">
+          <input data-empty-key="${t.key}" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+        </td>
+        <td class="py-1.5 px-2 text-center">
+          <input data-empty-key="${t.key}" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+        </td>
+        <td id="empty-row-eur-${t.key}" class="py-1.5 px-2 text-right font-extrabold text-slate-700">0,00 €</td>
+      </tr>
+    `).join('');
+  }
+
   function toggleNaegeleBox() {
     document.getElementById('naegele-empties-box').classList.remove('hidden');
     const sup = document.getElementById('del-supplier').value;
@@ -1079,12 +1112,12 @@
 
   function readNaegeleBreakdown() {
     const breakdown = {};
-    Object.keys(EMPTY_TYPE_LABELS).forEach(key => {
-      const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
-      const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
+    NAEGELE_EMPTY_TYPES.forEach(t => {
+      const inEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="in"]`);
+      const outEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="out"]`);
       const vIn = parseFloat(inEl?.value) || 0;
       const vOut = parseFloat(outEl?.value) || 0;
-      if (vIn > 0 || vOut > 0) breakdown[key] = { in: vIn, out: vOut };
+      if (vIn > 0 || vOut > 0) breakdown[t.key] = { in: vIn, out: vOut };
     });
     const customRows = [];
     document.querySelectorAll('#naegele-custom-rows .custom-empty-row').forEach(r => {
@@ -1098,12 +1131,27 @@
 
   function syncBreakdownToTotals() {
     const { breakdown, customRows } = readNaegeleBreakdown();
-    let sumIn = 0, sumOut = 0;
-    Object.values(breakdown).forEach(entry => { sumIn += Number(entry.in) || 0; sumOut += Number(entry.out) || 0; });
-    customRows.forEach(entry => { sumIn += Number(entry.in) || 0; sumOut += Number(entry.out) || 0; });
+    let sumIn = 0, sumOut = 0, sumEur = 0;
+    NAEGELE_EMPTY_TYPES.forEach(t => {
+      const entry = breakdown[t.key] || { in: 0, out: 0 };
+      const dIn = Number(entry.in) || 0;
+      const dOut = Number(entry.out) || 0;
+      sumIn += dIn;
+      sumOut += dOut;
+      const rowEur = (dIn - dOut) * t.fee;
+      sumEur += rowEur;
+      const cell = document.getElementById(`empty-row-eur-${t.key}`);
+      if (cell) cell.textContent = `${rowEur >= 0 ? '+' : ''}${formatEuro(rowEur)}`;
+    });
+    customRows.forEach(entry => {
+      sumIn += Number(entry.in) || 0;
+      sumOut += Number(entry.out) || 0;
+    });
     document.getElementById('del-crates-in').value = sumIn;
     document.getElementById('del-crates-out').value = sumOut;
-    updateNaegeleCalc();
+    const credit = parseFloat(document.getElementById('del-credit-eur').value) || 0;
+    const totalDiff = sumEur - credit;
+    document.getElementById('naegele-deposit-diff').textContent = `Pfand-Saldo: ${totalDiff >= 0 ? '+' : ''}${formatEuro(totalDiff)}`;
   }
 
   function resetNaegeleBreakdown() {
@@ -1118,9 +1166,7 @@
       Object.entries(breakdown).forEach(([k, v]) => {
         const vIn = Number(v?.in) || 0;
         const vOut = Number(v?.out) || 0;
-        if (vIn > 0 || vOut > 0) {
-          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: +${vIn}/-${vOut}`);
-        }
+        if (vIn > 0 || vOut > 0) parts.push(`${EMPTY_TYPE_LABELS[k] || k}: +${vIn}/-${vOut}`);
       });
     }
     if (Array.isArray(customRows)) {
@@ -1128,21 +1174,80 @@
         const label = String(c?.label || '').trim();
         const vIn = Number(c?.in) || 0;
         const vOut = Number(c?.out) || 0;
-        if (label && (vIn > 0 || vOut > 0)) {
-          parts.push(`${label}: +${vIn}/-${vOut}`);
-        }
+        if (label && (vIn > 0 || vOut > 0)) parts.push(`${label}: +${vIn}/-${vOut}`);
       });
     }
     return parts.join(' | ');
   }
 
-  function updateNaegeleCalc() {
-    const cIn = parseFloat(document.getElementById('del-crates-in').value) || 0;
-    const cOut = parseFloat(document.getElementById('del-crates-out').value) || 0;
-    const fee = parseFloat(document.getElementById('del-crate-fee').value) || 0;
-    const credit = parseFloat(document.getElementById('del-credit-eur').value) || 0;
-    const diff = ((cIn - cOut) * fee) - credit;
-    document.getElementById('naegele-deposit-diff').textContent = `Pfand-Saldo: ${diff >= 0 ? '+' : ''}${formatEuro(diff)}`;
+  function parseBreakdownFromNote(noteStr) {
+    const breakdown = {};
+    const customRows = [];
+    if (!noteStr) return { breakdown, customRows };
+    const knownByLabel = new Map(NAEGELE_EMPTY_TYPES.map(t => [`${t.key} ${t.label}`.toLowerCase(), t.key]));
+    String(noteStr).split('|').forEach(part => {
+      const m = part.trim().match(/^(.+?):\s*\+(\d+(?:[.,]\d+)?)\s*\/\s*-(\d+(?:[.,]\d+)?)$/);
+      if (!m) return;
+      const label = m[1].trim();
+      const vIn = parseFloat(m[2].replace(',', '.')) || 0;
+      const vOut = parseFloat(m[3].replace(',', '.')) || 0;
+      const knownKey = knownByLabel.get(label.toLowerCase());
+      if (knownKey) breakdown[knownKey] = { in: vIn, out: vOut };
+      else customRows.push({ label, in: vIn, out: vOut });
+    });
+    return { breakdown, customRows };
+  }
+
+  function renderEmptiesTab() {
+    const tbody = document.getElementById('empties-tab-tbody');
+    if (!tbody) return;
+    const stats = {};
+    NAEGELE_EMPTY_TYPES.forEach(t => { stats[t.key] = { ...t, in: 0, out: 0 }; });
+
+    appState.deliveries.forEach(d => {
+      if (d.emptiesBreakdown && typeof d.emptiesBreakdown === 'object') {
+        Object.entries(d.emptiesBreakdown).forEach(([k, v]) => {
+          if (!stats[k]) stats[k] = { key: k, label: EMPTY_TYPE_LABELS[k] || k, fee: 3.50, in: 0, out: 0 };
+          stats[k].in += Number(v?.in) || 0;
+          stats[k].out += Number(v?.out) || 0;
+        });
+      }
+      if (Array.isArray(d.emptiesCustom)) {
+        d.emptiesCustom.forEach(c => {
+          const k = String(c?.label || '').trim();
+          if (!k) return;
+          if (!stats[k]) stats[k] = { key: k, label: k, fee: 3.50, in: 0, out: 0 };
+          stats[k].in += Number(c?.in) || 0;
+          stats[k].out += Number(c?.out) || 0;
+        });
+      }
+    });
+
+    let totalEur = 0;
+    let totalOpen = 0;
+    tbody.innerHTML = Object.values(stats).map(s => {
+      const diff = s.in - s.out;
+      const eur = diff * s.fee;
+      totalEur += eur;
+      totalOpen += diff;
+      const color = diff > 0 ? 'text-amber-700' : (diff < 0 ? 'text-emerald-700' : 'text-slate-500');
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-2 font-mono font-extrabold text-slate-700">${escapeHtml(s.key)}</td>
+          <td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.label)}</td>
+          <td class="py-2.5 px-2 text-right font-semibold text-slate-600">${formatEuro(s.fee)}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-blue-700">${s.in}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.out}</td>
+          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${diff > 0 ? '+' : ''}${diff}</td>
+          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${eur > 0 ? '+' : ''}${formatEuro(eur)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const totalEl = document.getElementById('empties-tab-total-eur');
+    if (totalEl) totalEl.textContent = `Pfand-Saldo: ${totalEur >= 0 ? '+' : ''}${formatEuro(totalEur)}`;
+    const badgeEl = document.getElementById('badge-empties');
+    if (badgeEl) badgeEl.textContent = totalOpen;
   }
 
   function saveDelivery() {
@@ -1190,15 +1295,12 @@
     saveState(true);
     renderAll();
     document.getElementById('del-docno').value = '';
-    document.getElementById('del-crates-in').value = '0';
-    document.getElementById('del-crates-out').value = '0';
     document.getElementById('del-credit-eur').value = '0';
     document.getElementById('del-kegs-diff').value = '';
     resetNaegeleBreakdown();
     resetOcrBox('delivery');
     document.getElementById('del-items-list').innerHTML = '';
     addDocItemRow('del-items-list');
-    updateNaegeleCalc();
     showToast('Lieferschein gespeichert' + (addStock ? ' & Bestand zugebucht!' : '!'), 'success');
   }
 
@@ -1341,7 +1443,7 @@
         toggleNaegeleBox();
         if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
         if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
-        updateNaegeleCalc();
+        syncBreakdownToTotals();
       }
       const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
       const items = Array.isArray(result.items) ? result.items : [];
@@ -1518,7 +1620,7 @@
     const next = Math.max(0, (Number(appState.orderDraft[supplier][name]) || 0) + delta);
     if (next === 0) delete appState.orderDraft[supplier][name];
     else appState.orderDraft[supplier][name] = next;
-    saveState(false);
+    saveState(true);
     renderOrderList();
   }
   function addCustomOrderItem() {
@@ -1530,14 +1632,14 @@
     appState.orderCustom[supplier].push({ name, qty });
     document.getElementById('order-custom-name').value = '';
     document.getElementById('order-custom-qty').value = '1';
-    saveState(false);
+    saveState(true);
     renderOrderList();
   }
   function removeCustomOrderItem(index) {
     const supplier = document.getElementById('order-supplier').value;
     if (!appState.orderCustom[supplier]) return;
     appState.orderCustom[supplier].splice(index, 1);
-    saveState(false);
+    saveState(true);
     renderOrderList();
   }
   function clearOrderList() {
@@ -1545,7 +1647,7 @@
     if (!confirm(`Bestellzettel für ${supplier} wirklich leeren?`)) return;
     delete appState.orderDraft[supplier];
     delete appState.orderCustom[supplier];
-    saveState(false);
+    saveState(true);
     renderOrderList();
   }
   function buildOrderMessage(supplier) {
@@ -1680,7 +1782,18 @@
   }
   function deleteCostItem(id) { appState.costs = appState.costs.filter(c => c.id !== id); saveState(true); renderVaultAndCosts(); }
 
-  function renderAll() { renderDeliveries(); renderInvoices(); renderAlerts(); renderInventory(); renderOrderList(); renderCompare(); renderVaultAndCosts(); updateBadges(); updateDatalist(); }
+  function renderAll() {
+    renderDeliveries();
+    renderEmptiesTab();
+    renderInvoices();
+    renderAlerts();
+    renderInventory();
+    renderOrderList();
+    renderCompare();
+    renderVaultAndCosts();
+    updateBadges();
+    updateDatalist();
+  }
   function updateDatalist() { const dl = document.getElementById('inventory-datalist'); if (dl) dl.innerHTML = appState.inventory.map(i => `<option value="${escapeAttr(i.name)}">`).join(''); }
   function updateBadges() {
     document.getElementById('badge-deliveries').textContent = appState.deliveries.length;
@@ -1824,7 +1937,19 @@
       { area: 'Tresor', label: 'Kassenlade Wechselgeld', amount: Number(appState.vault.register) || 0, cycle: 'Bestand', note: 'Wechselgeld Bar' }
     ];
     try {
-      const res = await fetch(appState.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ inventory: appState.inventory, deliveries: appState.deliveries, invoices: appState.invoices, costs: combinedCosts }) });
+      const res = await fetch(appState.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          inventory: appState.inventory,
+          deliveries: appState.deliveries.map(d => ({
+            ...d,
+            emptiesDetails: formatBreakdownNote(d.emptiesBreakdown, d.emptiesCustom)
+          })),
+          invoices: appState.invoices,
+          costs: combinedCosts
+        })
+      });
       const json = await res.json();
       if (json.ok) { appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); updateSyncPill('idle'); if (!silent) showToast('✅ Alle 4 Blätter mit Google Sheets synchronisiert!', 'success'); }
       else { updateSyncPill('error'); if (!silent) showToast('Sync-Fehler: ' + (json.error || 'Unbekannt'), 'error'); }
@@ -1856,6 +1981,8 @@
             const prev = prevById.get(id);
             const cIn = Number(d.Leergut_Geliefert) || 0;
             const cOut = Number(d.Leergut_Retour) || 0;
+            const parsedFromSheet = parseBreakdownFromNote(d.Leergut_Details || '');
+            const hasSheetBreakdown = Object.keys(parsedFromSheet.breakdown).length > 0 || parsedFromSheet.customRows.length > 0;
             return {
               id,
               date: String(d.Datum || '').slice(0, 10),
@@ -1866,9 +1993,9 @@
               emptiesReturned: cOut,
               creditEur: prev?.creditEur || 0,
               kegNote: prev?.kegNote || '',
-              emptiesBreakdown: prev?.emptiesBreakdown || {},
-              emptiesCustom: prev?.emptiesCustom || [],
-              emptiesNote: (cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || ''),
+              emptiesBreakdown: hasSheetBreakdown ? parsedFromSheet.breakdown : (prev?.emptiesBreakdown || {}),
+              emptiesCustom: hasSheetBreakdown ? parsedFromSheet.customRows : (prev?.emptiesCustom || []),
+              emptiesNote: d.Leergut_Details ? `Geliefert: ${cIn} | Retour: ${cOut} — ${d.Leergut_Details}` : ((cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || '')),
               items: parseDetailsString(d.Artikel_Details),
               createdAt: d.Erfasst_am || ''
             };
