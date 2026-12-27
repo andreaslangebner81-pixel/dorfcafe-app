@@ -153,7 +153,7 @@
   <section id="tab-deliveries" class="tab-panel space-y-6">
     <div id="empties-summary-banner" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <span class="text-xs font-extrabold text-blue-950">🍺 Offener Leergut-Saldo (alle Lieferscheine)</span>
+        <span class="text-xs font-extrabold text-blue-950">🍺 Fortgeschriebener Leergut-Saldo (alle Lieferscheine)</span>
         <p id="empties-summary-text" class="text-[11px] text-blue-800 font-semibold mt-0.5"></p>
       </div>
       <span id="empties-summary-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-600 text-white"></span>
@@ -163,7 +163,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Neuen Lieferschein erfassen</h2>
-          <p class="text-xs text-slate-500">KI erkennt auch handschriftliches Leergut (retour / mitgenommen). Vor dem Speichern kurz prüfen!</p>
+          <p class="text-xs text-slate-500">KI erkennt auch handschriftliches Leergut. Bestand (Giac) wird nach jedem Beleg fortgeschrieben.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
@@ -212,8 +212,8 @@
 
       <div id="naegele-empties-box" class="mb-4 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- &amp; Kisten-Kontrolle (inkl. Bestand / Giac)</span>
-          <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Zurückgeben: 0 (0,00 €) | Guthaben: 0 (0,00 €)</span>
+          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- &amp; Kisten-Kontrolle (fortgeschriebener Bestand / Giac)</span>
+          <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Zurückgeben: 0 (0,00 €) | Gutschrift: 0 (0,00 €)</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -237,10 +237,11 @@
 
         <div id="naegele-breakdown-wrap" class="pt-2 border-t border-blue-200/80 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Original Nägele-Leergut (Giac = Bestand, Cons. = geliefert, Resi = retour)</span>
+            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Original Nägele-Leergut (Giac = Vortrag/Bestand, Cons. = geliefert, Resi = retour)</span>
             <div class="flex items-center gap-3">
               <button type="button" onclick="addCustomEmptyRow()" class="text-[10px] font-extrabold text-emerald-700 underline">+ Eigener Code / Zeile</button>
-              <button type="button" onclick="resetNaegeleBreakdown()" class="text-[10px] font-bold text-blue-700 underline">Auf 0 setzen</button>
+              <button type="button" onclick="resetNaegeleBreakdown(true)" class="text-[10px] font-bold text-blue-700 underline">Saldo übernehmen</button>
+              <button type="button" onclick="resetNaegeleBreakdown(false)" class="text-[10px] font-bold text-slate-600 underline">Auf 0 setzen</button>
             </div>
           </div>
           <div class="overflow-x-auto bg-white rounded-xl border border-blue-200">
@@ -298,10 +299,10 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">🍺 Leergut &amp; Kisten-Konto (Nägele)</h2>
-          <p class="text-xs text-slate-500">Zeigt deinen Bestand (Giac), Lieferungen und Rückgaben – inklusive <strong>Zurückgeben</strong> vs. <strong>Guthaben</strong>.</p>
+          <p class="text-xs text-slate-500">Chronologisch fortgeschriebener Bestand (ohne Doppelzählung) – inklusive <strong>Zurückgeben</strong> vs. <strong>Gutschrift</strong>.</p>
         </div>
         <div id="empties-tab-total-eur" class="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm font-extrabold text-blue-900">
-          Zurückgeben: 0 (0,00 €) | Guthaben: 0 (0,00 €)
+          Zurückgeben: 0 (0,00 €) | Gutschrift: 0 (0,00 €)
         </div>
       </div>
       <div class="overflow-x-auto">
@@ -311,7 +312,7 @@
               <th class="py-2.5 px-2">Cod.</th>
               <th class="py-2.5 px-2">Descrizione</th>
               <th class="py-2.5 px-2 text-right">Cauzione</th>
-              <th class="py-2.5 px-2 text-center">Bestand (Giac)</th>
+              <th class="py-2.5 px-2 text-center">Anker (Giac)</th>
               <th class="py-2.5 px-2 text-center">Geliefert (+)</th>
               <th class="py-2.5 px-2 text-center">Retour (-)</th>
               <th class="py-2.5 px-2 text-right">Aktueller Stand</th>
@@ -905,7 +906,7 @@
     setupPinScreen();
     renderNaegeleInputTable();
     toggleNaegeleBox();
-    syncBreakdownToTotals();
+    resetNaegeleBreakdown(true);
     renderAll();
     updateSyncPill();
   }
@@ -1071,7 +1072,64 @@
     });
   }
 
-  // --- NÄGELE LEERGUT (inkl. GIAC / BESTAND) ---
+  // --- NÄGELE LEERGUT (CHRONOLOGISCH FORTGESCHRIEBEN) ---
+  function computeEmptiesRunningBalance() {
+    const stats = {};
+    NAEGELE_EMPTY_TYPES.forEach(t => {
+      stats[t.key] = { ...t, giac: 0, in: 0, out: 0, balance: 0, hasAnchor: false };
+    });
+
+    const chronological = [...appState.deliveries].sort((a, b) => {
+      const da = String(a.date || a.createdAt || '');
+      const db = String(b.date || b.createdAt || '');
+      return da.localeCompare(db);
+    });
+
+    chronological.forEach(d => {
+      if (d.emptiesBreakdown && typeof d.emptiesBreakdown === 'object') {
+        Object.entries(d.emptiesBreakdown).forEach(([k, v]) => {
+          if (!stats[k]) {
+            stats[k] = { key: k, label: EMPTY_TYPE_LABELS[k] || k, fee: 3.50, giac: 0, in: 0, out: 0, balance: 0, hasAnchor: false };
+          }
+          const vIn = Number(v?.in) || 0;
+          const vOut = Number(v?.out) || 0;
+          const rawGiac = v && v.giac !== undefined && v.giac !== null && v.giac !== '' ? Number(v.giac) : 0;
+          const hasGiac = Number.isFinite(rawGiac) && rawGiac !== 0;
+
+          stats[k].in += vIn;
+          stats[k].out += vOut;
+
+          if (!stats[k].hasAnchor) {
+            stats[k].giac = Number.isFinite(rawGiac) ? rawGiac : 0;
+            stats[k].balance = stats[k].giac + vIn - vOut;
+            stats[k].hasAnchor = true;
+          } else if (hasGiac) {
+            stats[k].giac = rawGiac;
+            stats[k].balance = rawGiac + vIn - vOut;
+          } else {
+            stats[k].balance = stats[k].balance + vIn - vOut;
+          }
+        });
+      }
+      if (Array.isArray(d.emptiesCustom)) {
+        d.emptiesCustom.forEach(c => {
+          const k = String(c?.label || '').trim();
+          if (!k) return;
+          if (!stats[k]) {
+            stats[k] = { key: k, label: k, fee: 3.50, giac: 0, in: 0, out: 0, balance: 0, hasAnchor: false };
+          }
+          const vIn = Number(c?.in) || 0;
+          const vOut = Number(c?.out) || 0;
+          stats[k].in += vIn;
+          stats[k].out += vOut;
+          stats[k].balance += (vIn - vOut);
+        });
+      }
+    });
+
+    return stats;
+  }
+
   function renderNaegeleInputTable() {
     const tbody = document.getElementById('naegele-breakdown-grid');
     if (!tbody) return;
@@ -1081,7 +1139,7 @@
         <td class="py-1.5 px-2 font-bold text-slate-900">${t.label}</td>
         <td class="py-1.5 px-2 text-right font-semibold text-slate-600">${formatEuro(t.fee)}</td>
         <td class="py-1.5 px-2 text-center">
-          <input data-empty-key="${t.key}" data-empty-dir="giac" type="number" step="1" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-slate-300 bg-slate-50 px-1.5 py-1 font-bold text-center" title="Bestand laut Schein (Giac, auch negativ möglich)">
+          <input data-empty-key="${t.key}" data-empty-dir="giac" type="number" step="1" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-slate-300 bg-slate-50 px-1.5 py-1 font-bold text-center" title="Vortrag / Bestand (Giac, auch negativ möglich)">
         </td>
         <td class="py-1.5 px-2 text-center">
           <input data-empty-key="${t.key}" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert (Cons.)">
@@ -1160,7 +1218,7 @@
           cell.textContent = `+${newSaldo} zurück (${formatEuro(rowEur)})`;
         } else if (newSaldo < 0) {
           cell.className = 'py-1.5 px-2 text-right font-extrabold text-emerald-700 whitespace-nowrap';
-          cell.textContent = `${Math.abs(newSaldo)} Guthaben (-${formatEuro(Math.abs(rowEur))})`;
+          cell.textContent = `${Math.abs(newSaldo)} Gutschrift (-${formatEuro(Math.abs(rowEur))})`;
         } else {
           cell.className = 'py-1.5 px-2 text-right font-extrabold text-slate-400 whitespace-nowrap';
           cell.textContent = `0 (ausgeglichen)`;
@@ -1178,17 +1236,26 @@
     const credit = parseFloat(document.getElementById('del-credit-eur').value) || 0;
     const netEur = sumReturnEur - sumCreditEur - credit;
     document.getElementById('naegele-deposit-diff').textContent =
-      `Zurückgeben: ${sumReturnQty} (${formatEuro(sumReturnEur)}) | Guthaben: ${sumCreditQty} (${formatEuro(sumCreditEur)}) | Netto: ${netEur >= 0 ? '+' : ''}${formatEuro(netEur)}`;
+      `Zurückgeben: ${sumReturnQty} (${formatEuro(sumReturnEur)}) | Gutschrift: ${sumCreditQty} (${formatEuro(sumCreditEur)}) | Netto: ${netEur >= 0 ? '+' : ''}${formatEuro(netEur)}`;
   }
 
-  function resetNaegeleBreakdown() {
-    document.querySelectorAll('#naegele-breakdown-grid input').forEach(el => { el.value = '0'; });
+  function resetNaegeleBreakdown(prefillFromBalance = true) {
+    const stats = computeEmptiesRunningBalance();
+    NAEGELE_EMPTY_TYPES.forEach(t => {
+      const giacEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="giac"]`);
+      const inEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="in"]`);
+      const outEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="out"]`);
+      const currentBal = prefillFromBalance ? (Number(stats[t.key]?.balance) || 0) : 0;
+      if (giacEl) giacEl.value = String(currentBal);
+      if (inEl) inEl.value = '0';
+      if (outEl) outEl.value = '0';
+    });
     document.getElementById('naegele-custom-rows').innerHTML = '';
     syncBreakdownToTotals();
   }
 
   function applyOcrEmptiesToForm(result) {
-    resetNaegeleBreakdown();
+    resetNaegeleBreakdown(true);
 
     const bd = result && result.emptiesBreakdown;
     let appliedBreakdown = false;
@@ -1198,31 +1265,33 @@
       bd.forEach(item => {
         if (!item || typeof item !== 'object') return;
         const rawKey = String(item.code ?? item.key ?? item.name ?? '').trim();
+        const hasGiac = item.giac !== undefined || item.balance !== undefined || item.bestand !== undefined;
         const vGiac = Number(item.giac ?? item.balance ?? item.bestand ?? 0) || 0;
         const vIn = Number(item.delivered ?? item.in ?? item.cons ?? 0) || 0;
         const vOut = Number(item.returned ?? item.out ?? item.resi ?? 0) || 0;
-        if (rawKey && (vGiac !== 0 || vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, vGiac, vIn, vOut });
+        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) {
+          entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
         }
       });
     } else if (bd && typeof bd === 'object') {
       Object.entries(bd).forEach(([rawKey, val]) => {
+        const hasGiac = val && (val.giac !== undefined || val.balance !== undefined || val.bestand !== undefined);
         const vGiac = Number(val?.giac ?? val?.balance ?? val?.bestand ?? 0) || 0;
         const vIn = Number(val?.delivered ?? val?.in ?? val?.cons ?? 0) || 0;
         const vOut = Number(val?.returned ?? val?.out ?? val?.resi ?? 0) || 0;
-        if (rawKey && (vGiac !== 0 || vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, vGiac, vIn, vOut });
+        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) {
+          entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
         }
       });
     }
 
-    entries.forEach(({ rawKey, vGiac, vIn, vOut }) => {
+    entries.forEach(({ rawKey, hasGiac, vGiac, vIn, vOut }) => {
       const key = String(rawKey).trim().padStart(2, '0');
       const giacEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="giac"]`);
       const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
       const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
       if (inEl && outEl) {
-        if (giacEl) giacEl.value = vGiac;
+        if (giacEl && hasGiac) giacEl.value = vGiac;
         inEl.value = vIn;
         outEl.value = vOut;
         appliedBreakdown = true;
@@ -1307,37 +1376,16 @@
   function renderEmptiesTab() {
     const tbody = document.getElementById('empties-tab-tbody');
     if (!tbody) return;
-    const stats = {};
-    NAEGELE_EMPTY_TYPES.forEach(t => { stats[t.key] = { ...t, giac: 0, in: 0, out: 0 }; });
-
-    appState.deliveries.forEach(d => {
-      if (d.emptiesBreakdown && typeof d.emptiesBreakdown === 'object') {
-        Object.entries(d.emptiesBreakdown).forEach(([k, v]) => {
-          if (!stats[k]) stats[k] = { key: k, label: EMPTY_TYPE_LABELS[k] || k, fee: 3.50, giac: 0, in: 0, out: 0 };
-          stats[k].giac += Number(v?.giac) || 0;
-          stats[k].in += Number(v?.in) || 0;
-          stats[k].out += Number(v?.out) || 0;
-        });
-      }
-      if (Array.isArray(d.emptiesCustom)) {
-        d.emptiesCustom.forEach(c => {
-          const k = String(c?.label || '').trim();
-          if (!k) return;
-          if (!stats[k]) stats[k] = { key: k, label: k, fee: 3.50, giac: 0, in: 0, out: 0 };
-          stats[k].in += Number(c?.in) || 0;
-          stats[k].out += Number(c?.out) || 0;
-        });
-      }
-    });
+    const stats = computeEmptiesRunningBalance();
 
     let returnQty = 0, creditQty = 0, returnEur = 0, creditEur = 0;
     tbody.innerHTML = Object.values(stats).map(s => {
-      const diff = s.giac + s.in - s.out;
+      const diff = Number(s.balance) || 0;
       const eur = diff * s.fee;
       if (diff > 0) { returnQty += diff; returnEur += eur; }
       else if (diff < 0) { creditQty += Math.abs(diff); creditEur += Math.abs(eur); }
 
-      const statusText = diff > 0 ? `+${diff} zurückgeben` : (diff < 0 ? `${Math.abs(diff)} Guthaben` : '0');
+      const statusText = diff > 0 ? `+${diff} zurückgeben` : (diff < 0 ? `${Math.abs(diff)} Gutschrift` : '0');
       const color = diff > 0 ? 'text-amber-700' : (diff < 0 ? 'text-emerald-700' : 'text-slate-400');
       return `
         <tr class="hover:bg-slate-50">
@@ -1355,7 +1403,7 @@
 
     const totalEl = document.getElementById('empties-tab-total-eur');
     if (totalEl) {
-      totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Guthaben: ${creditQty} (${formatEuro(creditEur)})`;
+      totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Gutschrift: ${creditQty} (${formatEuro(creditEur)})`;
     }
     const badgeEl = document.getElementById('badge-empties');
     if (badgeEl) badgeEl.textContent = returnQty - creditQty;
@@ -1404,21 +1452,22 @@
       });
     }
     saveState(true);
-    renderAll();
     document.getElementById('del-docno').value = '';
     document.getElementById('del-credit-eur').value = '0';
     document.getElementById('del-kegs-diff').value = '';
-    resetNaegeleBreakdown();
+    resetNaegeleBreakdown(true);
     resetOcrBox('delivery');
     document.getElementById('del-items-list').innerHTML = '';
     addDocItemRow('del-items-list');
-    showToast('Lieferschein gespeichert' + (addStock ? ' & Bestand zugebucht!' : '!'), 'success');
+    renderAll();
+    showToast('Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
   }
 
   function deleteDelivery(id) {
     if (!confirm('Diesen Lieferschein wirklich löschen?')) return;
     appState.deliveries = appState.deliveries.filter(d => d.id !== id);
     saveState(true);
+    resetNaegeleBreakdown(true);
     renderAll();
     showToast('Lieferschein gelöscht.', 'info');
   }
@@ -1917,36 +1966,27 @@
 
   function renderDeliveries() {
     let sumIn = 0, sumOut = 0, sumCredit = 0;
-    const typeTotals = {};
     appState.deliveries.forEach(d => {
       sumIn += Number(d.emptiesDelivered) || 0;
       sumOut += Number(d.emptiesReturned) || 0;
       sumCredit += Number(d.creditEur) || 0;
-      if (d.emptiesBreakdown && typeof d.emptiesBreakdown === 'object') {
-        Object.entries(d.emptiesBreakdown).forEach(([k, v]) => {
-          const diff = (Number(v?.giac) || 0) + (Number(v?.in) || 0) - (Number(v?.out) || 0);
-          typeTotals[k] = (typeTotals[k] || 0) + diff;
-        });
-      }
-      if (Array.isArray(d.emptiesCustom)) {
-        d.emptiesCustom.forEach(c => {
-          const key = String(c?.label || '').trim();
-          if (!key) return;
-          const diff = (Number(c?.in) || 0) - (Number(c?.out) || 0);
-          typeTotals[key] = (typeTotals[key] || 0) + diff;
-        });
-      }
     });
+    const stats = computeEmptiesRunningBalance();
+    const typeTotals = {};
+    Object.entries(stats).forEach(([k, s]) => {
+      if (Number(s.balance) !== 0) typeTotals[k] = Number(s.balance);
+    });
+
     const banner = document.getElementById('empties-summary-banner');
-    if (sumIn > 0 || sumOut > 0 || sumCredit > 0 || Object.values(typeTotals).some(v => v !== 0)) {
+    if (sumIn > 0 || sumOut > 0 || sumCredit > 0 || Object.keys(typeTotals).length > 0) {
       banner.classList.remove('hidden');
       const netTotal = Object.values(typeTotals).reduce((a, b) => a + b, 0);
-      const typeParts = Object.entries(typeTotals).filter(([, val]) => val !== 0).map(([k, val]) => `${EMPTY_TYPE_LABELS[k] || k}: ${val > 0 ? '+' : ''}${val}`);
+      const typeParts = Object.entries(typeTotals).map(([k, val]) => `${EMPTY_TYPE_LABELS[k] || k}: ${val > 0 ? '+' : ''}${val}`);
       const detailSuffix = typeParts.length > 0 ? ` • Stand je Typ: ${typeParts.join(', ')}` : '';
       const creditSuffix = sumCredit > 0 ? ` • A Credito gesamt: ${formatEuro(sumCredit)}` : '';
       document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}${detailSuffix}${creditSuffix}`;
       const badge = document.getElementById('empties-summary-badge');
-      badge.textContent = netTotal > 0 ? `${netTotal} noch zurückgeben` : (netTotal < 0 ? `${Math.abs(netTotal)} Guthaben` : 'Ausgeglichen (0)');
+      badge.textContent = netTotal > 0 ? `${netTotal} noch zurückgeben` : (netTotal < 0 ? `${Math.abs(netTotal)} Gutschrift` : 'Ausgeglichen (0)');
       badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${netTotal > 0 ? 'bg-amber-600' : (netTotal < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
     } else banner.classList.add('hidden');
     const el = document.getElementById('deliveries-history');
@@ -2123,7 +2163,7 @@
           });
           if (loadedCosts.length > 0) appState.costs = loadedCosts;
         }
-        appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); renderAll(); updateSyncPill('idle');
+        appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); resetNaegeleBreakdown(true); renderAll(); updateSyncPill('idle');
         if (!silent) showToast('✅ Alle 4 Blätter geladen!', 'success');
       }
     } catch (e) { updateSyncPill('error'); if (!silent) showToast('Fehler beim Abrufen aus Google Sheets.', 'error'); }
@@ -2142,7 +2182,7 @@
     const file = event.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = e => {
-      try { appState = { ...appState, ...JSON.parse(e.target.result) }; saveState(true); renderAll(); showToast('✅ Backup erfolgreich wiederhergestellt!', 'success'); }
+      try { appState = { ...appState, ...JSON.parse(e.target.result) }; saveState(true); resetNaegeleBreakdown(true); renderAll(); showToast('✅ Backup erfolgreich wiederhergestellt!', 'success'); }
       catch (err) { showToast('Ungültige Backup-Datei.', 'error'); }
     };
     reader.readAsText(file);
