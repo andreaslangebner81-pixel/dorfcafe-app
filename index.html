@@ -212,8 +212,8 @@
 
       <div id="naegele-empties-box" class="mb-4 p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- &amp; Kisten-Kontrolle (gedruckt &amp; handschriftlich)</span>
-          <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Pfand-Saldo: 0,00 €</span>
+          <span class="text-xs font-extrabold text-blue-900">🍺 Leergut- &amp; Kisten-Kontrolle (inkl. Bestand / Giac)</span>
+          <span id="naegele-deposit-diff" class="text-xs font-extrabold text-blue-700">Zurückgeben: 0 (0,00 €) | Guthaben: 0 (0,00 €)</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -237,7 +237,7 @@
 
         <div id="naegele-breakdown-wrap" class="pt-2 border-t border-blue-200/80 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Original Nägele-Leergut (Cons. = geliefert, Resi = retour)</span>
+            <span class="text-[10px] font-extrabold text-blue-900 uppercase">Original Nägele-Leergut (Giac = Bestand, Cons. = geliefert, Resi = retour)</span>
             <div class="flex items-center gap-3">
               <button type="button" onclick="addCustomEmptyRow()" class="text-[10px] font-extrabold text-emerald-700 underline">+ Eigener Code / Zeile</button>
               <button type="button" onclick="resetNaegeleBreakdown()" class="text-[10px] font-bold text-blue-700 underline">Auf 0 setzen</button>
@@ -250,9 +250,10 @@
                   <th class="py-2 px-2">Cod.</th>
                   <th class="py-2 px-2">Descrizione</th>
                   <th class="py-2 px-2 text-right">Cauzione</th>
+                  <th class="py-2 px-2 text-center">Bestand (Giac)</th>
                   <th class="py-2 px-2 text-center">Geliefert (+)</th>
                   <th class="py-2 px-2 text-center">Retour (-)</th>
-                  <th class="py-2 px-2 text-right">Saldo €</th>
+                  <th class="py-2 px-2 text-right">Neuer Stand</th>
                 </tr>
               </thead>
               <tbody id="naegele-breakdown-grid" class="divide-y divide-slate-100"></tbody>
@@ -297,10 +298,10 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">🍺 Leergut &amp; Kisten-Konto (Nägele)</h2>
-          <p class="text-xs text-slate-500">Laufender Gesamtsaldo über alle erfassten Lieferscheine nach Original-Nägele-Codes.</p>
+          <p class="text-xs text-slate-500">Zeigt deinen Bestand (Giac), Lieferungen und Rückgaben – inklusive <strong>Zurückgeben</strong> vs. <strong>Guthaben</strong>.</p>
         </div>
-        <div id="empties-tab-total-eur" class="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-sm font-extrabold text-blue-900">
-          Pfand-Saldo: 0,00 €
+        <div id="empties-tab-total-eur" class="px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm font-extrabold text-blue-900">
+          Zurückgeben: 0 (0,00 €) | Guthaben: 0 (0,00 €)
         </div>
       </div>
       <div class="overflow-x-auto">
@@ -310,9 +311,10 @@
               <th class="py-2.5 px-2">Cod.</th>
               <th class="py-2.5 px-2">Descrizione</th>
               <th class="py-2.5 px-2 text-right">Cauzione</th>
+              <th class="py-2.5 px-2 text-center">Bestand (Giac)</th>
               <th class="py-2.5 px-2 text-center">Geliefert (+)</th>
               <th class="py-2.5 px-2 text-center">Retour (-)</th>
-              <th class="py-2.5 px-2 text-right">Saldo (Giac)</th>
+              <th class="py-2.5 px-2 text-right">Aktueller Stand</th>
               <th class="py-2.5 px-2 text-right">Pfandwert €</th>
             </tr>
           </thead>
@@ -1069,7 +1071,7 @@
     });
   }
 
-  // --- NÄGELE LEERGUT ---
+  // --- NÄGELE LEERGUT (inkl. GIAC / BESTAND) ---
   function renderNaegeleInputTable() {
     const tbody = document.getElementById('naegele-breakdown-grid');
     if (!tbody) return;
@@ -1079,12 +1081,15 @@
         <td class="py-1.5 px-2 font-bold text-slate-900">${t.label}</td>
         <td class="py-1.5 px-2 text-right font-semibold text-slate-600">${formatEuro(t.fee)}</td>
         <td class="py-1.5 px-2 text-center">
-          <input data-empty-key="${t.key}" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert">
+          <input data-empty-key="${t.key}" data-empty-dir="giac" type="number" step="1" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-slate-300 bg-slate-50 px-1.5 py-1 font-bold text-center" title="Bestand laut Schein (Giac, auch negativ möglich)">
         </td>
         <td class="py-1.5 px-2 text-center">
-          <input data-empty-key="${t.key}" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour">
+          <input data-empty-key="${t.key}" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert (Cons.)">
         </td>
-        <td id="empty-row-eur-${t.key}" class="py-1.5 px-2 text-right font-extrabold text-slate-700">0,00 €</td>
+        <td class="py-1.5 px-2 text-center">
+          <input data-empty-key="${t.key}" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour (Resi)">
+        </td>
+        <td id="empty-row-eur-${t.key}" class="py-1.5 px-2 text-right font-extrabold text-slate-400">0 (ausgeglichen)</td>
       </tr>
     `).join('');
   }
@@ -1113,11 +1118,13 @@
   function readNaegeleBreakdown() {
     const breakdown = {};
     NAEGELE_EMPTY_TYPES.forEach(t => {
+      const giacEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="giac"]`);
       const inEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="in"]`);
       const outEl = document.querySelector(`[data-empty-key="${t.key}"][data-empty-dir="out"]`);
+      const vGiac = parseFloat(giacEl?.value) || 0;
       const vIn = parseFloat(inEl?.value) || 0;
       const vOut = parseFloat(outEl?.value) || 0;
-      if (vIn > 0 || vOut > 0) breakdown[t.key] = { in: vIn, out: vOut };
+      if (vGiac !== 0 || vIn > 0 || vOut > 0) breakdown[t.key] = { giac: vGiac, in: vIn, out: vOut };
     });
     const customRows = [];
     document.querySelectorAll('#naegele-custom-rows .custom-empty-row').forEach(r => {
@@ -1131,27 +1138,47 @@
 
   function syncBreakdownToTotals() {
     const { breakdown, customRows } = readNaegeleBreakdown();
-    let sumIn = 0, sumOut = 0, sumEur = 0;
+    let sumIn = 0, sumOut = 0, sumReturnQty = 0, sumCreditQty = 0, sumReturnEur = 0, sumCreditEur = 0;
+
     NAEGELE_EMPTY_TYPES.forEach(t => {
-      const entry = breakdown[t.key] || { in: 0, out: 0 };
+      const entry = breakdown[t.key] || { giac: 0, in: 0, out: 0 };
+      const dGiac = Number(entry.giac) || 0;
       const dIn = Number(entry.in) || 0;
       const dOut = Number(entry.out) || 0;
       sumIn += dIn;
       sumOut += dOut;
-      const rowEur = (dIn - dOut) * t.fee;
-      sumEur += rowEur;
+
+      const newSaldo = dGiac + dIn - dOut;
+      const rowEur = newSaldo * t.fee;
+      if (newSaldo > 0) { sumReturnQty += newSaldo; sumReturnEur += rowEur; }
+      else if (newSaldo < 0) { sumCreditQty += Math.abs(newSaldo); sumCreditEur += Math.abs(rowEur); }
+
       const cell = document.getElementById(`empty-row-eur-${t.key}`);
-      if (cell) cell.textContent = `${rowEur >= 0 ? '+' : ''}${formatEuro(rowEur)}`;
+      if (cell) {
+        if (newSaldo > 0) {
+          cell.className = 'py-1.5 px-2 text-right font-extrabold text-amber-700 whitespace-nowrap';
+          cell.textContent = `+${newSaldo} zurück (${formatEuro(rowEur)})`;
+        } else if (newSaldo < 0) {
+          cell.className = 'py-1.5 px-2 text-right font-extrabold text-emerald-700 whitespace-nowrap';
+          cell.textContent = `${Math.abs(newSaldo)} Guthaben (-${formatEuro(Math.abs(rowEur))})`;
+        } else {
+          cell.className = 'py-1.5 px-2 text-right font-extrabold text-slate-400 whitespace-nowrap';
+          cell.textContent = `0 (ausgeglichen)`;
+        }
+      }
     });
+
     customRows.forEach(entry => {
       sumIn += Number(entry.in) || 0;
       sumOut += Number(entry.out) || 0;
     });
+
     document.getElementById('del-crates-in').value = sumIn;
     document.getElementById('del-crates-out').value = sumOut;
     const credit = parseFloat(document.getElementById('del-credit-eur').value) || 0;
-    const totalDiff = sumEur - credit;
-    document.getElementById('naegele-deposit-diff').textContent = `Pfand-Saldo: ${totalDiff >= 0 ? '+' : ''}${formatEuro(totalDiff)}`;
+    const netEur = sumReturnEur - sumCreditEur - credit;
+    document.getElementById('naegele-deposit-diff').textContent =
+      `Zurückgeben: ${sumReturnQty} (${formatEuro(sumReturnEur)}) | Guthaben: ${sumCreditQty} (${formatEuro(sumCreditEur)}) | Netto: ${netEur >= 0 ? '+' : ''}${formatEuro(netEur)}`;
   }
 
   function resetNaegeleBreakdown() {
@@ -1171,27 +1198,31 @@
       bd.forEach(item => {
         if (!item || typeof item !== 'object') return;
         const rawKey = String(item.code ?? item.key ?? item.name ?? '').trim();
+        const vGiac = Number(item.giac ?? item.balance ?? item.bestand ?? 0) || 0;
         const vIn = Number(item.delivered ?? item.in ?? item.cons ?? 0) || 0;
         const vOut = Number(item.returned ?? item.out ?? item.resi ?? 0) || 0;
-        if (rawKey && (vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, vIn, vOut });
+        if (rawKey && (vGiac !== 0 || vIn !== 0 || vOut !== 0)) {
+          entries.push({ rawKey, vGiac, vIn, vOut });
         }
       });
     } else if (bd && typeof bd === 'object') {
       Object.entries(bd).forEach(([rawKey, val]) => {
+        const vGiac = Number(val?.giac ?? val?.balance ?? val?.bestand ?? 0) || 0;
         const vIn = Number(val?.delivered ?? val?.in ?? val?.cons ?? 0) || 0;
         const vOut = Number(val?.returned ?? val?.out ?? val?.resi ?? 0) || 0;
-        if (rawKey && (vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, vIn, vOut });
+        if (rawKey && (vGiac !== 0 || vIn !== 0 || vOut !== 0)) {
+          entries.push({ rawKey, vGiac, vIn, vOut });
         }
       });
     }
 
-    entries.forEach(({ rawKey, vIn, vOut }) => {
+    entries.forEach(({ rawKey, vGiac, vIn, vOut }) => {
       const key = String(rawKey).trim().padStart(2, '0');
+      const giacEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="giac"]`);
       const inEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="in"]`);
       const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
       if (inEl && outEl) {
+        if (giacEl) giacEl.value = vGiac;
         inEl.value = vIn;
         outEl.value = vOut;
         appliedBreakdown = true;
@@ -1224,9 +1255,12 @@
     const parts = [];
     if (breakdown && typeof breakdown === 'object') {
       Object.entries(breakdown).forEach(([k, v]) => {
+        const vGiac = Number(v?.giac) || 0;
         const vIn = Number(v?.in) || 0;
         const vOut = Number(v?.out) || 0;
-        if (vIn > 0 || vOut > 0) parts.push(`${EMPTY_TYPE_LABELS[k] || k}: +${vIn}/-${vOut}`);
+        if (vGiac !== 0 || vIn > 0 || vOut > 0) {
+          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: G${vGiac}/+${vIn}/-${vOut}`);
+        }
       });
     }
     if (Array.isArray(customRows)) {
@@ -1246,14 +1280,26 @@
     if (!noteStr) return { breakdown, customRows };
     const knownByLabel = new Map(NAEGELE_EMPTY_TYPES.map(t => [`${t.key} ${t.label}`.toLowerCase(), t.key]));
     String(noteStr).split('|').forEach(part => {
-      const m = part.trim().match(/^(.+?):\s*\+(\d+(?:[.,]\d+)?)\s*\/\s*-(\d+(?:[.,]\d+)?)$/);
-      if (!m) return;
-      const label = m[1].trim();
-      const vIn = parseFloat(m[2].replace(',', '.')) || 0;
-      const vOut = parseFloat(m[3].replace(',', '.')) || 0;
-      const knownKey = knownByLabel.get(label.toLowerCase());
-      if (knownKey) breakdown[knownKey] = { in: vIn, out: vOut };
-      else customRows.push({ label, in: vIn, out: vOut });
+      const mNew = part.trim().match(/^(.+?):\s*G(-?\d+(?:[.,]\d+)?)\s*\/\s*\+(\d+(?:[.,]\d+)?)\s*\/\s*-(\d+(?:[.,]\d+)?)$/);
+      if (mNew) {
+        const label = mNew[1].trim();
+        const vGiac = parseFloat(mNew[2].replace(',', '.')) || 0;
+        const vIn = parseFloat(mNew[3].replace(',', '.')) || 0;
+        const vOut = parseFloat(mNew[4].replace(',', '.')) || 0;
+        const knownKey = knownByLabel.get(label.toLowerCase());
+        if (knownKey) breakdown[knownKey] = { giac: vGiac, in: vIn, out: vOut };
+        else customRows.push({ label, in: vIn, out: vOut });
+        return;
+      }
+      const mOld = part.trim().match(/^(.+?):\s*\+(\d+(?:[.,]\d+)?)\s*\/\s*-(\d+(?:[.,]\d+)?)$/);
+      if (mOld) {
+        const label = mOld[1].trim();
+        const vIn = parseFloat(mOld[2].replace(',', '.')) || 0;
+        const vOut = parseFloat(mOld[3].replace(',', '.')) || 0;
+        const knownKey = knownByLabel.get(label.toLowerCase());
+        if (knownKey) breakdown[knownKey] = { giac: 0, in: vIn, out: vOut };
+        else customRows.push({ label, in: vIn, out: vOut });
+      }
     });
     return { breakdown, customRows };
   }
@@ -1262,12 +1308,13 @@
     const tbody = document.getElementById('empties-tab-tbody');
     if (!tbody) return;
     const stats = {};
-    NAEGELE_EMPTY_TYPES.forEach(t => { stats[t.key] = { ...t, in: 0, out: 0 }; });
+    NAEGELE_EMPTY_TYPES.forEach(t => { stats[t.key] = { ...t, giac: 0, in: 0, out: 0 }; });
 
     appState.deliveries.forEach(d => {
       if (d.emptiesBreakdown && typeof d.emptiesBreakdown === 'object') {
         Object.entries(d.emptiesBreakdown).forEach(([k, v]) => {
-          if (!stats[k]) stats[k] = { key: k, label: EMPTY_TYPE_LABELS[k] || k, fee: 3.50, in: 0, out: 0 };
+          if (!stats[k]) stats[k] = { key: k, label: EMPTY_TYPE_LABELS[k] || k, fee: 3.50, giac: 0, in: 0, out: 0 };
+          stats[k].giac += Number(v?.giac) || 0;
           stats[k].in += Number(v?.in) || 0;
           stats[k].out += Number(v?.out) || 0;
         });
@@ -1276,38 +1323,42 @@
         d.emptiesCustom.forEach(c => {
           const k = String(c?.label || '').trim();
           if (!k) return;
-          if (!stats[k]) stats[k] = { key: k, label: k, fee: 3.50, in: 0, out: 0 };
+          if (!stats[k]) stats[k] = { key: k, label: k, fee: 3.50, giac: 0, in: 0, out: 0 };
           stats[k].in += Number(c?.in) || 0;
           stats[k].out += Number(c?.out) || 0;
         });
       }
     });
 
-    let totalEur = 0;
-    let totalOpen = 0;
+    let returnQty = 0, creditQty = 0, returnEur = 0, creditEur = 0;
     tbody.innerHTML = Object.values(stats).map(s => {
-      const diff = s.in - s.out;
+      const diff = s.giac + s.in - s.out;
       const eur = diff * s.fee;
-      totalEur += eur;
-      totalOpen += diff;
-      const color = diff > 0 ? 'text-amber-700' : (diff < 0 ? 'text-emerald-700' : 'text-slate-500');
+      if (diff > 0) { returnQty += diff; returnEur += eur; }
+      else if (diff < 0) { creditQty += Math.abs(diff); creditEur += Math.abs(eur); }
+
+      const statusText = diff > 0 ? `+${diff} zurückgeben` : (diff < 0 ? `${Math.abs(diff)} Guthaben` : '0');
+      const color = diff > 0 ? 'text-amber-700' : (diff < 0 ? 'text-emerald-700' : 'text-slate-400');
       return `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-2 font-mono font-extrabold text-slate-700">${escapeHtml(s.key)}</td>
           <td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.label)}</td>
           <td class="py-2.5 px-2 text-right font-semibold text-slate-600">${formatEuro(s.fee)}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-slate-700">${s.giac}</td>
           <td class="py-2.5 px-2 text-center font-bold text-blue-700">${s.in}</td>
           <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.out}</td>
-          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${diff > 0 ? '+' : ''}${diff}</td>
+          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${statusText}</td>
           <td class="py-2.5 px-2 text-right font-extrabold ${color}">${eur > 0 ? '+' : ''}${formatEuro(eur)}</td>
         </tr>
       `;
     }).join('');
 
     const totalEl = document.getElementById('empties-tab-total-eur');
-    if (totalEl) totalEl.textContent = `Pfand-Saldo: ${totalEur >= 0 ? '+' : ''}${formatEuro(totalEur)}`;
+    if (totalEl) {
+      totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Guthaben: ${creditQty} (${formatEuro(creditEur)})`;
+    }
     const badgeEl = document.getElementById('badge-empties');
-    if (badgeEl) badgeEl.textContent = totalOpen;
+    if (badgeEl) badgeEl.textContent = returnQty - creditQty;
   }
 
   function saveDelivery() {
@@ -1323,7 +1374,7 @@
     const { breakdown: emptiesBreakdown, customRows: emptiesCustom } = supplier === 'Nägele' ? readNaegeleBreakdown() : { breakdown: {}, customRows: [] };
     const breakdownText = formatBreakdownNote(emptiesBreakdown, emptiesCustom);
 
-    if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0 && creditEur === 0 && !kegNote) {
+    if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0 && creditEur === 0 && !kegNote && !breakdownText) {
       showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error');
       return;
     }
@@ -1873,7 +1924,7 @@
       sumCredit += Number(d.creditEur) || 0;
       if (d.emptiesBreakdown && typeof d.emptiesBreakdown === 'object') {
         Object.entries(d.emptiesBreakdown).forEach(([k, v]) => {
-          const diff = (Number(v?.in) || 0) - (Number(v?.out) || 0);
+          const diff = (Number(v?.giac) || 0) + (Number(v?.in) || 0) - (Number(v?.out) || 0);
           typeTotals[k] = (typeTotals[k] || 0) + diff;
         });
       }
@@ -1887,16 +1938,16 @@
       }
     });
     const banner = document.getElementById('empties-summary-banner');
-    if (sumIn > 0 || sumOut > 0 || sumCredit > 0) {
+    if (sumIn > 0 || sumOut > 0 || sumCredit > 0 || Object.values(typeTotals).some(v => v !== 0)) {
       banner.classList.remove('hidden');
-      const diff = sumIn - sumOut;
+      const netTotal = Object.values(typeTotals).reduce((a, b) => a + b, 0);
       const typeParts = Object.entries(typeTotals).filter(([, val]) => val !== 0).map(([k, val]) => `${EMPTY_TYPE_LABELS[k] || k}: ${val > 0 ? '+' : ''}${val}`);
-      const detailSuffix = typeParts.length > 0 ? ` • Offen je Typ: ${typeParts.join(', ')}` : '';
+      const detailSuffix = typeParts.length > 0 ? ` • Stand je Typ: ${typeParts.join(', ')}` : '';
       const creditSuffix = sumCredit > 0 ? ` • A Credito gesamt: ${formatEuro(sumCredit)}` : '';
       document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}${detailSuffix}${creditSuffix}`;
       const badge = document.getElementById('empties-summary-badge');
-      badge.textContent = diff > 0 ? `${diff} offen beim Lieferanten` : (diff < 0 ? `${Math.abs(diff)} Guthaben` : 'Ausgeglichen (0)');
-      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${diff > 0 ? 'bg-amber-600' : (diff < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
+      badge.textContent = netTotal > 0 ? `${netTotal} noch zurückgeben` : (netTotal < 0 ? `${Math.abs(netTotal)} Guthaben` : 'Ausgeglichen (0)');
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${netTotal > 0 ? 'bg-amber-600' : (netTotal < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
     } else banner.classList.add('hidden');
     const el = document.getElementById('deliveries-history');
     if (appState.deliveries.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Lieferscheine gespeichert.</p>'; return; }
