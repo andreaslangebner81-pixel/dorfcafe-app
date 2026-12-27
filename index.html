@@ -871,9 +871,14 @@
         const parsed = JSON.parse(saved);
         appState = { ...appState, ...parsed };
         if (typeof appState.autoSync !== 'boolean') appState.autoSync = true;
-        if (!appState.orderDraft) appState.orderDraft = {};
-        if (!appState.orderCustom) appState.orderCustom = {};
-        if (!appState.vault) appState.vault = { main: 0, register: 0 };
+        if (!appState.orderDraft || typeof appState.orderDraft !== 'object') appState.orderDraft = {};
+        if (!appState.orderCustom || typeof appState.orderCustom !== 'object') appState.orderCustom = {};
+        if (!appState.vault || typeof appState.vault !== 'object') appState.vault = { main: 0, register: 0 };
+        if (!Array.isArray(appState.inventory)) appState.inventory = [];
+        if (!Array.isArray(appState.deliveries)) appState.deliveries = [];
+        if (!Array.isArray(appState.invoices)) appState.invoices = [];
+        if (!Array.isArray(appState.alerts)) appState.alerts = [];
+        if (!Array.isArray(appState.costs)) appState.costs = [];
       }
     } catch (e) {
       console.error('Fehler beim Laden:', e);
@@ -885,6 +890,7 @@
     addDocItemRow('inv-items-list');
     setupPinScreen();
     toggleNaegeleBox();
+    updateNaegeleCalc();
     renderAll();
     updateSyncPill();
   }
@@ -1109,20 +1115,25 @@
   function formatBreakdownNote(breakdown, customRows = []) {
     const parts = [];
     if (breakdown && typeof breakdown === 'object') {
-      Object.entries(breakdown).forEach(([, v]) => {
-        if ((Number(v?.in) || 0) > 0 || (Number(v?.out) || 0) > 0) {
-          parts.push(`${EMPTY_TYPE_LABELS[arguments[2]] || ''}`);
-        }
-      });
       Object.entries(breakdown).forEach(([k, v]) => {
-        if ((Number(v?.in) || 0) > 0 || (Number(v?.out) || 0) > 0) {
-          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: +${Number(v.in) || 0}/-${Number(v.out) || 0}`);
+        const vIn = Number(v?.in) || 0;
+        const vOut = Number(v?.out) || 0;
+        if (vIn > 0 || vOut > 0) {
+          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: +${vIn}/-${vOut}`);
         }
       });
     }
-    const cleanParts = parts.filter(Boolean);
-    (customRows || []).forEach(c => cleanParts.push(`${c.label}: +${Number(c.in) || 0}/-${Number(c.out) || 0}`));
-    return cleanParts.join(' | ');
+    if (Array.isArray(customRows)) {
+      customRows.forEach(c => {
+        const label = String(c?.label || '').trim();
+        const vIn = Number(c?.in) || 0;
+        const vOut = Number(c?.out) || 0;
+        if (label && (vIn > 0 || vOut > 0)) {
+          parts.push(`${label}: +${vIn}/-${vOut}`);
+        }
+      });
+    }
+    return parts.join(' | ');
   }
 
   function updateNaegeleCalc() {
@@ -1147,7 +1158,7 @@
     const { breakdown: emptiesBreakdown, customRows: emptiesCustom } = supplier === 'Nägele' ? readNaegeleBreakdown() : { breakdown: {}, customRows: [] };
     const breakdownText = formatBreakdownNote(emptiesBreakdown, emptiesCustom);
 
-    if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0 && creditEur === 0) {
+    if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0 && creditEur === 0 && !kegNote) {
       showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error');
       return;
     }
@@ -1155,8 +1166,9 @@
     const delivery = {
       id: makeUniqueId('DEL'),
       supplier, date, docNo, items, total,
-      emptiesDelivered, emptiesReturned, creditEur,
+      emptiesDelivered, emptiesReturned, creditEur, kegNote,
       emptiesBreakdown, emptiesCustom,
+      emptiesNote: '',
       createdAt: new Date().toISOString()
     };
     if (emptiesDelivered > 0 || emptiesReturned > 0 || kegNote || breakdownText || creditEur > 0) {
@@ -1694,6 +1706,14 @@
           typeTotals[k] = (typeTotals[k] || 0) + diff;
         });
       }
+      if (Array.isArray(d.emptiesCustom)) {
+        d.emptiesCustom.forEach(c => {
+          const key = String(c?.label || '').trim();
+          if (!key) return;
+          const diff = (Number(c?.in) || 0) - (Number(c?.out) || 0);
+          typeTotals[key] = (typeTotals[key] || 0) + diff;
+        });
+      }
     });
     const banner = document.getElementById('empties-summary-banner');
     if (sumIn > 0 || sumOut > 0 || sumCredit > 0) {
@@ -1830,7 +1850,29 @@
           appState.inventory = json.data.inventory.map((r, idx) => ({ id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '', unit: r.Einheit_Gew || 'Stk', perCrate: guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''), bar: roundQty(r.Bar), keller: roundQty(r.Keller), price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || 'Stk', oldPrice: r.Alter_Preis || '' }));
         }
         if (Array.isArray(json.data.deliveries)) {
-          appState.deliveries = json.data.deliveries.map((d, idx) => ({ id: d.ID || ('DEL-' + idx), date: String(d.Datum || '').slice(0, 10), supplier: d.Lieferant || '', docNo: d.Beleg_Nr || '', total: Number(d.Gesamtsumme_EUR) || 0, emptiesDelivered: Number(d.Leergut_Geliefert) || 0, emptiesReturned: Number(d.Leergut_Retour) || 0, emptiesNote: (Number(d.Leergut_Geliefert) || Number(d.Leergut_Retour)) ? `Geliefert: ${Number(d.Leergut_Geliefert) || 0} | Retour: ${Number(d.Leergut_Retour) || 0}` : '', items: parseDetailsString(d.Artikel_Details), createdAt: d.Erfasst_am || '' }));
+          const prevById = new Map((appState.deliveries || []).map(x => [x.id, x]));
+          appState.deliveries = json.data.deliveries.map((d, idx) => {
+            const id = d.ID || ('DEL-' + idx);
+            const prev = prevById.get(id);
+            const cIn = Number(d.Leergut_Geliefert) || 0;
+            const cOut = Number(d.Leergut_Retour) || 0;
+            return {
+              id,
+              date: String(d.Datum || '').slice(0, 10),
+              supplier: d.Lieferant || '',
+              docNo: d.Beleg_Nr || '',
+              total: Number(d.Gesamtsumme_EUR) || 0,
+              emptiesDelivered: cIn,
+              emptiesReturned: cOut,
+              creditEur: prev?.creditEur || 0,
+              kegNote: prev?.kegNote || '',
+              emptiesBreakdown: prev?.emptiesBreakdown || {},
+              emptiesCustom: prev?.emptiesCustom || [],
+              emptiesNote: (cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || ''),
+              items: parseDetailsString(d.Artikel_Details),
+              createdAt: d.Erfasst_am || ''
+            };
+          });
         }
         if (Array.isArray(json.data.invoices)) {
           appState.invoices = json.data.invoices.map((inv, idx) => ({ id: inv.ID || ('INV-DOC-' + idx), date: String(inv.Datum || '').slice(0, 10), supplier: inv.Lieferant || '', docNo: inv.Rechnungs_Nr || '', status: inv.Status || 'OK', alerts: inv.Preis_Abweichungen || '', total: Number(inv.Gesamtsumme_EUR) || 0, items: parseDetailsString(inv.Artikel_Details), createdAt: inv.Erfasst_am || '' }));
