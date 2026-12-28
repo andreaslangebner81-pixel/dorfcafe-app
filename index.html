@@ -476,10 +476,14 @@
           <input id="new-inv-unit" type="text" placeholder="Einheit (z. B. Flasche / Fass)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
           <input id="new-inv-price" type="number" step="0.01" placeholder="EK-Preis (€)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-2.5">
           <div>
             <label class="block text-[10px] font-bold text-slate-500">Flaschen/Stk pro Kiste</label>
             <input id="new-inv-per-crate" type="number" value="12" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-emerald-700">Inhalt / Packung (Einzelpreis)</label>
+            <input id="new-inv-pack-count" type="number" value="1" min="1" class="w-full rounded-xl border border-emerald-300 px-3 py-1.5 text-xs font-bold bg-white">
           </div>
           <div>
             <label class="block text-[10px] font-bold text-slate-500">Startbestand Bar (Oben)</label>
@@ -505,7 +509,7 @@
               <th class="py-2.5 px-2 text-center">Unten (Keller)</th>
               <th class="py-2.5 px-2 text-right">Gesamt</th>
               <th class="py-2.5 px-2 text-right">EK-Preis</th>
-              <th class="py-2.5 px-2 text-right">Einzelpreis</th>
+              <th class="py-2.5 px-2 text-right">Einzelpreis / Inhalt</th>
               <th class="py-2.5 px-2 text-right">Wert</th>
               <th class="py-2.5 px-2 text-right">Aktion</th>
             </tr>
@@ -781,8 +785,8 @@
           <input id="edit-inv-per-crate" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Teiler Einzelpreis (1 = aus)</label>
-          <input id="edit-inv-pack-count" type="number" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+          <label class="block font-bold text-emerald-700 mb-1">Inhalt / Packung (Einzelpreis)</label>
+          <input id="edit-inv-pack-count" type="number" min="1" class="w-full rounded-xl border border-emerald-300 px-3 py-2 font-bold">
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -894,10 +898,10 @@
     orderDraft: {},
     orderCustom: {},
     inventory: [
-      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
-      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
-      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
-      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
+      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, packCount: 1, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
+      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, packCount: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, packCount: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, packCount: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
     ],
     deliveries: [],
     invoices: [],
@@ -1489,13 +1493,15 @@
           existing.keller = roundQty((Number(existing.keller) || 0) + item.qty);
           if (item.price > 0) existing.price = Number(item.price.toFixed(2));
         } else {
+          const guessed = guessPerCrateFromName(item.name);
           appState.inventory.push({
             id: makeUniqueId('INV'),
             cat: 'Wareneingang',
             supplier,
             name: item.name,
             unit: 'Stk',
-            perCrate: 12,
+            perCrate: guessed,
+            packCount: guessed > 1 ? guessed : 1,
             bar: 0,
             keller: roundQty(item.qty),
             price: Number(item.price.toFixed(2)),
@@ -1594,7 +1600,7 @@
         appState.inventory.push({
           id: makeUniqueId('INV'), cat: 'Getränke / Ware', supplier: inv.supplier || '', name: cleanName,
           unit: cleanName.toUpperCase().includes('FASS') ? 'Fass' : 'Flasche/Kiste',
-          perCrate: guessed, bar: 0, keller: 0,
+          perCrate: guessed, packCount: guessed > 1 ? guessed : 1, bar: 0, keller: 0,
           price: Number((Number(item.price) || 0).toFixed(2)), priceBasis: 'Einheit', oldPrice: ''
         });
         added++;
@@ -1683,19 +1689,24 @@
   function addInventoryItem() {
     const name = document.getElementById('new-inv-name').value.trim();
     if (!name) { showToast('Bitte Artikelbezeichnung eingeben.', 'error'); return; }
+    const packCount = Math.max(1, parseInt(document.getElementById('new-inv-pack-count').value, 10) || 1);
+    const perCrate = Math.max(1, parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12);
     appState.inventory.push({
       id: makeUniqueId('INV'), name,
       supplier: document.getElementById('new-inv-supplier').value,
       cat: document.getElementById('new-inv-cat').value.trim() || 'Allgemein',
       unit: document.getElementById('new-inv-unit').value.trim() || 'Stk',
-      perCrate: parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12,
+      perCrate,
+      packCount,
       price: parseFloat(document.getElementById('new-inv-price').value) || 0,
       bar: roundQty(document.getElementById('new-inv-bar').value),
       keller: roundQty(document.getElementById('new-inv-keller').value),
-      priceBasis: 'Stk', oldPrice: ''
+      priceBasis: packCount > 1 ? 'Packung' : 'Stk',
+      oldPrice: ''
     });
     document.getElementById('new-inv-name').value = '';
     document.getElementById('new-inv-price').value = '';
+    document.getElementById('new-inv-pack-count').value = '1';
     document.getElementById('new-inv-bar').value = '0';
     document.getElementById('new-inv-keller').value = '0';
     toggleAddInventoryForm();
@@ -1703,6 +1714,18 @@
     renderAll();
     showToast('Artikel ins Inventar aufgenommen!', 'success');
   }
+
+  function setItemPackCount(id, val) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    const n = Math.max(1, parseInt(val, 10) || 1);
+    item.packCount = n;
+    item.perCrate = n;
+    saveState(true);
+    renderInventory();
+    showToast(`Einzelpreis aktualisiert (÷ ${n} Stk/Fl.).`, 'success');
+  }
+
   function openEditInventoryModal(id) {
     const item = appState.inventory.find(i => i.id === id);
     if (!item) return;
@@ -2100,7 +2123,11 @@
         <td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td>
         <td class="py-3 px-2 text-right whitespace-nowrap">
           <div class="font-extrabold ${packCount > 1 ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)}</div>
-          <button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" title="Stückzahl & Artikel bearbeiten" class="text-[10px] font-bold text-blue-700 hover:underline">${packCount > 1 ? `÷ ${packCount} Stk` : 'Bearbeiten'}</button>
+          <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 mt-0.5" title="Wie viele Flaschen/Stück sind in 1 Packung?">
+            <span>Inhalt:</span>
+            <input type="number" min="1" value="${packCount}" onchange="setItemPackCount('${escapeAttr(item.id)}', this.value)"
+              class="w-12 rounded border border-emerald-300 bg-white px-1 py-0.5 text-center text-[10px] font-extrabold text-slate-800">
+          </label>
         </td>
         <td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td>
         <td class="py-3 px-2 text-right whitespace-nowrap">
@@ -2186,7 +2213,27 @@
       const json = await res.json();
       if (json.ok && json.data) {
         if (Array.isArray(json.data.inventory) && json.data.inventory.length > 0) {
-          appState.inventory = json.data.inventory.map((r, idx) => ({ id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '', unit: r.Einheit_Gew || 'Stk', perCrate: guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''), bar: roundQty(r.Bar), keller: roundQty(r.Keller), price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || 'Stk', oldPrice: r.Alter_Preis || '' }));
+          const prevById = new Map((appState.inventory || []).map(x => [x.id, x]));
+          appState.inventory = json.data.inventory.map((r, idx) => {
+            const id = r.ID || ('INV-' + idx);
+            const prev = prevById.get(id);
+            const guessed = guessPerCrateFromName(r.Artikel || r.Einheit_Gew || '');
+            const savedPack = Number(r.Packung_Inhalt) || Number(prev?.packCount) || 0;
+            return {
+              id,
+              cat: r.Kategorie || 'Allgemein',
+              supplier: r.Lieferant || '',
+              name: r.Artikel || '',
+              unit: r.Einheit_Gew || 'Stk',
+              perCrate: savedPack > 0 ? savedPack : guessed,
+              packCount: savedPack > 0 ? savedPack : (guessed > 1 ? guessed : 1),
+              bar: roundQty(r.Bar),
+              keller: roundQty(r.Keller),
+              price: Number(r.Preis) || 0,
+              priceBasis: r.Preis_Basis || 'Stk',
+              oldPrice: r.Alter_Preis || ''
+            };
+          });
         }
         if (Array.isArray(json.data.deliveries)) {
           const prevById = new Map((appState.deliveries || []).map(x => [x.id, x]));
