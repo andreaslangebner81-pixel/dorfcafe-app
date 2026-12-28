@@ -185,7 +185,7 @@
         <textarea id="ocr-raw-delivery" rows="4" readonly class="hidden w-full rounded-xl border border-amber-300 bg-white p-2.5 text-[11px] font-mono text-slate-700"></textarea>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferant</label>
           <select id="del-supplier" onchange="toggleNaegeleBox()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
@@ -199,6 +199,10 @@
             <option value="Pirpamer">Pirpamer</option>
             <option value="Sonstiger">Sonstiger Lieferant</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Name / Zusatz (optional)</label>
+          <input id="del-supplier-note" type="text" placeholder="z. B. Marco, Fahrer, Filiale" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferdatum</label>
@@ -353,7 +357,7 @@
         <textarea id="ocr-raw-invoice" rows="4" readonly class="hidden w-full rounded-xl border border-amber-300 bg-white p-2.5 text-[11px] font-mono text-slate-700"></textarea>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Lieferant</label>
           <select id="inv-supplier" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
@@ -367,6 +371,10 @@
             <option value="Pirpamer">Pirpamer</option>
             <option value="Sonstiger">Sonstiger Lieferant</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Name / Zusatz (optional)</label>
+          <input id="inv-supplier-note" type="text" placeholder="z. B. Vertreter, Filiale" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold bg-white">
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-600 mb-1">Rechnungsdatum</label>
@@ -479,7 +487,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
           <div>
             <label class="block text-[10px] font-bold text-slate-500">Flaschen/Stk pro Kiste</label>
-            <input id="new-inv-per-crate" type="number" value="12" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+            <input id="new-inv-per-crate" type="number" value="1" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
           </div>
           <div>
             <label class="block text-[10px] font-bold text-slate-500">Startbestand Bar (Oben)</label>
@@ -803,7 +811,47 @@
   </div>
 </div>
 
-<!-- 7. JAVASCRIPT LOGIK -->
+<!-- 7. MODAL: BELEG-DETAILANSICHT (LIEFERSCHEIN / RECHNUNG) -->
+<div id="doc-detail-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+      <div>
+        <span id="doc-detail-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-900 text-white mb-1">BELEG</span>
+        <h3 id="doc-detail-title" class="text-base sm:text-lg font-extrabold text-slate-900">Belegdetails</h3>
+        <p id="doc-detail-meta" class="text-xs text-slate-500 font-semibold"></p>
+      </div>
+      <button type="button" onclick="closeDocDetailModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+    </div>
+
+    <div id="doc-detail-extra" class="space-y-2 text-xs"></div>
+
+    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase">
+            <th class="py-2.5 px-3">Artikel</th>
+            <th class="py-2.5 px-2 text-right">Menge</th>
+            <th class="py-2.5 px-2 text-right">Preis</th>
+            <th class="py-2.5 px-2 text-right">Rabatt</th>
+            <th class="py-2.5 px-3 text-right">Summe</th>
+          </tr>
+        </thead>
+        <tbody id="doc-detail-items" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+      <div id="doc-detail-link-wrap"></div>
+      <div class="flex items-center gap-3 ml-auto">
+        <span class="text-xs font-bold text-slate-500 uppercase">Gesamtsumme:</span>
+        <span id="doc-detail-total" class="text-lg font-extrabold text-slate-900">0,00 €</span>
+        <button type="button" onclick="closeDocDetailModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs px-4 py-2 rounded-xl">Schließen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. JAVASCRIPT LOGIK -->
 <script>
   const STORAGE_KEY = 'dorfcafe_tirol_app_v2';
   const LEGACY_STORAGE_KEY = 'dorfcafe_tirol_app_v1';
@@ -894,10 +942,10 @@
     orderDraft: {},
     orderCustom: {},
     inventory: [
-      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
-      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
-      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
-      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
+      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, packCount: 1, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
+      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, packCount: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, packCount: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, packCount: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
     ],
     deliveries: [],
     invoices: [],
@@ -1289,10 +1337,8 @@
 
   function applyOcrEmptiesToForm(result) {
     resetNaegeleBreakdown(true);
-
     const bd = result && result.emptiesBreakdown;
     let appliedBreakdown = false;
-
     const entries = [];
     if (Array.isArray(bd)) {
       bd.forEach(item => {
@@ -1302,9 +1348,7 @@
         const vGiac = Number(item.giac ?? item.balance ?? item.bestand ?? 0) || 0;
         const vIn = Number(item.delivered ?? item.in ?? item.cons ?? 0) || 0;
         const vOut = Number(item.returned ?? item.out ?? item.resi ?? 0) || 0;
-        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
-        }
+        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
       });
     } else if (bd && typeof bd === 'object') {
       Object.entries(bd).forEach(([rawKey, val]) => {
@@ -1312,12 +1356,9 @@
         const vGiac = Number(val?.giac ?? val?.balance ?? val?.bestand ?? 0) || 0;
         const vIn = Number(val?.delivered ?? val?.in ?? val?.cons ?? 0) || 0;
         const vOut = Number(val?.returned ?? val?.out ?? val?.resi ?? 0) || 0;
-        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
-        }
+        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
       });
     }
-
     entries.forEach(({ rawKey, hasGiac, vGiac, vIn, vOut }) => {
       const key = String(rawKey).trim().padStart(2, '0');
       const giacEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="giac"]`);
@@ -1325,28 +1366,16 @@
       const outEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="out"]`);
       if (inEl && outEl) {
         if (giacEl && hasGiac) giacEl.value = vGiac;
-        inEl.value = vIn;
-        outEl.value = vOut;
-        appliedBreakdown = true;
+        inEl.value = vIn; outEl.value = vOut; appliedBreakdown = true;
       } else {
         addCustomEmptyRow();
         const rows = document.querySelectorAll('#naegele-custom-rows .custom-empty-row');
         const last = rows[rows.length - 1];
-        if (last) {
-          last.querySelector('.empty-custom-label').value = rawKey;
-          last.querySelector('.empty-custom-in').value = vIn;
-          last.querySelector('.empty-custom-out').value = vOut;
-          appliedBreakdown = true;
-        }
+        if (last) { last.querySelector('.empty-custom-label').value = rawKey; last.querySelector('.empty-custom-in').value = vIn; last.querySelector('.empty-custom-out').value = vOut; appliedBreakdown = true; }
       }
     });
-
-    if (result && result.creditEur != null) {
-      document.getElementById('del-credit-eur').value = Number(result.creditEur) || 0;
-    }
-
+    if (result && result.creditEur != null) document.getElementById('del-credit-eur').value = Number(result.creditEur) || 0;
     syncBreakdownToTotals();
-
     if (!appliedBreakdown && result) {
       if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
       if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
@@ -1357,19 +1386,13 @@
     const parts = [];
     if (breakdown && typeof breakdown === 'object') {
       Object.entries(breakdown).forEach(([k, v]) => {
-        const vGiac = Number(v?.giac) || 0;
-        const vIn = Number(v?.in) || 0;
-        const vOut = Number(v?.out) || 0;
-        if (vGiac !== 0 || vIn > 0 || vOut > 0) {
-          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: G${vGiac}/+${vIn}/-${vOut}`);
-        }
+        const vGiac = Number(v?.giac) || 0, vIn = Number(v?.in) || 0, vOut = Number(v?.out) || 0;
+        if (vGiac !== 0 || vIn > 0 || vOut > 0) parts.push(`${EMPTY_TYPE_LABELS[k] || k}: G${vGiac}/+${vIn}/-${vOut}`);
       });
     }
     if (Array.isArray(customRows)) {
       customRows.forEach(c => {
-        const label = String(c?.label || '').trim();
-        const vIn = Number(c?.in) || 0;
-        const vOut = Number(c?.out) || 0;
+        const label = String(c?.label || '').trim(), vIn = Number(c?.in) || 0, vOut = Number(c?.out) || 0;
         if (label && (vIn > 0 || vOut > 0)) parts.push(`${label}: +${vIn}/-${vOut}`);
       });
     }
@@ -1377,30 +1400,22 @@
   }
 
   function parseBreakdownFromNote(noteStr) {
-    const breakdown = {};
-    const customRows = [];
+    const breakdown = {}, customRows = [];
     if (!noteStr) return { breakdown, customRows };
     const knownByLabel = new Map(NAEGELE_EMPTY_TYPES.map(t => [`${t.key} ${t.label}`.toLowerCase(), t.key]));
     String(noteStr).split('|').forEach(part => {
       const mNew = part.trim().match(/^(.+?):\s*G(-?\d+(?:[.,]\d+)?)\s*\/\s*\+(\d+(?:[.,]\d+)?)\s*\/\s*-(\d+(?:[.,]\d+)?)$/);
       if (mNew) {
-        const label = mNew[1].trim();
-        const vGiac = parseFloat(mNew[2].replace(',', '.')) || 0;
-        const vIn = parseFloat(mNew[3].replace(',', '.')) || 0;
-        const vOut = parseFloat(mNew[4].replace(',', '.')) || 0;
+        const label = mNew[1].trim(), vGiac = parseFloat(mNew[2].replace(',', '.')) || 0, vIn = parseFloat(mNew[3].replace(',', '.')) || 0, vOut = parseFloat(mNew[4].replace(',', '.')) || 0;
         const knownKey = knownByLabel.get(label.toLowerCase());
-        if (knownKey) breakdown[knownKey] = { giac: vGiac, in: vIn, out: vOut };
-        else customRows.push({ label, in: vIn, out: vOut });
+        if (knownKey) breakdown[knownKey] = { giac: vGiac, in: vIn, out: vOut }; else customRows.push({ label, in: vIn, out: vOut });
         return;
       }
       const mOld = part.trim().match(/^(.+?):\s*\+(\d+(?:[.,]\d+)?)\s*\/\s*-(\d+(?:[.,]\d+)?)$/);
       if (mOld) {
-        const label = mOld[1].trim();
-        const vIn = parseFloat(mOld[2].replace(',', '.')) || 0;
-        const vOut = parseFloat(mOld[3].replace(',', '.')) || 0;
+        const label = mOld[1].trim(), vIn = parseFloat(mOld[2].replace(',', '.')) || 0, vOut = parseFloat(mOld[3].replace(',', '.')) || 0;
         const knownKey = knownByLabel.get(label.toLowerCase());
-        if (knownKey) breakdown[knownKey] = { giac: 0, in: vIn, out: vOut };
-        else customRows.push({ label, in: vIn, out: vOut });
+        if (knownKey) breakdown[knownKey] = { giac: 0, in: vIn, out: vOut }; else customRows.push({ label, in: vIn, out: vOut });
       }
     });
     return { breakdown, customRows };
@@ -1410,40 +1425,29 @@
     const tbody = document.getElementById('empties-tab-tbody');
     if (!tbody) return;
     const stats = computeEmptiesRunningBalance();
-
     let returnQty = 0, creditQty = 0, returnEur = 0, creditEur = 0;
     tbody.innerHTML = Object.values(stats).map(s => {
-      const diff = Number(s.balance) || 0;
-      const eur = diff * s.fee;
-      if (diff > 0) { returnQty += diff; returnEur += eur; }
-      else if (diff < 0) { creditQty += Math.abs(diff); creditEur += Math.abs(eur); }
-
+      const diff = Number(s.balance) || 0, eur = diff * s.fee;
+      if (diff > 0) { returnQty += diff; returnEur += eur; } else if (diff < 0) { creditQty += Math.abs(diff); creditEur += Math.abs(eur); }
       const statusText = diff > 0 ? `+${diff} zurückgeben` : (diff < 0 ? `${Math.abs(diff)} Gutschrift` : '0');
       const color = diff > 0 ? 'text-amber-700' : (diff < 0 ? 'text-emerald-700' : 'text-slate-400');
-      return `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-2 font-mono font-extrabold text-slate-700">${escapeHtml(s.key)}</td>
-          <td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.label)}</td>
-          <td class="py-2.5 px-2 text-right font-semibold text-slate-600">${formatEuro(s.fee)}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-slate-700">${s.giac}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-blue-700">${s.in}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.out}</td>
-          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${statusText}</td>
-          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${eur > 0 ? '+' : ''}${formatEuro(eur)}</td>
-        </tr>
-      `;
+      return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-2 font-mono font-extrabold text-slate-700">${escapeHtml(s.key)}</td><td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.label)}</td><td class="py-2.5 px-2 text-right font-semibold text-slate-600">${formatEuro(s.fee)}</td><td class="py-2.5 px-2 text-center font-bold text-slate-700">${s.giac}</td><td class="py-2.5 px-2 text-center font-bold text-blue-700">${s.in}</td><td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.out}</td><td class="py-2.5 px-2 text-right font-extrabold ${color}">${statusText}</td><td class="py-2.5 px-2 text-right font-extrabold ${color}">${eur > 0 ? '+' : ''}${formatEuro(eur)}</td></tr>`;
     }).join('');
-
     const totalEl = document.getElementById('empties-tab-total-eur');
-    if (totalEl) {
-      totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Gutschrift: ${creditQty} (${formatEuro(creditEur)})`;
-    }
+    if (totalEl) totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Gutschrift: ${creditQty} (${formatEuro(creditEur)})`;
     const badgeEl = document.getElementById('badge-empties');
     if (badgeEl) badgeEl.textContent = returnQty - creditQty;
   }
 
+  function formatSupplierLabel(supplier, note) {
+    const s = String(supplier || '').trim();
+    const n = String(note || '').trim();
+    return n ? `${s} (${n})` : s;
+  }
+
   function saveDelivery() {
     const supplier = document.getElementById('del-supplier').value;
+    const supplierNote = document.getElementById('del-supplier-note').value.trim();
     const date = document.getElementById('del-date').value;
     const docNo = document.getElementById('del-docno').value.trim() || ('LS-' + Date.now().toString().slice(-5));
     const items = collectDocItems('del-items-list');
@@ -1456,21 +1460,16 @@
     const breakdownText = formatBreakdownNote(emptiesBreakdown, emptiesCustom);
 
     if (items.length === 0 && emptiesDelivered === 0 && emptiesReturned === 0 && creditEur === 0 && !kegNote && !breakdownText) {
-      showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error');
-      return;
+      showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error'); return;
     }
 
     const total = items.reduce((s, i) => s + i.total, 0);
     const delivery = {
-      id: makeUniqueId('DEL'),
-      supplier, date, docNo, items, returnItems: [], total,
-      emptiesDelivered, emptiesReturned, creditEur, kegNote,
-      emptiesBreakdown, emptiesCustom,
-      emptiesNote: '',
-      createdAt: new Date().toISOString()
+      id: makeUniqueId('DEL'), supplier, supplierNote, date, docNo, items, returnItems: [], total,
+      emptiesDelivered, emptiesReturned, creditEur, kegNote, emptiesBreakdown, emptiesCustom,
+      emptiesNote: '', docUrl: '', createdAt: new Date().toISOString()
     };
 
-    // Normale Lieferpositionen von Retouren / Falschlieferungen trennen
     const { normal: normalItems, returns: returnItems } = window.DorfcafeReturnGuard.splitItems(items, delivery);
     delivery.returnItems = returnItems;
 
@@ -1482,32 +1481,21 @@
     appState.deliveries.unshift(delivery);
 
     if (addStock) {
-      // NUR normale Lieferpositionen ins Keller-Inventar zubuchen (keine Retouren!)
       normalItems.forEach(item => {
-        const existing = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
+        const existing = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase() && (inv.supplier || '').toLowerCase() === supplier.toLowerCase());
         if (existing) {
           existing.keller = roundQty((Number(existing.keller) || 0) + item.qty);
           if (item.price > 0) existing.price = Number(item.price.toFixed(2));
         } else {
-          appState.inventory.push({
-            id: makeUniqueId('INV'),
-            cat: 'Wareneingang',
-            supplier,
-            name: item.name,
-            unit: 'Stk',
-            perCrate: 12,
-            bar: 0,
-            keller: roundQty(item.qty),
-            price: Number(item.price.toFixed(2)),
-            priceBasis: 'Stk',
-            oldPrice: ''
-          });
+          const guessed = guessPerCrateFromName(item.name);
+          appState.inventory.push({ id: makeUniqueId('INV'), cat: 'Wareneingang', supplier, name: item.name, unit: 'Stk', perCrate: guessed, packCount: guessed > 1 ? guessed : 1, bar: 0, keller: roundQty(item.qty), price: Number(item.price.toFixed(2)), priceBasis: guessed > 1 ? 'Gebinde' : 'Stk', oldPrice: '' });
         }
       });
     }
 
     saveState(true);
     document.getElementById('del-docno').value = '';
+    document.getElementById('del-supplier-note').value = '';
     document.getElementById('del-credit-eur').value = '0';
     document.getElementById('del-kegs-diff').value = '';
     resetNaegeleBreakdown(true);
@@ -1515,25 +1503,18 @@
     document.getElementById('del-items-list').innerHTML = '';
     addDocItemRow('del-items-list');
     renderAll();
-
-    if (returnItems.length > 0) {
-      showToast(`Lieferschein gespeichert (${returnItems.length} Retour-Position nicht ins Lager gebucht).`, 'success');
-    } else {
-      showToast('Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
-    }
+    showToast(returnItems.length > 0 ? `Lieferschein gespeichert (${returnItems.length} Retour-Position nicht ins Lager gebucht).` : 'Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
   }
 
   function deleteDelivery(id) {
     if (!confirm('Diesen Lieferschein wirklich löschen?')) return;
     appState.deliveries = appState.deliveries.filter(d => d.id !== id);
-    saveState(true);
-    resetNaegeleBreakdown(true);
-    renderAll();
-    showToast('Lieferschein gelöscht.', 'info');
+    saveState(true); resetNaegeleBreakdown(true); renderAll(); showToast('Lieferschein gelöscht.', 'info');
   }
 
   function saveInvoice() {
     const supplier = document.getElementById('inv-supplier').value;
+    const supplierNote = document.getElementById('inv-supplier-note').value.trim();
     const date = document.getElementById('inv-date').value;
     const docNo = document.getElementById('inv-docno').value.trim() || ('RE-' + Date.now().toString().slice(-5));
     const items = collectDocItems('inv-items-list');
@@ -1541,17 +1522,18 @@
     const total = items.reduce((s, i) => s + i.total, 0);
     const foundAlerts = [];
     items.forEach(item => {
-      const ref = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
+      const ref = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase() && (inv.supplier || '').toLowerCase() === supplier.toLowerCase());
       if (ref && ref.price > 0 && item.price > 0 && item.price > ref.price * 1.01) {
         const diffPct = (((item.price - ref.price) / ref.price) * 100).toFixed(1);
-        appState.alerts.unshift({ id: makeUniqueId('ALT'), date, supplier, docNo, itemName: item.name, oldPrice: ref.price, newPrice: Number(item.price.toFixed(2)), diffPct, resolved: false });
+        appState.alerts.unshift({ id: makeUniqueId('ALT'), date, supplier, supplierNote, docNo, itemName: item.name, oldPrice: ref.price, newPrice: Number(item.price.toFixed(2)), diffPct, resolved: false });
         foundAlerts.push(`${item.name}: ${formatEuro(item.price)} (+${diffPct}%)`);
       }
     });
-    appState.invoices.unshift({ id: makeUniqueId('INV-DOC'), supplier, date, docNo, items, total, status: foundAlerts.length > 0 ? 'PREIS-ALARM' : 'OK', alerts: foundAlerts.join(' | '), createdAt: new Date().toISOString() });
+    appState.invoices.unshift({ id: makeUniqueId('INV-DOC'), supplier, supplierNote, date, docNo, items, total, status: foundAlerts.length > 0 ? 'PREIS-ALARM' : 'OK', alerts: foundAlerts.join(' | '), docUrl: '', createdAt: new Date().toISOString() });
     saveState(true);
     renderAll();
     document.getElementById('inv-docno').value = '';
+    document.getElementById('inv-supplier-note').value = '';
     resetOcrBox('invoice');
     document.getElementById('inv-items-list').innerHTML = '';
     addDocItemRow('inv-items-list');
@@ -1561,48 +1543,114 @@
   function deleteInvoice(id) {
     if (!confirm('Diese geprüfte Rechnung wirklich löschen?')) return;
     appState.invoices = appState.invoices.filter(inv => inv.id !== id);
-    compareSelectedA.delete(id);
-    compareSelectedB.delete(id);
-    saveState(true);
-    renderAll();
-    showToast('Rechnung gelöscht.', 'info');
+    compareSelectedA.delete(id); compareSelectedB.delete(id);
+    saveState(true); renderAll(); showToast('Rechnung gelöscht.', 'info');
+  }
+
+  function openDocDetailModal(type, id) {
+    const doc = type === 'delivery'
+      ? appState.deliveries.find(d => d.id === id)
+      : appState.invoices.find(inv => inv.id === id);
+    if (!doc) return;
+
+    document.getElementById('doc-detail-badge').textContent = type === 'delivery' ? 'LIEFERSCHEIN' : 'RECHNUNG';
+    document.getElementById('doc-detail-title').textContent = `${formatSupplierLabel(doc.supplier, doc.supplierNote)} • ${doc.docNo || ''}`;
+    document.getElementById('doc-detail-meta').textContent = `Datum: ${doc.date || '–'} • Positionen: ${(doc.items || []).length}`;
+
+    const extraParts = [];
+    if (doc.emptiesNote) extraParts.push(`<div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-bold">🍺 Leergut: ${escapeHtml(doc.emptiesNote)}</div>`);
+    if (Array.isArray(doc.returnItems) && doc.returnItems.length > 0) {
+      extraParts.push(`<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">↩️ Retouren (nicht ins Lager gebucht): ${doc.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</div>`);
+    }
+    if (doc.alerts) {
+      extraParts.push(`<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">⚠️ Preis-Alarm: ${escapeHtml(doc.alerts)}</div>`);
+    }
+    document.getElementById('doc-detail-extra').innerHTML = extraParts.join('');
+
+    const items = Array.isArray(doc.items) ? doc.items : [];
+    document.getElementById('doc-detail-items').innerHTML = items.length > 0
+      ? items.map(it => {
+          const qty = Number(it.qty) || 0;
+          const rawP = Number(it.rawPrice ?? it.price) || 0;
+          const disc = Number(it.discount) || 0;
+          const effP = Number(it.price) || (rawP * (1 - disc / 100));
+          const sum = Number(it.total) || (qty * effP);
+          return `<tr>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(it.name)}</td>
+            <td class="py-2.5 px-2 text-right font-semibold">${qty}</td>
+            <td class="py-2.5 px-2 text-right">${formatEuro(rawP)}</td>
+            <td class="py-2.5 px-2 text-right">${disc ? `${disc} %` : '–'}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-slate-900">${formatEuro(sum)}</td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="5" class="py-4 text-center text-slate-400">Keine Artikelpositionen hinterlegt.</td></tr>';
+
+    document.getElementById('doc-detail-total').textContent = formatEuro(doc.total);
+
+    const linkWrap = document.getElementById('doc-detail-link-wrap');
+    const url = doc.docUrl || doc.driveUrl || '';
+    if (url && /^https?:\/\//i.test(url)) {
+      linkWrap.innerHTML = `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-extrabold text-xs px-3.5 py-2 rounded-xl">📎 Originalbeleg öffnen</a>`;
+    } else {
+      linkWrap.innerHTML = `<span class="text-[11px] text-slate-400 font-semibold">Kein Drive-Link gespeichert</span>`;
+    }
+
+    const modal = document.getElementById('doc-detail-modal');
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+  }
+
+  function closeDocDetailModal() {
+    const modal = document.getElementById('doc-detail-modal');
+    modal.classList.add('hidden'); modal.classList.remove('flex');
+  }
+
+  function mapSupplierAlias(rawSupplier, items = []) {
+    const s = String(rawSupplier || '').toLowerCase();
+    const joinedItems = items.map(i => String(i?.name || '')).join(' ').toLowerCase();
+    if (s.includes('nägele') || s.includes('naegele')) return 'Nägele';
+    if (s.includes('schnitzer')) return 'Schnitzer';
+    if (s.includes('raffl')) return 'Raffl';
+    if (s.includes('back magic')) return 'Back Magic';
+    if (s.includes('meinl')) return 'Meinl';
+    if (s.includes('bepa')) return 'Bepa';
+    if (s.includes('vioropa')) return 'Vioropa';
+    if (s.includes('pirpamer')) return 'Pirpamer';
+    if (s.includes('postal') || joinedItems.includes('estratto')) return 'Sonstiger';
+    return 'Sonstiger';
   }
 
   function guessPerCrateFromName(name) {
     const s = String(name || '');
-    const paren = s.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?)\s*\)/i);
+    const paren = s.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?|pz)\s*\)/i);
     if (paren) return parseInt(paren[1], 10);
     const mult = s.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\b/i);
     if (mult) { const n = parseInt(mult[1], 10); if (n > 1 && n <= 500) return n; }
-    if (s.includes('1/3')) return 24;
-    return 12;
+    if (/\b1\/3\b/.test(s)) return 24;
+    return 1;
   }
 
   function importInvoiceToInventory(id) {
     const inv = appState.invoices.find(i => i.id === id);
     if (!inv || !Array.isArray(inv.items)) return;
-    let added = 0, updated = 0;
+    const skipRegex = /(unverkaufte ware|cauzion|spese incasso|omaggio|sconto merce|pfand|leergut)/i;
+    let added = 0, updated = 0, skipped = 0;
     inv.items.forEach(item => {
       const cleanName = String(item.name || '').trim();
-      if (!cleanName) return;
-      const isFree = (Number(item.price) || 0) === 0;
-      const existing = appState.inventory.find(x => x.name.toLowerCase() === cleanName.toLowerCase());
+      const priceVal = Number(item.price) || 0;
+      if (!cleanName || skipRegex.test(cleanName) || priceVal < 0) { skipped++; return; }
+      const isFree = priceVal === 0;
+      const existing = appState.inventory.find(x => x.name.toLowerCase() === cleanName.toLowerCase() && (x.supplier || '').toLowerCase() === (inv.supplier || '').toLowerCase());
       if (existing) {
-        if (!isFree && item.price > 0) { existing.oldPrice = existing.price; existing.price = Number(Number(item.price).toFixed(2)); updated++; }
+        if (!isFree && priceVal > 0) { existing.oldPrice = existing.price; existing.price = Number(priceVal.toFixed(2)); updated++; }
       } else {
         const guessed = guessPerCrateFromName(cleanName);
-        appState.inventory.push({
-          id: makeUniqueId('INV'), cat: 'Getränke / Ware', supplier: inv.supplier || '', name: cleanName,
-          unit: cleanName.toUpperCase().includes('FASS') ? 'Fass' : 'Flasche/Kiste',
-          perCrate: guessed, bar: 0, keller: 0,
-          price: Number((Number(item.price) || 0).toFixed(2)), priceBasis: 'Einheit', oldPrice: ''
-        });
+        appState.inventory.push({ id: makeUniqueId('INV'), cat: 'Getränke / Ware', supplier: inv.supplier || '', name: cleanName, unit: cleanName.toUpperCase().includes('FASS') ? 'Fass' : 'Stk', perCrate: guessed, packCount: guessed > 1 ? guessed : 1, bar: 0, keller: 0, price: Number(priceVal.toFixed(2)), priceBasis: guessed > 1 ? 'Gebinde' : 'Stk', oldPrice: '' });
         added++;
       }
     });
-    saveState(true);
-    renderAll();
-    showToast(`✅ Übernommen: ${added} neu angelegt, ${updated} Preise aktualisiert!`, 'success');
+    saveState(true); renderAll();
+    const skipNote = skipped > 0 ? `, ${skipped} übersprungen` : '';
+    showToast(`✅ Übernommen: ${added} neu angelegt, ${updated} Preise aktualisiert${skipNote}!`, 'success');
   }
 
   // --- KI-SCANNER ---
@@ -1614,30 +1662,26 @@
         img.onload = () => {
           const scale = Math.min(1, maxWidth / img.width);
           const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const dataUrl = canvas.toDataURL('image/jpeg', quality);
           resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
         };
-        img.onerror = reject;
-        img.src = e.target.result;
+        img.onerror = reject; img.src = e.target.result;
       };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+      reader.onerror = reject; reader.readAsDataURL(file);
     });
   }
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = e => resolve({ base64: String(e.target.result || '').split(',')[1], mimeType: file.type || 'application/pdf' });
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+      reader.onerror = reject; reader.readAsDataURL(file);
     });
   }
+
   async function runOcrScan(event, mode) {
-    const file = event.target.files[0];
-    if (!file) return;
+    const file = event.target.files[0]; if (!file) return;
     const boxEl = document.getElementById(mode === 'delivery' ? 'ocr-box-delivery' : 'ocr-box-invoice');
     const statusEl = document.getElementById(mode === 'delivery' ? 'ocr-status-delivery' : 'ocr-status-invoice');
     const rawEl = document.getElementById(mode === 'delivery' ? 'ocr-raw-delivery' : 'ocr-raw-invoice');
@@ -1654,20 +1698,13 @@
       const prefix = mode === 'delivery' ? 'del' : 'inv';
       if (result.docNo) document.getElementById(`${prefix}-docno`).value = result.docNo;
       if (result.date && /^\d{4}-\d{2}-\d{2}$/.test(result.date)) document.getElementById(`${prefix}-date`).value = result.date;
-      if (result.supplier) {
-        const supSelect = document.getElementById(`${prefix}-supplier`);
-        const matchOption = Array.from(supSelect.options).find(opt => result.supplier.toLowerCase().includes(opt.value.toLowerCase()) || opt.value.toLowerCase().includes(result.supplier.toLowerCase()));
-        if (matchOption) supSelect.value = matchOption.value;
-      }
-      if (mode === 'delivery') {
-        toggleNaegeleBox();
-        applyOcrEmptiesToForm(result);
-      }
-      const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
       const items = Array.isArray(result.items) ? result.items : [];
+      if (result.supplier) document.getElementById(`${prefix}-supplier`).value = mapSupplierAlias(result.supplier, items);
+      if (mode === 'delivery') { toggleNaegeleBox(); applyOcrEmptiesToForm(result); }
+      const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
       if (items.length > 0) {
-        const existingRows = document.querySelectorAll(`#${listId} .doc-item-row`);
-        if (existingRows.length === 1 && !existingRows[0].querySelector('.item-name').value.trim()) existingRows[0].remove();
+        const listEl = document.getElementById(listId);
+        if (listEl) listEl.innerHTML = '';
         items.forEach(item => addDocItemRow(listId, item));
         statusEl.textContent = `✅ ${items.length} Position(en) sauber erkannt!`;
       } else {
@@ -1683,138 +1720,71 @@
   function addInventoryItem() {
     const name = document.getElementById('new-inv-name').value.trim();
     if (!name) { showToast('Bitte Artikelbezeichnung eingeben.', 'error'); return; }
-    appState.inventory.push({
-      id: makeUniqueId('INV'), name,
-      supplier: document.getElementById('new-inv-supplier').value,
-      cat: document.getElementById('new-inv-cat').value.trim() || 'Allgemein',
-      unit: document.getElementById('new-inv-unit').value.trim() || 'Stk',
-      perCrate: parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12,
-      price: parseFloat(document.getElementById('new-inv-price').value) || 0,
-      bar: roundQty(document.getElementById('new-inv-bar').value),
-      keller: roundQty(document.getElementById('new-inv-keller').value),
-      priceBasis: 'Stk', oldPrice: ''
-    });
-    document.getElementById('new-inv-name').value = '';
-    document.getElementById('new-inv-price').value = '';
-    document.getElementById('new-inv-bar').value = '0';
-    document.getElementById('new-inv-keller').value = '0';
-    toggleAddInventoryForm();
-    saveState(true);
-    renderAll();
-    showToast('Artikel ins Inventar aufgenommen!', 'success');
+    const perCrate = parseInt(document.getElementById('new-inv-per-crate').value, 10) || 1;
+    appState.inventory.push({ id: makeUniqueId('INV'), name, supplier: document.getElementById('new-inv-supplier').value, cat: document.getElementById('new-inv-cat').value.trim() || 'Allgemein', unit: document.getElementById('new-inv-unit').value.trim() || 'Stk', perCrate, packCount: perCrate > 1 ? perCrate : 1, price: parseFloat(document.getElementById('new-inv-price').value) || 0, bar: roundQty(document.getElementById('new-inv-bar').value), keller: roundQty(document.getElementById('new-inv-keller').value), priceBasis: perCrate > 1 ? 'Gebinde' : 'Stk', oldPrice: '' });
+    document.getElementById('new-inv-name').value = ''; document.getElementById('new-inv-price').value = ''; document.getElementById('new-inv-bar').value = '0'; document.getElementById('new-inv-keller').value = '0';
+    toggleAddInventoryForm(); saveState(true); renderAll(); showToast('Artikel ins Inventar aufgenommen!', 'success');
   }
   function openEditInventoryModal(id) {
-    const item = appState.inventory.find(i => i.id === id);
-    if (!item) return;
+    const item = appState.inventory.find(i => i.id === id); if (!item) return;
     editInvTargetId = id;
     document.getElementById('edit-inv-name').value = item.name || '';
     document.getElementById('edit-inv-supplier').value = item.supplier || 'Sonstiger';
     document.getElementById('edit-inv-cat').value = item.cat || '';
     document.getElementById('edit-inv-unit').value = item.unit || '';
     document.getElementById('edit-inv-price').value = Number(item.price) || 0;
-    document.getElementById('edit-inv-per-crate').value = Number(item.perCrate) || 12;
+    document.getElementById('edit-inv-per-crate').value = Number(item.perCrate) || 1;
     document.getElementById('edit-inv-pack-count').value = detectPackCount(item);
     document.getElementById('edit-inv-bar').value = roundQty(item.bar);
     document.getElementById('edit-inv-keller').value = roundQty(item.keller);
-    const modal = document.getElementById('edit-inv-modal');
-    modal.classList.remove('hidden'); modal.classList.add('flex');
+    const modal = document.getElementById('edit-inv-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
   }
-  function closeEditInventoryModal() {
-    const modal = document.getElementById('edit-inv-modal');
-    modal.classList.add('hidden'); modal.classList.remove('flex');
-    editInvTargetId = null;
-  }
+  function closeEditInventoryModal() { const modal = document.getElementById('edit-inv-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); editInvTargetId = null; }
   function saveEditedInventoryItem() {
-    const item = appState.inventory.find(i => i.id === editInvTargetId);
-    if (!item) return;
-    const name = document.getElementById('edit-inv-name').value.trim();
-    if (!name) { showToast('Bitte Artikelnamen angeben.', 'error'); return; }
-    item.name = name;
-    item.supplier = document.getElementById('edit-inv-supplier').value;
-    item.cat = document.getElementById('edit-inv-cat').value.trim() || 'Allgemein';
-    item.unit = document.getElementById('edit-inv-unit').value.trim() || 'Stk';
-    item.oldPrice = item.price;
-    item.price = parseFloat(document.getElementById('edit-inv-price').value) || 0;
-    item.perCrate = Math.max(1, parseInt(document.getElementById('edit-inv-per-crate').value, 10) || 12);
+    const item = appState.inventory.find(i => i.id === editInvTargetId); if (!item) return;
+    const name = document.getElementById('edit-inv-name').value.trim(); if (!name) { showToast('Bitte Artikelnamen angeben.', 'error'); return; }
+    item.name = name; item.supplier = document.getElementById('edit-inv-supplier').value; item.cat = document.getElementById('edit-inv-cat').value.trim() || 'Allgemein'; item.unit = document.getElementById('edit-inv-unit').value.trim() || 'Stk';
+    item.oldPrice = item.price; item.price = parseFloat(document.getElementById('edit-inv-price').value) || 0;
+    item.perCrate = Math.max(1, parseInt(document.getElementById('edit-inv-per-crate').value, 10) || 1);
     item.packCount = Math.max(1, parseInt(document.getElementById('edit-inv-pack-count').value, 10) || 1);
-    item.bar = Math.max(0, roundQty(document.getElementById('edit-inv-bar').value));
-    item.keller = Math.max(0, roundQty(document.getElementById('edit-inv-keller').value));
-    saveState(true);
-    renderAll();
-    closeEditInventoryModal();
-    showToast('Artikel aktualisiert.', 'success');
+    item.bar = Math.max(0, roundQty(document.getElementById('edit-inv-bar').value)); item.keller = Math.max(0, roundQty(document.getElementById('edit-inv-keller').value));
+    saveState(true); renderAll(); closeEditInventoryModal(); showToast('Artikel aktualisiert.', 'success');
   }
-  function adjustStock(id, zone, delta) {
-    const item = appState.inventory.find(i => i.id === id);
-    if (!item) return;
-    item[zone] = Math.max(0, roundQty((Number(item[zone]) || 0) + Number(delta || 0)));
-    saveState(true);
-    renderInventory();
-  }
+  function adjustStock(id, zone, delta) { const item = appState.inventory.find(i => i.id === id); if (!item) return; item[zone] = Math.max(0, roundQty((Number(item[zone]) || 0) + Number(delta || 0))); saveState(true); renderInventory(); }
   function transferToBar(id) {
-    const item = appState.inventory.find(i => i.id === id);
-    if (!item || (Number(item.keller) || 0) <= 0) { showToast('Kein Bestand im Keller zum Hochholen vorhanden.', 'error'); return; }
-    item.keller = Math.max(0, roundQty((Number(item.keller) || 0) - 1));
-    item.bar = roundQty((Number(item.bar) || 0) + 1);
-    saveState(true);
-    renderInventory();
-    showToast(`1x ${item.name} vom Keller in die Bar gebucht.`, 'success');
+    const item = appState.inventory.find(i => i.id === id); if (!item || (Number(item.keller) || 0) <= 0) { showToast('Kein Bestand im Keller zum Hochholen vorhanden.', 'error'); return; }
+    item.keller = Math.max(0, roundQty((Number(item.keller) || 0) - 1)); item.bar = roundQty((Number(item.bar) || 0) + 1);
+    saveState(true); renderInventory(); showToast(`1x ${item.name} vom Keller in die Bar gebucht.`, 'success');
   }
-  function deleteInventoryItem(id) {
-    if (!confirm('Artikel wirklich aus dem Inventar löschen?')) return;
-    appState.inventory = appState.inventory.filter(i => i.id !== id);
-    saveState(true);
-    renderAll();
-  }
+  function deleteInventoryItem(id) { if (!confirm('Artikel wirklich aus dem Inventar löschen?')) return; appState.inventory = appState.inventory.filter(i => i.id !== id); saveState(true); renderAll(); }
   function openCrateCalc(id) {
-    const item = appState.inventory.find(i => i.id === id);
-    if (!item) return;
-    crateCalcTargetId = id;
-    document.getElementById('crate-calc-item-name').textContent = item.name;
-    document.getElementById('cc-crates').value = 0;
-    document.getElementById('cc-per-crate').value = Number(item.perCrate) || 12;
-    document.getElementById('cc-singles').value = 0;
-    updateCrateCalcPreview();
-    const modal = document.getElementById('crate-calc-modal');
-    modal.classList.remove('hidden'); modal.classList.add('flex');
+    const item = appState.inventory.find(i => i.id === id); if (!item) return;
+    crateCalcTargetId = id; document.getElementById('crate-calc-item-name').textContent = item.name;
+    document.getElementById('cc-crates').value = 0; document.getElementById('cc-per-crate').value = Number(item.perCrate) || 1; document.getElementById('cc-singles').value = 0;
+    updateCrateCalcPreview(); const modal = document.getElementById('crate-calc-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
   }
-  function closeCrateCalc() {
-    const modal = document.getElementById('crate-calc-modal');
-    modal.classList.add('hidden'); modal.classList.remove('flex');
-    crateCalcTargetId = null;
-  }
+  function closeCrateCalc() { const modal = document.getElementById('crate-calc-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); crateCalcTargetId = null; }
   function updateCrateCalcPreview() {
-    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0;
-    const perCrate = parseInt(document.getElementById('cc-per-crate').value, 10) || 1;
-    const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
+    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0, perCrate = parseInt(document.getElementById('cc-per-crate').value, 10) || 1, singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
     document.getElementById('cc-total-preview').textContent = (crates * perCrate) + singles;
   }
   function applyCrateCalc() {
-    const item = appState.inventory.find(i => i.id === crateCalcTargetId);
-    if (!item) return;
-    const perCrate = Math.max(1, parseInt(document.getElementById('cc-per-crate').value, 10) || 1);
-    const crates = parseInt(document.getElementById('cc-crates').value, 10) || 0;
-    const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
-    item.perCrate = perCrate;
-    item.keller = (crates * perCrate) + singles;
-    saveState(true);
-    renderInventory();
-    closeCrateCalc();
-    showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
+    const item = appState.inventory.find(i => i.id === crateCalcTargetId); if (!item) return;
+    const perCrate = Math.max(1, parseInt(document.getElementById('cc-per-crate').value, 10) || 1), crates = parseInt(document.getElementById('cc-crates').value, 10) || 0, singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
+    item.perCrate = perCrate; item.keller = (crates * perCrate) + singles;
+    saveState(true); renderInventory(); closeCrateCalc(); showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
   }
 
   function detectPackCount(item) {
-    if (item.packCount && Number(item.packCount) > 0) return Number(item.packCount);
+    if (item.packCount !== undefined && item.packCount !== null && Number(item.packCount) >= 1) return Number(item.packCount);
     const text = `${item.name || ''} ${item.unit || ''}`.toLowerCase();
-    if (/(salami|\bkg\b|\bgramm\b|\bgr\b|\bg\b)/.test(text) && !/(\d+\s*[x×]\s*\d+|\(\s*\d+\s*st)/.test(text)) return 1;
-    const parenMatch = text.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?|beutel|btl\.?)\s*\)/i);
+    if (/\b(pz|stück|stk|kg|gramm|gr|g|ml|l)\b/.test(text) && !/(kiste|karton|tray|kasten|\d+\s*[x×]\s*\d+|\(\s*\d+\s*(?:st|stk|fl|ds|pz))/.test(text)) return 1;
+    const parenMatch = text.match(/\(\s*(\d+)\s*(?:st\.?|stk\.?|stück|fl\.?|ds\.?|beutel|btl\.?|pz)\s*\)/i);
     if (parenMatch) return parseInt(parenMatch[1], 10);
     const multMatch = text.match(/\b(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\b/i);
     if (multMatch) { const a = parseInt(multMatch[1], 10); if (a > 1 && a <= 500) return a; }
     const boxMatch = text.match(/(?:karton|kiste|pack|tray|kasten)\s*(\d+)/i);
     if (boxMatch) return parseInt(boxMatch[1], 10);
-    const basis = String(item.priceBasis || '').toLowerCase();
-    if ((basis.includes('kiste') || basis.includes('karton') || basis.includes('pack')) && Number(item.perCrate) > 1) return Number(item.perCrate);
     return 1;
   }
 
@@ -1826,149 +1796,68 @@
     appState.deliveries.forEach(d => { if ((d.supplier || '').toLowerCase() === supplier.toLowerCase()) (d.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
     return Array.from(names).sort((a, b) => a.localeCompare(b));
   }
-  function toggleOrderOnlySelected() {
-    orderOnlySelected = !orderOnlySelected;
-    document.getElementById('order-filter-btn').textContent = orderOnlySelected ? 'Alle Artikel anzeigen' : 'Nur ausgewählte anzeigen';
-    renderOrderList();
-  }
+  function toggleOrderOnlySelected() { orderOnlySelected = !orderOnlySelected; document.getElementById('order-filter-btn').textContent = orderOnlySelected ? 'Alle Artikel anzeigen' : 'Nur ausgewählte anzeigen'; renderOrderList(); }
   function changeOrderQtyEncoded(encodedName, delta) {
-    const name = decodeURIComponent(encodedName);
-    const supplier = document.getElementById('order-supplier').value;
+    const name = decodeURIComponent(encodedName), supplier = document.getElementById('order-supplier').value;
     if (!appState.orderDraft[supplier]) appState.orderDraft[supplier] = {};
     const next = Math.max(0, (Number(appState.orderDraft[supplier][name]) || 0) + delta);
-    if (next === 0) delete appState.orderDraft[supplier][name];
-    else appState.orderDraft[supplier][name] = next;
-    saveState(true);
-    renderOrderList();
+    if (next === 0) delete appState.orderDraft[supplier][name]; else appState.orderDraft[supplier][name] = next;
+    saveState(true); renderOrderList();
   }
   function addCustomOrderItem() {
-    const supplier = document.getElementById('order-supplier').value;
-    const name = document.getElementById('order-custom-name').value.trim();
-    const qty = parseInt(document.getElementById('order-custom-qty').value, 10) || 1;
+    const supplier = document.getElementById('order-supplier').value, name = document.getElementById('order-custom-name').value.trim(), qty = parseInt(document.getElementById('order-custom-qty').value, 10) || 1;
     if (!name) return;
     if (!appState.orderCustom[supplier]) appState.orderCustom[supplier] = [];
     appState.orderCustom[supplier].push({ name, qty });
-    document.getElementById('order-custom-name').value = '';
-    document.getElementById('order-custom-qty').value = '1';
-    saveState(true);
-    renderOrderList();
+    document.getElementById('order-custom-name').value = ''; document.getElementById('order-custom-qty').value = '1';
+    saveState(true); renderOrderList();
   }
-  function removeCustomOrderItem(index) {
-    const supplier = document.getElementById('order-supplier').value;
-    if (!appState.orderCustom[supplier]) return;
-    appState.orderCustom[supplier].splice(index, 1);
-    saveState(true);
-    renderOrderList();
-  }
-  function clearOrderList() {
-    const supplier = document.getElementById('order-supplier').value;
-    if (!confirm(`Bestellzettel für ${supplier} wirklich leeren?`)) return;
-    delete appState.orderDraft[supplier];
-    delete appState.orderCustom[supplier];
-    saveState(true);
-    renderOrderList();
-  }
+  function removeCustomOrderItem(index) { const supplier = document.getElementById('order-supplier').value; if (!appState.orderCustom[supplier]) return; appState.orderCustom[supplier].splice(index, 1); saveState(true); renderOrderList(); }
+  function clearOrderList() { const supplier = document.getElementById('order-supplier').value; if (!confirm(`Bestellzettel für ${supplier} wirklich leeren?`)) return; delete appState.orderDraft[supplier]; delete appState.orderCustom[supplier]; saveState(true); renderOrderList(); }
   function buildOrderMessage(supplier) {
-    const draft = appState.orderDraft[supplier] || {};
-    const custom = appState.orderCustom[supplier] || [];
-    const lines = [];
+    const draft = appState.orderDraft[supplier] || {}, custom = appState.orderCustom[supplier] || [], lines = [];
     Object.keys(draft).forEach(name => { if (draft[name] > 0) lines.push(`• ${draft[name]}x ${name}`); });
     custom.forEach(c => { if (c.qty > 0) lines.push(`• ${c.qty}x ${c.name} (neu)`); });
     if (lines.length === 0) return 'Noch keine Artikel ausgewählt (Menge > 0 antippen).';
     return `Bestellung Dorfcafé Tirol (${new Date().toLocaleDateString('de-DE')}) – ${supplier}:\n${lines.join('\n')}\n\nVielen Dank!`;
   }
   function copyOrderText() {
-    const supplier = document.getElementById('order-supplier').value;
-    const text = buildOrderMessage(supplier);
+    const supplier = document.getElementById('order-supplier').value, text = buildOrderMessage(supplier);
     if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast('✅ Bestellung kopiert!', 'success')).catch(() => showToast('Bitte Text manuell kopieren.', 'info'));
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('✅ Bestellung kopiert!', 'success')).catch(() => showToast('Bitte Text manuell kopieren.', 'info'));
   }
-  function shareOrderWhatsApp() {
-    const supplier = document.getElementById('order-supplier').value;
-    const text = buildOrderMessage(supplier);
-    if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-  }
-  function shareOrderEmail() {
-    const supplier = document.getElementById('order-supplier').value;
-    const text = buildOrderMessage(supplier);
-    if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
-    const subject = `Bestellung Dorfcafé Tirol – ${supplier}`;
-    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-  }
+  function shareOrderWhatsApp() { const supplier = document.getElementById('order-supplier').value, text = buildOrderMessage(supplier); if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; } window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer'); }
+  function shareOrderEmail() { const supplier = document.getElementById('order-supplier').value, text = buildOrderMessage(supplier); if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; } window.location.href = `mailto:?subject=${encodeURIComponent(`Bestellung Dorfcafé Tirol – ${supplier}`)}&body=${encodeURIComponent(text)}`; }
   function renderOrderList() {
-    const supplier = document.getElementById('order-supplier').value;
-    const search = (document.getElementById('order-search').value || '').toLowerCase();
-    const container = document.getElementById('order-items-container');
-    const draft = appState.orderDraft[supplier] || {};
-    const custom = appState.orderCustom[supplier] || [];
-    const filtered = getSupplierProductNames(supplier).filter(n => {
-      if (search && !n.toLowerCase().includes(search)) return false;
-      if (orderOnlySelected && !(draft[n] > 0)) return false;
-      return true;
-    });
+    const supplier = document.getElementById('order-supplier').value, search = (document.getElementById('order-search').value || '').toLowerCase(), container = document.getElementById('order-items-container');
+    const draft = appState.orderDraft[supplier] || {}, custom = appState.orderCustom[supplier] || [];
+    const filtered = getSupplierProductNames(supplier).filter(n => (!search || n.toLowerCase().includes(search)) && (!orderOnlySelected || (draft[n] > 0)));
     let html = filtered.map(name => {
-      const qty = draft[name] || 0;
-      const encoded = encodeURIComponent(name);
-      return `
-        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${qty > 0 ? 'bg-emerald-50' : 'bg-white'}">
-          <span class="text-xs sm:text-sm font-bold ${qty > 0 ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(name)}</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800">–</button>
-            <span class="w-6 text-center font-extrabold text-sm">${qty}</span>
-            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', 1)" class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-extrabold text-slate-950">+</button>
-          </div>
-        </div>
-      `;
+      const qty = draft[name] || 0, encoded = encodeURIComponent(name);
+      return `<div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${qty > 0 ? 'bg-emerald-50' : 'bg-white'}"><span class="text-xs sm:text-sm font-bold ${qty > 0 ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(name)}</span><div class="flex items-center gap-2"><button type="button" onclick="changeOrderQtyEncoded('${encoded}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800">–</button><span class="w-6 text-center font-extrabold text-sm">${qty}</span><button type="button" onclick="changeOrderQtyEncoded('${encoded}', 1)" class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-extrabold text-slate-950">+</button></div></div>`;
     }).join('');
-    custom.forEach((c, idx) => {
-      html += `
-        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50">
-          <span class="text-xs sm:text-sm font-bold text-amber-950">${c.qty}x ${escapeHtml(c.name)} <span class="text-[10px] font-extrabold text-amber-700">(NEU)</span></span>
-          <button type="button" onclick="removeCustomOrderItem(${idx})" class="text-rose-600 text-xs font-extrabold px-2 py-1">Entfernen</button>
-        </div>
-      `;
-    });
+    custom.forEach((c, idx) => { html += `<div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50"><span class="text-xs sm:text-sm font-bold text-amber-950">${c.qty}x ${escapeHtml(c.name)} <span class="text-[10px] font-extrabold text-amber-700">(NEU)</span></span><button type="button" onclick="removeCustomOrderItem(${idx})" class="text-rose-600 text-xs font-extrabold px-2 py-1">Entfernen</button></div>`; });
     container.innerHTML = html || '<div class="p-5 text-center text-xs text-slate-400">Keine Artikel gefunden.</div>';
-    document.getElementById('order-preview-text').textContent = buildOrderMessage(supplier);
-    updateBadges();
+    document.getElementById('order-preview-text').textContent = buildOrderMessage(supplier); updateBadges();
   }
 
   // --- PREISVERGLEICH ---
-  function toggleCompareInvoice(side, id) {
-    const target = side === 'A' ? compareSelectedA : compareSelectedB;
-    if (target.has(id)) target.delete(id); else target.add(id);
-    renderCompare();
-  }
+  function toggleCompareInvoice(side, id) { const target = side === 'A' ? compareSelectedA : compareSelectedB; if (target.has(id)) target.delete(id); else target.add(id); renderCompare(); }
   function normalizeItemKey(name) { return String(name || '').toLowerCase().replace(/\s+/g, ' ').replace('1000ml', '1l').trim(); }
   function collectAveragePrices(selectedSet) {
     const map = {};
     appState.invoices.forEach(inv => {
       if (!selectedSet.has(inv.id)) return;
-      (inv.items || []).forEach(it => {
-        const price = Number(it.price) || 0;
-        if (price <= 0) return;
-        const key = normalizeItemKey(it.name);
-        if (!map[key]) map[key] = { name: it.name, sum: 0, count: 0 };
-        map[key].sum += price; map[key].count += 1;
-      });
+      (inv.items || []).forEach(it => { const price = Number(it.price) || 0; if (price <= 0) return; const key = normalizeItemKey(it.name); if (!map[key]) map[key] = { name: it.name, sum: 0, count: 0 }; map[key].sum += price; map[key].count += 1; });
     });
     return map;
   }
   function renderCompare() {
-    const listA = document.getElementById('compare-list-a');
-    const listB = document.getElementById('compare-list-b');
-    const tbody = document.getElementById('compare-results-tbody');
-    if (appState.invoices.length === 0) {
-      const emptyMsg = '<p class="text-slate-400">Noch keine Rechnungen vorhanden.</p>';
-      listA.innerHTML = emptyMsg; listB.innerHTML = emptyMsg; tbody.innerHTML = ''; return;
-    }
-    listA.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer"><input type="checkbox" ${compareSelectedA.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('A', '${escapeAttr(inv.id)}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(inv.supplier)}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
-    listB.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-blue-200 cursor-pointer"><input type="checkbox" ${compareSelectedB.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('B', '${escapeAttr(inv.id)}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(inv.supplier)}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
-    const avgA = collectAveragePrices(compareSelectedA);
-    const avgB = collectAveragePrices(compareSelectedB);
+    const listA = document.getElementById('compare-list-a'), listB = document.getElementById('compare-list-b'), tbody = document.getElementById('compare-results-tbody');
+    if (appState.invoices.length === 0) { const emptyMsg = '<p class="text-slate-400">Noch keine Rechnungen vorhanden.</p>'; listA.innerHTML = emptyMsg; listB.innerHTML = emptyMsg; tbody.innerHTML = ''; return; }
+    listA.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer"><input type="checkbox" ${compareSelectedA.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('A', '${escapeAttr(inv.id)}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(formatSupplierLabel(inv.supplier, inv.supplierNote))}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
+    listB.innerHTML = appState.invoices.map(inv => `<label class="flex items-center gap-2 p-2 rounded-xl bg-white border border-blue-200 cursor-pointer"><input type="checkbox" ${compareSelectedB.has(inv.id) ? 'checked' : ''} onchange="toggleCompareInvoice('B', '${escapeAttr(inv.id)}')" class="rounded w-4 h-4"><span class="font-bold text-slate-800">${escapeHtml(formatSupplierLabel(inv.supplier, inv.supplierNote))}</span><span class="text-slate-500">${escapeHtml(inv.date)} • ${formatEuro(inv.total)}</span></label>`).join('');
+    const avgA = collectAveragePrices(compareSelectedA), avgB = collectAveragePrices(compareSelectedB);
     const rows = Array.from(new Set([...Object.keys(avgA), ...Object.keys(avgB)])).sort().filter(k => avgA[k] && avgB[k]).map(k => {
       const pA = avgA[k].sum / avgA[k].count, pB = avgB[k].sum / avgB[k].count, diff = pB - pA, diffPct = pA > 0 ? (diff / pA) * 100 : 0;
       const color = diff > 0.01 ? 'text-rose-600' : (diff < -0.01 ? 'text-emerald-600' : 'text-slate-500');
@@ -1979,39 +1868,18 @@
 
   function acceptNewPrice(alertId) {
     const alt = appState.alerts.find(a => a.id === alertId); if (!alt) return;
-    const invItem = appState.inventory.find(i => i.name.toLowerCase() === alt.itemName.toLowerCase());
+    const invItem = appState.inventory.find(i => i.name.toLowerCase() === alt.itemName.toLowerCase() && (i.supplier || '').toLowerCase() === (alt.supplier || '').toLowerCase());
     if (invItem) { invItem.oldPrice = invItem.price; invItem.price = alt.newPrice; }
     alt.resolved = true; saveState(true); renderAll(); showToast('Neuer Referenzpreis im Inventar übernommen.', 'success');
   }
   function resolveAlertOnly(alertId) { const alt = appState.alerts.find(a => a.id === alertId); if (alt) alt.resolved = true; saveState(true); renderAll(); }
   function clearResolvedAlerts() { appState.alerts = appState.alerts.filter(a => !a.resolved); saveState(true); renderAll(); }
 
-  function saveVault() {
-    appState.vault.main = parseFloat(document.getElementById('vault-main').value) || 0;
-    appState.vault.register = parseFloat(document.getElementById('vault-register').value) || 0;
-    saveState(true); renderVaultAndCosts();
-  }
-  function addCostItem() {
-    const label = document.getElementById('cost-label').value.trim(), amount = parseFloat(document.getElementById('cost-amount').value) || 0, cycle = document.getElementById('cost-cycle').value;
-    if (!label || amount <= 0) { showToast('Bitte Bezeichnung und Betrag eingeben.', 'error'); return; }
-    appState.costs.push({ id: makeUniqueId('COST'), area: 'Betrieb', label, amount, cycle, note: '' });
-    document.getElementById('cost-label').value = ''; document.getElementById('cost-amount').value = '';
-    saveState(true); renderVaultAndCosts();
-  }
+  function saveVault() { appState.vault.main = parseFloat(document.getElementById('vault-main').value) || 0; appState.vault.register = parseFloat(document.getElementById('vault-register').value) || 0; saveState(true); renderVaultAndCosts(); }
+  function addCostItem() { const label = document.getElementById('cost-label').value.trim(), amount = parseFloat(document.getElementById('cost-amount').value) || 0, cycle = document.getElementById('cost-cycle').value; if (!label || amount <= 0) { showToast('Bitte Bezeichnung und Betrag eingeben.', 'error'); return; } appState.costs.push({ id: makeUniqueId('COST'), area: 'Betrieb', label, amount, cycle, note: '' }); document.getElementById('cost-label').value = ''; document.getElementById('cost-amount').value = ''; saveState(true); renderVaultAndCosts(); }
   function deleteCostItem(id) { appState.costs = appState.costs.filter(c => c.id !== id); saveState(true); renderVaultAndCosts(); }
 
-  function renderAll() {
-    renderDeliveries();
-    renderEmptiesTab();
-    renderInvoices();
-    renderAlerts();
-    renderInventory();
-    renderOrderList();
-    renderCompare();
-    renderVaultAndCosts();
-    updateBadges();
-    updateDatalist();
-  }
+  function renderAll() { renderDeliveries(); renderEmptiesTab(); renderInvoices(); renderAlerts(); renderInventory(); renderOrderList(); renderCompare(); renderVaultAndCosts(); updateBadges(); updateDatalist(); }
   function updateDatalist() { const dl = document.getElementById('inventory-datalist'); if (dl) dl.innerHTML = appState.inventory.map(i => `<option value="${escapeAttr(i.name)}">`).join(''); }
   function updateBadges() {
     document.getElementById('badge-deliveries').textContent = appState.deliveries.length;
@@ -2026,25 +1894,15 @@
 
   function renderDeliveries() {
     let sumIn = 0, sumOut = 0, sumCredit = 0;
-    appState.deliveries.forEach(d => {
-      sumIn += Number(d.emptiesDelivered) || 0;
-      sumOut += Number(d.emptiesReturned) || 0;
-      sumCredit += Number(d.creditEur) || 0;
-    });
-    const stats = computeEmptiesRunningBalance();
-    const typeTotals = {};
-    Object.entries(stats).forEach(([k, s]) => {
-      if (Number(s.balance) !== 0) typeTotals[k] = Number(s.balance);
-    });
-
+    appState.deliveries.forEach(d => { sumIn += Number(d.emptiesDelivered) || 0; sumOut += Number(d.emptiesReturned) || 0; sumCredit += Number(d.creditEur) || 0; });
+    const stats = computeEmptiesRunningBalance(), typeTotals = {};
+    Object.entries(stats).forEach(([k, s]) => { if (Number(s.balance) !== 0) typeTotals[k] = Number(s.balance); });
     const banner = document.getElementById('empties-summary-banner');
     if (sumIn > 0 || sumOut > 0 || sumCredit > 0 || Object.keys(typeTotals).length > 0) {
       banner.classList.remove('hidden');
       const netTotal = Object.values(typeTotals).reduce((a, b) => a + b, 0);
       const typeParts = Object.entries(typeTotals).map(([k, val]) => `${EMPTY_TYPE_LABELS[k] || k}: ${val > 0 ? '+' : ''}${val}`);
-      const detailSuffix = typeParts.length > 0 ? ` • Stand je Typ: ${typeParts.join(', ')}` : '';
-      const creditSuffix = sumCredit > 0 ? ` • A Credito gesamt: ${formatEuro(sumCredit)}` : '';
-      document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}${detailSuffix}${creditSuffix}`;
+      document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}${typeParts.length > 0 ? ` • Stand je Typ: ${typeParts.join(', ')}` : ''}${sumCredit > 0 ? ` • A Credito gesamt: ${formatEuro(sumCredit)}` : ''}`;
       const badge = document.getElementById('empties-summary-badge');
       badge.textContent = netTotal > 0 ? `${netTotal} noch zurückgeben` : (netTotal < 0 ? `${Math.abs(netTotal)} Gutschrift` : 'Ausgeglichen (0)');
       badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${netTotal > 0 ? 'bg-amber-600' : (netTotal < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
@@ -2052,99 +1910,50 @@
     const el = document.getElementById('deliveries-history');
     if (appState.deliveries.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Lieferscheine gespeichert.</p>'; return; }
     el.innerHTML = appState.deliveries.map(d => {
-      const retNote = Array.isArray(d.returnItems) && d.returnItems.length > 0
-        ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Retour (nicht ins Lager): ${d.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</span>`
-        : '';
-      return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}${retNote}</div><div class="flex items-center gap-3"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`;
+      const retNote = Array.isArray(d.returnItems) && d.returnItems.length > 0 ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Retour (nicht ins Lager): ${d.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</span>` : '';
+      return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(formatSupplierLabel(d.supplier, d.supplierNote))}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}${retNote}</div><div class="flex items-center gap-2"><span class="text-sm font-extrabold text-slate-900 mr-1">${formatEuro(d.total)}</span><button type="button" onclick="openDocDetailModal('delivery', '${escapeAttr(d.id)}')" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">👁️ Ansehen</button><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`;
     }).join('');
   }
 
   function renderInvoices() {
     const el = document.getElementById('invoices-history');
     if (appState.invoices.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Rechnungen geprüft.</p>'; return; }
-    el.innerHTML = appState.invoices.map(inv => `<div class="p-3.5 rounded-xl border ${inv.status === 'PREIS-ALARM' ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(inv.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(inv.docNo)} (${escapeHtml(inv.date)})</span><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${inv.status === 'PREIS-ALARM' ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(inv.status)}</span></div><p class="text-[11px] text-slate-600 mt-1">${(inv.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${formatEuro(i.price)}${i.discount ? `, -${i.discount}%` : ''})`).join(', ')}</p>${inv.alerts ? `<p class="text-[11px] font-bold text-rose-700 mt-1">⚠️ ${escapeHtml(inv.alerts)}</p>` : ''}</div><span class="text-sm font-extrabold text-slate-900">${formatEuro(inv.total)}</span></div><div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200/80"><button type="button" onclick="importInvoiceToInventory('${escapeAttr(inv.id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg">📦 Ins Lager übernehmen</button><button type="button" onclick="deleteInvoice('${escapeAttr(inv.id)}')" class="bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">🗑️ Löschen</button></div></div>`).join('');
+    el.innerHTML = appState.invoices.map(inv => `<div class="p-3.5 rounded-xl border ${inv.status === 'PREIS-ALARM' ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(formatSupplierLabel(inv.supplier, inv.supplierNote))}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(inv.docNo)} (${escapeHtml(inv.date)})</span><span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${inv.status === 'PREIS-ALARM' ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(inv.status)}</span></div><p class="text-[11px] text-slate-600 mt-1">${(inv.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${formatEuro(i.price)}${i.discount ? `, -${i.discount}%` : ''})`).join(', ')}</p>${inv.alerts ? `<p class="text-[11px] font-bold text-rose-700 mt-1">⚠️ ${escapeHtml(inv.alerts)}</p>` : ''}</div><span class="text-sm font-extrabold text-slate-900">${formatEuro(inv.total)}</span></div><div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200/80"><button type="button" onclick="openDocDetailModal('invoice', '${escapeAttr(inv.id)}')" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">👁️ Ansehen</button><button type="button" onclick="importInvoiceToInventory('${escapeAttr(inv.id)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg">📦 Ins Lager übernehmen</button><button type="button" onclick="deleteInvoice('${escapeAttr(inv.id)}')" class="bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-extrabold px-3 py-1.5 rounded-lg">🗑️ Löschen</button></div></div>`).join('');
   }
 
   function renderAlerts() {
     const el = document.getElementById('alerts-list');
     if (appState.alerts.length === 0) { el.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Keine Preisabweichungen vorhanden.</div>'; return; }
-    el.innerHTML = appState.alerts.map(a => `<div class="p-4 rounded-2xl border ${a.resolved ? 'border-slate-200 bg-slate-50 opacity-60' : 'border-rose-300 bg-rose-50'} flex flex-wrap items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-rose-950">${escapeHtml(a.itemName)}</span><span class="text-[11px] font-bold text-slate-500">(${escapeHtml(a.supplier)} • ${escapeHtml(a.date)})</span></div><p class="text-xs text-rose-800 font-bold mt-1">Alter Preis: ${formatEuro(a.oldPrice)} → Neuer Rechnungspreis: <span class="underline">${formatEuro(a.newPrice)}</span> (+${escapeHtml(a.diffPct)} %)</p></div>${!a.resolved ? `<div class="flex items-center gap-2"><button type="button" onclick="acceptNewPrice('${escapeAttr(a.id)}')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3 py-2 rounded-xl">Neuen Preis übernehmen</button><button type="button" onclick="resolveAlertOnly('${escapeAttr(a.id)}')" class="bg-white border border-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">Ignorieren</button></div>` : '<span class="text-[11px] font-bold text-slate-500">Erledigt</span>'}</div>`).join('');
+    el.innerHTML = appState.alerts.map(a => `<div class="p-4 rounded-2xl border ${a.resolved ? 'border-slate-200 bg-slate-50 opacity-60' : 'border-rose-300 bg-rose-50'} flex flex-wrap items-center justify-between gap-3"><div><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-rose-950">${escapeHtml(a.itemName)}</span><span class="text-[11px] font-bold text-slate-500">(${escapeHtml(formatSupplierLabel(a.supplier, a.supplierNote))} • ${escapeHtml(a.date)})</span></div><p class="text-xs text-rose-800 font-bold mt-1">Alter Preis: ${formatEuro(a.oldPrice)} → Neuer Rechnungspreis: <span class="underline">${formatEuro(a.newPrice)}</span> (+${escapeHtml(a.diffPct)} %)</p></div>${!a.resolved ? `<div class="flex items-center gap-2"><button type="button" onclick="acceptNewPrice('${escapeAttr(a.id)}')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3 py-2 rounded-xl">Neuen Preis übernehmen</button><button type="button" onclick="resolveAlertOnly('${escapeAttr(a.id)}')" class="bg-white border border-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl">Ignorieren</button></div>` : '<span class="text-[11px] font-bold text-slate-500">Erledigt</span>'}</div>`).join('');
   }
 
   function renderInventory() {
-    const search = (document.getElementById('inv-search').value || '').toLowerCase();
-    const supFilter = document.getElementById('inv-filter-supplier').value;
-    const tbody = document.getElementById('inventory-tbody');
+    const search = (document.getElementById('inv-search').value || '').toLowerCase(), supFilter = document.getElementById('inv-filter-supplier').value, tbody = document.getElementById('inventory-tbody');
     let totalBar = 0, totalKeller = 0, totalValue = 0;
-    appState.inventory.forEach(item => {
-      const b = roundQty(item.bar), k = roundQty(item.keller);
-      totalBar += b; totalKeller += k; totalValue += (b + k) * (Number(item.price) || 0);
-    });
-    document.getElementById('kpi-inv-count').textContent = appState.inventory.length;
-    document.getElementById('kpi-inv-bar').textContent = roundQty(totalBar);
-    document.getElementById('kpi-inv-keller').textContent = roundQty(totalKeller);
-    document.getElementById('kpi-inv-value').textContent = formatEuro(totalValue);
-    const filtered = appState.inventory.filter(item =>
-      (item.name.toLowerCase().includes(search) || (item.supplier || '').toLowerCase().includes(search) || (item.cat || '').toLowerCase().includes(search))
-      && (!supFilter || item.supplier === supFilter)
-    );
+    appState.inventory.forEach(item => { const b = roundQty(item.bar), k = roundQty(item.keller); totalBar += b; totalKeller += k; totalValue += (b + k) * (Number(item.price) || 0); });
+    document.getElementById('kpi-inv-count').textContent = appState.inventory.length; document.getElementById('kpi-inv-bar').textContent = roundQty(totalBar); document.getElementById('kpi-inv-keller').textContent = roundQty(totalKeller); document.getElementById('kpi-inv-value').textContent = formatEuro(totalValue);
+    const filtered = appState.inventory.filter(item => (item.name.toLowerCase().includes(search) || (item.supplier || '').toLowerCase().includes(search) || (item.cat || '').toLowerCase().includes(search)) && (!supFilter || item.supplier === supFilter));
     tbody.innerHTML = filtered.map(item => {
-      const b = roundQty(item.bar), k = roundQty(item.keller), ges = roundQty(b + k), price = Number(item.price) || 0, val = ges * price;
-      const packCount = detectPackCount(item);
-      const unitPrice = packCount > 1 ? (price / packCount) : price;
-      return `<tr class="hover:bg-slate-50">
-        <td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td>
-        <td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td>
-        <td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td>
-        <td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td>
-        <td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td>
-        <td class="py-3 px-2 text-right whitespace-nowrap">
-          <div class="font-extrabold ${packCount > 1 ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)}</div>
-          <button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" title="Stückzahl & Artikel bearbeiten" class="text-[10px] font-bold text-blue-700 hover:underline">${packCount > 1 ? `÷ ${packCount} Stk` : 'Bearbeiten'}</button>
-        </td>
-        <td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td>
-        <td class="py-3 px-2 text-right whitespace-nowrap">
-          <button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">✏️</button>
-          <button type="button" onclick="openCrateCalc('${escapeAttr(item.id)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button>
-          <button type="button" onclick="transferToBar('${escapeAttr(item.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button>
-          <button type="button" onclick="deleteInventoryItem('${escapeAttr(item.id)}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button>
-        </td>
-      </tr>`;
+      const b = roundQty(item.bar), k = roundQty(item.keller), ges = roundQty(b + k), price = Number(item.price) || 0, val = ges * price, packCount = detectPackCount(item), unitPrice = packCount > 1 ? (price / packCount) : price, perCrateDisplay = Number(item.perCrate) || 1;
+      return `<tr class="hover:bg-slate-50"><td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)}${perCrateDisplay > 1 ? ` (${perCrateDisplay}/Gebinde)` : ''}</div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td><td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><div class="font-extrabold ${packCount > 1 ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)}</div><button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" title="Stückzahl & Artikel bearbeiten" class="text-[10px] font-bold text-blue-700 hover:underline">${packCount > 1 ? `÷ ${packCount} Stk` : 'Bearbeiten'}</button></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">✏️</button><button type="button" onclick="openCrateCalc('${escapeAttr(item.id)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${escapeAttr(item.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${escapeAttr(item.id)}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td></tr>`;
     }).join('');
   }
 
   function renderVaultAndCosts() {
-    document.getElementById('vault-main').value = appState.vault.main || 0;
-    document.getElementById('vault-register').value = appState.vault.register || 0;
+    document.getElementById('vault-main').value = appState.vault.main || 0; document.getElementById('vault-register').value = appState.vault.register || 0;
     document.getElementById('vault-total-display').textContent = formatEuro((Number(appState.vault.main) || 0) + (Number(appState.vault.register) || 0));
     let monthlySum = 0;
-    document.getElementById('costs-list').innerHTML = appState.costs.map(c => {
-      const amt = Number(c.amount) || 0;
-      monthlySum += c.cycle === 'Jährlich' ? amt / 12 : (c.cycle === 'Vierteljährlich' ? amt / 3 : amt);
-      return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><div><span class="font-extrabold text-slate-900">${escapeHtml(c.label)}</span><span class="text-slate-500 ml-1">(${escapeHtml(c.cycle)})</span></div><div class="flex items-center gap-3"><span class="font-extrabold text-slate-900">${formatEuro(amt)}</span><button type="button" onclick="deleteCostItem('${escapeAttr(c.id)}')" class="text-rose-500 font-bold">✕</button></div></div>`;
-    }).join('');
+    document.getElementById('costs-list').innerHTML = appState.costs.map(c => { const amt = Number(c.amount) || 0; monthlySum += c.cycle === 'Jährlich' ? amt / 12 : (c.cycle === 'Vierteljährlich' ? amt / 3 : amt); return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><div><span class="font-extrabold text-slate-900">${escapeHtml(c.label)}</span><span class="text-slate-500 ml-1">(${escapeHtml(c.cycle)})</span></div><div class="flex items-center gap-3"><span class="font-extrabold text-slate-900">${formatEuro(amt)}</span><button type="button" onclick="deleteCostItem('${escapeAttr(c.id)}')" class="text-rose-500 font-bold">✕</button></div></div>`; }).join('');
     document.getElementById('costs-monthly-total').textContent = formatEuro(monthlySum);
   }
 
-  function openBackupModal() {
-    document.getElementById('gas-url-input').value = appState.gasUrl || '';
-    document.getElementById('auto-sync-checkbox').checked = !!appState.autoSync;
-    document.getElementById('last-sync-info').textContent = appState.lastSyncAt ? `Letzter erfolgreicher Abgleich: ${appState.lastSyncAt}` : 'Noch kein Abgleich durchgeführt.';
-    const modal = document.getElementById('backup-modal');
-    modal.classList.remove('hidden'); modal.classList.add('flex');
-  }
+  function openBackupModal() { document.getElementById('gas-url-input').value = appState.gasUrl || ''; document.getElementById('auto-sync-checkbox').checked = !!appState.autoSync; document.getElementById('last-sync-info').textContent = appState.lastSyncAt ? `Letzter erfolgreicher Abgleich: ${appState.lastSyncAt}` : 'Noch kein Abgleich durchgeführt.'; const modal = document.getElementById('backup-modal'); modal.classList.remove('hidden'); modal.classList.add('flex'); }
   function closeBackupModal() { const modal = document.getElementById('backup-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
   function toggleAutoSync() { appState.autoSync = document.getElementById('auto-sync-checkbox').checked; saveState(false); updateSyncPill(); }
-  function saveGasUrl() {
-    const url = document.getElementById('gas-url-input').value.trim();
-    if (url && !url.startsWith('https://script.google.com/')) { showToast('Die URL muss mit https://script.google.com/ beginnen.', 'error'); return; }
-    appState.gasUrl = url; saveState(false); updateSyncPill(); showToast('Google Web-App-URL gespeichert!', 'success');
-    if (url) syncToGoogleSheets(false);
-  }
+  function saveGasUrl() { const url = document.getElementById('gas-url-input').value.trim(); if (url && !url.startsWith('https://script.google.com/')) { showToast('Die URL muss mit https://script.google.com/ beginnen.', 'error'); return; } appState.gasUrl = url; saveState(false); updateSyncPill(); showToast('Google Web-App-URL gespeichert!', 'success'); if (url) syncToGoogleSheets(false); }
   async function syncToGoogleSheets(silent = false) {
     if (!appState.gasUrl) { if (!silent) { openBackupModal(); showToast('Bitte zuerst deine Google Apps Script Web-App-URL eintragen.', 'error'); } return; }
-    if (isSyncing) return;
-    isSyncing = true; updateSyncPill('syncing');
+    if (isSyncing) return; isSyncing = true; updateSyncPill('syncing');
     const combinedCosts = [
       ...appState.costs.map(c => ({ area: c.area || 'Fixkosten', label: c.label, amount: Number(c.amount) || 0, cycle: c.cycle || 'Monatlich', note: c.note || '' })),
       { area: 'Tresor', label: 'Tresor Hauptbestand', amount: Number(appState.vault.main) || 0, cycle: 'Bestand', note: 'Bargeld Tresor' },
@@ -2152,15 +1961,11 @@
     ];
     try {
       const res = await fetch(appState.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           inventory: appState.inventory,
-          deliveries: appState.deliveries.map(d => ({
-            ...d,
-            emptiesDetails: formatBreakdownNote(d.emptiesBreakdown, d.emptiesCustom)
-          })),
-          invoices: appState.invoices,
+          deliveries: appState.deliveries.map(d => ({ ...d, supplierDisplay: formatSupplierLabel(d.supplier, d.supplierNote), emptiesDetails: formatBreakdownNote(d.emptiesBreakdown, d.emptiesCustom) })),
+          invoices: appState.invoices.map(inv => ({ ...inv, supplierDisplay: formatSupplierLabel(inv.supplier, inv.supplierNote) })),
           costs: combinedCosts
         })
       });
@@ -2172,61 +1977,32 @@
   }
   function parseDetailsString(detailsStr) {
     if (!detailsStr) return [];
-    return String(detailsStr).split(';').map(part => {
-      const m = part.trim().match(/^(\d+(?:[.,]\d+)?)x\s+(.+?)\s+\((\d+(?:[.,]\d+)?)\s*€\)$/);
-      if (m) { const qty = parseFloat(m[1].replace(',', '.')) || 1, price = parseFloat(m[3].replace(',', '.')) || 0; return { name: m[2].trim(), qty, price, total: qty * price }; }
-      return { name: part.trim(), qty: 1, price: 0, total: 0 };
-    }).filter(i => i.name);
+    return String(detailsStr).split(';').map(part => { const m = part.trim().match(/^(\d+(?:[.,]\d+)?)x\s+(.+?)\s+\((\d+(?:[.,]\d+)?)\s*€\)$/); if (m) { const qty = parseFloat(m[1].replace(',', '.')) || 1, price = parseFloat(m[3].replace(',', '.')) || 0; return { name: m[2].trim(), qty, price, total: qty * price }; } return { name: part.trim(), qty: 1, price: 0, total: 0 }; }).filter(i => i.name);
   }
   async function pullAllFromGoogleSheets(silent = false) {
     if (!appState.gasUrl) { if (!silent) showToast('Bitte zuerst die Web-App-URL speichern.', 'error'); return; }
     updateSyncPill('syncing');
     try {
-      const res = await fetch(appState.gasUrl);
-      const json = await res.json();
+      const res = await fetch(appState.gasUrl); const json = await res.json();
       if (json.ok && json.data) {
         if (Array.isArray(json.data.inventory) && json.data.inventory.length > 0) {
-          appState.inventory = json.data.inventory.map((r, idx) => ({ id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '', unit: r.Einheit_Gew || 'Stk', perCrate: guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''), bar: roundQty(r.Bar), keller: roundQty(r.Keller), price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || 'Stk', oldPrice: r.Alter_Preis || '' }));
+          appState.inventory = json.data.inventory.map((r, idx) => { const guessed = guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''); return { id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '', unit: r.Einheit_Gew || 'Stk', perCrate: guessed, packCount: guessed > 1 ? guessed : 1, bar: roundQty(r.Bar), keller: roundQty(r.Keller), price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || (guessed > 1 ? 'Gebinde' : 'Stk'), oldPrice: r.Alter_Preis || '' }; });
         }
         if (Array.isArray(json.data.deliveries)) {
           const prevById = new Map((appState.deliveries || []).map(x => [x.id, x]));
           appState.deliveries = json.data.deliveries.map((d, idx) => {
-            const id = d.ID || ('DEL-' + idx);
-            const prev = prevById.get(id);
-            const cIn = Number(d.Leergut_Geliefert) || 0;
-            const cOut = Number(d.Leergut_Retour) || 0;
-            const parsedFromSheet = parseBreakdownFromNote(d.Leergut_Details || '');
-            const hasSheetBreakdown = Object.keys(parsedFromSheet.breakdown).length > 0 || parsedFromSheet.customRows.length > 0;
-            return {
-              id,
-              date: String(d.Datum || '').slice(0, 10),
-              supplier: d.Lieferant || '',
-              docNo: d.Beleg_Nr || '',
-              total: Number(d.Gesamtsumme_EUR) || 0,
-              emptiesDelivered: cIn,
-              emptiesReturned: cOut,
-              creditEur: prev?.creditEur || 0,
-              kegNote: prev?.kegNote || '',
-              emptiesBreakdown: hasSheetBreakdown ? parsedFromSheet.breakdown : (prev?.emptiesBreakdown || {}),
-              emptiesCustom: hasSheetBreakdown ? parsedFromSheet.customRows : (prev?.emptiesCustom || []),
-              emptiesNote: d.Leergut_Details ? `Geliefert: ${cIn} | Retour: ${cOut} — ${d.Leergut_Details}` : ((cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || '')),
-              items: parseDetailsString(d.Artikel_Details),
-              returnItems: prev?.returnItems || [],
-              createdAt: d.Erfasst_am || ''
-            };
+            const id = d.ID || ('DEL-' + idx), prev = prevById.get(id), cIn = Number(d.Leergut_Geliefert) || 0, cOut = Number(d.Leergut_Retour) || 0;
+            const parsedFromSheet = parseBreakdownFromNote(d.Leergut_Details || ''), hasSheetBreakdown = Object.keys(parsedFromSheet.breakdown).length > 0 || parsedFromSheet.customRows.length > 0;
+            return { id, date: String(d.Datum || '').slice(0, 10), supplier: d.Lieferant || '', supplierNote: d.Lieferant_Zusatz || prev?.supplierNote || '', docNo: d.Beleg_Nr || '', total: Number(d.Gesamtsumme_EUR) || 0, emptiesDelivered: cIn, emptiesReturned: cOut, creditEur: prev?.creditEur || 0, kegNote: prev?.kegNote || '', emptiesBreakdown: hasSheetBreakdown ? parsedFromSheet.breakdown : (prev?.emptiesBreakdown || {}), emptiesCustom: hasSheetBreakdown ? parsedFromSheet.customRows : (prev?.emptiesCustom || []), emptiesNote: d.Leergut_Details ? `Geliefert: ${cIn} | Retour: ${cOut} — ${d.Leergut_Details}` : ((cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || '')), items: parseDetailsString(d.Artikel_Details), returnItems: prev?.returnItems || [], docUrl: d.Beleg_Link || prev?.docUrl || '', createdAt: d.Erfasst_am || '' };
           });
         }
         if (Array.isArray(json.data.invoices)) {
-          appState.invoices = json.data.invoices.map((inv, idx) => ({ id: inv.ID || ('INV-DOC-' + idx), date: String(inv.Datum || '').slice(0, 10), supplier: inv.Lieferant || '', docNo: inv.Rechnungs_Nr || '', status: inv.Status || 'OK', alerts: inv.Preis_Abweichungen || '', total: Number(inv.Gesamtsumme_EUR) || 0, items: parseDetailsString(inv.Artikel_Details), createdAt: inv.Erfasst_am || '' }));
+          const prevById = new Map((appState.invoices || []).map(x => [x.id, x]));
+          appState.invoices = json.data.invoices.map((inv, idx) => { const id = inv.ID || ('INV-DOC-' + idx), prev = prevById.get(id); return { id, date: String(inv.Datum || '').slice(0, 10), supplier: inv.Lieferant || '', supplierNote: inv.Lieferant_Zusatz || prev?.supplierNote || '', docNo: inv.Rechnungs_Nr || '', status: inv.Status || 'OK', alerts: inv.Preis_Abweichungen || '', total: Number(inv.Gesamtsumme_EUR) || 0, items: parseDetailsString(inv.Artikel_Details), docUrl: inv.Beleg_Link || prev?.docUrl || '', createdAt: inv.Erfasst_am || '' }; });
         }
         if (Array.isArray(json.data.costs) && json.data.costs.length > 0) {
           const loadedCosts = [];
-          json.data.costs.forEach((c, idx) => {
-            if (c.Bereich === 'Tresor') {
-              if (String(c.Bezeichnung).includes('Hauptbestand')) appState.vault.main = Number(c.Betrag_EUR) || 0;
-              if (String(c.Bezeichnung).includes('Wechselgeld')) appState.vault.register = Number(c.Betrag_EUR) || 0;
-            } else loadedCosts.push({ id: 'COST-' + idx, area: c.Bereich || 'Betrieb', label: c.Bezeichnung || '', amount: Number(c.Betrag_EUR) || 0, cycle: c.Zyklus || 'Monatlich', note: c.Notiz || '' });
-          });
+          json.data.costs.forEach((c, idx) => { if (c.Bereich === 'Tresor') { if (String(c.Bezeichnung).includes('Hauptbestand')) appState.vault.main = Number(c.Betrag_EUR) || 0; if (String(c.Bezeichnung).includes('Wechselgeld')) appState.vault.register = Number(c.Betrag_EUR) || 0; } else loadedCosts.push({ id: 'COST-' + idx, area: c.Bereich || 'Betrieb', label: c.Bezeichnung || '', amount: Number(c.Betrag_EUR) || 0, cycle: c.Zyklus || 'Monatlich', note: c.Notiz || '' }); });
           if (loadedCosts.length > 0) appState.costs = loadedCosts;
         }
         appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); resetNaegeleBreakdown(true); renderAll(); updateSyncPill('idle');
@@ -2235,38 +2011,13 @@
     } catch (e) { updateSyncPill('error'); if (!silent) showToast('Fehler beim Abrufen aus Google Sheets.', 'error'); }
   }
 
-  function exportJsonBackup() {
-    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Dorfcafe_Tirol_Backup_${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  function importJsonBackup(event) {
-    const file = event.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try { appState = { ...appState, ...JSON.parse(e.target.result) }; saveState(true); resetNaegeleBreakdown(true); renderAll(); showToast('✅ Backup erfolgreich wiederhergestellt!', 'success'); }
-      catch (err) { showToast('Ungültige Backup-Datei.', 'error'); }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
-  }
+  function exportJsonBackup() { const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Dorfcafe_Tirol_Backup_${new Date().toISOString().split('T')[0]}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  function importJsonBackup(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = e => { try { appState = { ...appState, ...JSON.parse(e.target.result) }; saveState(true); resetNaegeleBreakdown(true); renderAll(); showToast('✅ Backup erfolgreich wiederhergestellt!', 'success'); } catch (err) { showToast('Ungültige Backup-Datei.', 'error'); } }; reader.readAsText(file); event.target.value = ''; }
 
   function formatEuro(val) { return (Number(val) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }); }
   function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
   function escapeAttr(str) { return escapeHtml(str).replace(/`/g, '&#96;'); }
-  function showToast(msg, type = 'info') {
-    const container = document.getElementById('toast-container');
-    const toast = document.createElement('div');
-    const bg = type === 'error' ? 'bg-rose-600 text-white' : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white');
-    toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs font-extrabold pointer-events-auto transition`;
-    toast.textContent = msg;
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 4000);
-  }
+  function showToast(msg, type = 'info') { const container = document.getElementById('toast-container'); const toast = document.createElement('div'); const bg = type === 'error' ? 'bg-rose-600 text-white' : (type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'); toast.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-xs font-extrabold pointer-events-auto transition`; toast.textContent = msg; container.appendChild(toast); setTimeout(() => toast.remove(), 4000); }
   window.addEventListener('DOMContentLoaded', initApp);
 </script>
 </body>
