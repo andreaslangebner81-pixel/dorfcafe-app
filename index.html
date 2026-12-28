@@ -163,7 +163,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">Neuen Lieferschein erfassen</h2>
-          <p class="text-xs text-slate-500">KI erkennt auch handschriftliches Leergut. Bestand (Giac) wird nach jedem Beleg fortgeschrieben.</p>
+          <p class="text-xs text-slate-500">KI erkennt auch handschriftliches Leergut. Retouren/Falschlieferungen werden nicht als +Keller gebucht.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="cursor-pointer inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
@@ -275,7 +275,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
         <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
           <input id="del-add-stock" type="checkbox" checked class="rounded text-emerald-600 w-4 h-4">
-          <span>Mengen automatisch ins Keller-Inventar zubuchen</span>
+          <span>Mengen automatisch ins Keller-Inventar zubuchen (Retouren werden übersprungen)</span>
         </label>
         <div class="flex items-center gap-4">
           <div class="text-right">
@@ -810,6 +810,39 @@
   const PIN_STORAGE_KEY = 'dorfcafe_tirol_pin_v1';
   const memoryStorage = {};
   let storageBlocked = false;
+
+  // Retouren- & Falschlieferungs-Schutz (wird NICHT als +Keller gebucht)
+  window.DorfcafeReturnGuard = {
+    isReturn(item, delivery = {}) {
+      const qty = Number(item?.qty ?? 0);
+      if (qty <= 0 || item?.isReturn === true || item?.type === 'return') return true;
+      const txt = [
+        item?.name,
+        item?.note,
+        item?.comment,
+        delivery?.note,
+        delivery?.kegNote
+      ].filter(Boolean).join(' ').toLowerCase();
+      return /\b(retour|reso|resi|rückgabe|falschlieferung|reklamation|gutschrift|storno)\b/.test(txt);
+    },
+
+    splitItems(items = [], delivery = {}) {
+      const normal = [];
+      const returns = [];
+      for (const item of items) {
+        if (this.isReturn(item, delivery)) {
+          returns.push({
+            name: item?.name || 'Unbekannt',
+            qty: Math.abs(Number(item?.qty ?? 0)),
+            price: Number(item?.price ?? item?.unitPrice ?? 0) || 0
+          });
+        } else {
+          normal.push(item);
+        }
+      }
+      return { normal, returns };
+    }
+  };
 
   const NAEGELE_EMPTY_TYPES = [
     { key: '01', label: 'KISTE NAEGELE', fee: 3.50 },
@@ -1426,31 +1459,53 @@
       showToast('Bitte mindestens einen Artikel oder Leergut eingeben.', 'error');
       return;
     }
+
     const total = items.reduce((s, i) => s + i.total, 0);
     const delivery = {
       id: makeUniqueId('DEL'),
-      supplier, date, docNo, items, total,
+      supplier, date, docNo, items, returnItems: [], total,
       emptiesDelivered, emptiesReturned, creditEur, kegNote,
       emptiesBreakdown, emptiesCustom,
       emptiesNote: '',
       createdAt: new Date().toISOString()
     };
+
+    // Normale Lieferpositionen von Retouren / Falschlieferungen trennen
+    const { normal: normalItems, returns: returnItems } = window.DorfcafeReturnGuard.splitItems(items, delivery);
+    delivery.returnItems = returnItems;
+
     if (emptiesDelivered > 0 || emptiesReturned > 0 || kegNote || breakdownText || creditEur > 0) {
       const baseNote = `Geliefert: ${emptiesDelivered} | Retour: ${emptiesReturned}${creditEur > 0 ? ' | A Credito: ' + formatEuro(creditEur) : ''}${kegNote ? ' (' + kegNote + ')' : ''}`;
       delivery.emptiesNote = breakdownText ? `${baseNote} — ${breakdownText}` : baseNote;
     }
+
     appState.deliveries.unshift(delivery);
+
     if (addStock) {
-      items.forEach(item => {
+      // NUR normale Lieferpositionen ins Keller-Inventar zubuchen (keine Retouren!)
+      normalItems.forEach(item => {
         const existing = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
         if (existing) {
           existing.keller = roundQty((Number(existing.keller) || 0) + item.qty);
           if (item.price > 0) existing.price = Number(item.price.toFixed(2));
         } else {
-          appState.inventory.push({ id: makeUniqueId('INV'), cat: 'Wareneingang', supplier, name: item.name, unit: 'Stk', perCrate: 12, bar: 0, keller: roundQty(item.qty), price: Number(item.price.toFixed(2)), priceBasis: 'Stk', oldPrice: '' });
+          appState.inventory.push({
+            id: makeUniqueId('INV'),
+            cat: 'Wareneingang',
+            supplier,
+            name: item.name,
+            unit: 'Stk',
+            perCrate: 12,
+            bar: 0,
+            keller: roundQty(item.qty),
+            price: Number(item.price.toFixed(2)),
+            priceBasis: 'Stk',
+            oldPrice: ''
+          });
         }
       });
     }
+
     saveState(true);
     document.getElementById('del-docno').value = '';
     document.getElementById('del-credit-eur').value = '0';
@@ -1460,7 +1515,12 @@
     document.getElementById('del-items-list').innerHTML = '';
     addDocItemRow('del-items-list');
     renderAll();
-    showToast('Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
+
+    if (returnItems.length > 0) {
+      showToast(`Lieferschein gespeichert (${returnItems.length} Retour-Position nicht ins Lager gebucht).`, 'success');
+    } else {
+      showToast('Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
+    }
   }
 
   function deleteDelivery(id) {
@@ -1991,7 +2051,12 @@
     } else banner.classList.add('hidden');
     const el = document.getElementById('deliveries-history');
     if (appState.deliveries.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Lieferscheine gespeichert.</p>'; return; }
-    el.innerHTML = appState.deliveries.map(d => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}</div><div class="flex items-center gap-3"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`).join('');
+    el.innerHTML = appState.deliveries.map(d => {
+      const retNote = Array.isArray(d.returnItems) && d.returnItems.length > 0
+        ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Retour (nicht ins Lager): ${d.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</span>`
+        : '';
+      return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}${retNote}</div><div class="flex items-center gap-3"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`;
+    }).join('');
   }
 
   function renderInvoices() {
@@ -2146,6 +2211,7 @@
               emptiesCustom: hasSheetBreakdown ? parsedFromSheet.customRows : (prev?.emptiesCustom || []),
               emptiesNote: d.Leergut_Details ? `Geliefert: ${cIn} | Retour: ${cOut} — ${d.Leergut_Details}` : ((cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || '')),
               items: parseDetailsString(d.Artikel_Details),
+              returnItems: prev?.returnItems || [],
               createdAt: d.Erfasst_am || ''
             };
           });
