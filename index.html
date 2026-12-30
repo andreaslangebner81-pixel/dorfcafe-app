@@ -66,7 +66,7 @@
       Entsperren
     </button>
     <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
-      <span>Auto-Sync &amp; 4-Blatt Google Sheets Integration</span>
+      <span>Auto-Sync &amp; 5-Blatt Google Sheets Integration</span>
       <button type="button" onclick="resetPinPrompt()" class="text-slate-400 hover:text-white underline">PIN zurücksetzen</button>
     </div>
   </div>
@@ -197,6 +197,7 @@
             <option value="Bepa">Bepa</option>
             <option value="Vioropa">Vioropa</option>
             <option value="Pirpamer">Pirpamer</option>
+            <option value="Puro">Puro</option>
             <option value="Sonstiger">Sonstiger Lieferant</option>
           </select>
         </div>
@@ -365,6 +366,7 @@
             <option value="Bepa">Bepa</option>
             <option value="Vioropa">Vioropa</option>
             <option value="Pirpamer">Pirpamer</option>
+            <option value="Puro">Puro</option>
             <option value="Sonstiger">Sonstiger Lieferant</option>
           </select>
         </div>
@@ -453,6 +455,7 @@
             <option value="Bepa">Bepa</option>
             <option value="Vioropa">Vioropa</option>
             <option value="Pirpamer">Pirpamer</option>
+            <option value="Puro">Puro</option>
           </select>
         </div>
         <button type="button" onclick="toggleAddInventoryForm()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition">+ Neuer Artikel</button>
@@ -471,6 +474,7 @@
             <option value="Bepa">Bepa</option>
             <option value="Vioropa">Vioropa</option>
             <option value="Pirpamer">Pirpamer</option>
+            <option value="Puro">Puro</option>
           </select>
           <input id="new-inv-cat" type="text" placeholder="Kategorie (z. B. Bier)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
           <input id="new-inv-unit" type="text" placeholder="Einheit (z. B. Flasche / Fass)" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
@@ -505,9 +509,9 @@
               <th class="py-2.5 px-2 text-center">Unten (Keller)</th>
               <th class="py-2.5 px-2 text-right">Gesamt</th>
               <th class="py-2.5 px-2 text-right">EK-Preis</th>
-              <th class="py-2.5 px-2 text-right">Einzelpreis</th>
+              <th class="py-2.5 px-2 text-right">Einzelpreis (÷ Inhalt)</th>
               <th class="py-2.5 px-2 text-right">Wert</th>
-              <th class="py-2.5 px-2 text-right">Aktion</th>
+              <th class="py-2.5 px-2 text-right">Sortierung &amp; Aktion</th>
             </tr>
           </thead>
           <tbody id="inventory-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -522,7 +526,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">📝 Digitaler Bestellzettel</h2>
-          <p class="text-xs text-slate-500">100 % offline im Keller nutzbar. Nur Produkte mit Menge &gt; 0 werden in die Bestellung kopiert.</p>
+          <p class="text-xs text-slate-500">100 % offline im Keller nutzbar &amp; per Sync mit Google Sheets verbunden. Mit ▲ / ▼ sortierst du die Reihenfolge pro Lieferant.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="toggleOrderOnlySelected()" id="order-filter-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-300">Nur ausgewählte anzeigen</button>
@@ -540,6 +544,7 @@
           <option value="Bepa">Bepa</option>
           <option value="Vioropa">Vioropa</option>
           <option value="Pirpamer">Pirpamer</option>
+          <option value="Puro">Puro</option>
           <option value="Sonstiger">Sonstiger</option>
         </select>
         <input id="order-search" type="text" oninput="renderOrderList()" placeholder="🔍 Artikel auf diesem Zettel suchen..." class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold">
@@ -669,7 +674,7 @@
     <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
       <div>
         <label class="block text-xs font-extrabold text-blue-950">Google Apps Script Web-App-URL</label>
-        <p class="text-[11px] text-blue-800">Verbindet alle 4 Tabellenblätter (<code>Inventar</code>, <code>Lieferscheine</code>, <code>Rechnungen</code>, <code>Fixkosten_Tresor</code>).</p>
+        <p class="text-[11px] text-blue-800">Verbindet alle 5 Tabellenblätter (<code>Inventar</code>, <code>Lieferscheine</code>, <code>Rechnungen</code>, <code>Fixkosten_Tresor</code>, <code>Bestellzettel</code>).</p>
       </div>
       <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-blue-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900">
       <label class="flex items-center gap-2 text-xs font-bold text-blue-950 cursor-pointer pt-1">
@@ -678,7 +683,7 @@
       </label>
       <div class="flex flex-wrap gap-2 pt-1">
         <button type="button" onclick="saveGasUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl">URL speichern &amp; hochladen</button>
-        <button type="button" onclick="pullAllFromGoogleSheets(false)" class="bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-xs px-3.5 py-2 rounded-xl">⬇️ Alle 4 Blätter aus Tabelle laden</button>
+        <button type="button" onclick="pullAllFromGoogleSheets(false)" class="bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-extrabold text-xs px-3.5 py-2 rounded-xl">⬇️ Alle Blätter aus Tabelle laden</button>
       </div>
       <p id="last-sync-info" class="text-[11px] text-blue-700 font-semibold"></p>
     </div>
@@ -757,6 +762,7 @@
             <option value="Bepa">Bepa</option>
             <option value="Vioropa">Vioropa</option>
             <option value="Pirpamer">Pirpamer</option>
+            <option value="Puro">Puro</option>
             <option value="Sonstiger">Sonstiger</option>
           </select>
         </div>
@@ -811,7 +817,6 @@
   const memoryStorage = {};
   let storageBlocked = false;
 
-  // Retouren- & Falschlieferungs-Schutz (wird NICHT als +Keller gebucht)
   window.DorfcafeReturnGuard = {
     isReturn(item, delivery = {}) {
       const qty = Number(item?.qty ?? 0);
@@ -893,11 +898,12 @@
     lastSyncAt: '',
     orderDraft: {},
     orderCustom: {},
+    orderSort: {},
     inventory: [
-      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
-      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
-      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
-      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
+      { id: 'INV-1', cat: 'Kaffee', supplier: 'Meinl', name: 'Julius Meinl Jubel Kaffeebohnen 1kg', unit: '1 kg Packung', perCrate: 6, packCount: 1, bar: 3, keller: 12, price: 18.90, priceBasis: 'Stk', oldPrice: '' },
+      { id: 'INV-2', cat: 'Bier', supplier: 'Nägele', name: 'Forst Kronen 0,33l Flasche (Kiste 24)', unit: 'Flasche', perCrate: 24, packCount: 24, bar: 2, keller: 8, price: 21.60, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-3', cat: 'Alkoholfrei', supplier: 'Nägele', name: 'Plose Mineralwasser Naturale 0,75l', unit: 'Flasche', perCrate: 12, packCount: 12, bar: 3, keller: 15, price: 9.80, priceBasis: 'Kiste', oldPrice: '' },
+      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'Buttercroissant tiefgekühlt', unit: 'Karton 60 Stk', perCrate: 60, packCount: 60, bar: 1, keller: 4, price: 29.40, priceBasis: 'Karton', oldPrice: '' }
     ],
     deliveries: [],
     invoices: [],
@@ -921,6 +927,7 @@
         if (typeof appState.autoSync !== 'boolean') appState.autoSync = true;
         if (!appState.orderDraft || typeof appState.orderDraft !== 'object') appState.orderDraft = {};
         if (!appState.orderCustom || typeof appState.orderCustom !== 'object') appState.orderCustom = {};
+        if (!appState.orderSort || typeof appState.orderSort !== 'object') appState.orderSort = {};
         if (!appState.vault || typeof appState.vault !== 'object') appState.vault = { main: 0, register: 0 };
         if (!Array.isArray(appState.inventory)) appState.inventory = [];
         if (!Array.isArray(appState.deliveries)) appState.deliveries = [];
@@ -972,7 +979,6 @@
     else { pill.textContent = appState.autoSync ? '☁️ Auto-Sync' : '☁️ Verbunden'; pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300'; }
   }
 
-  // --- PIN ---
   function setupPinScreen() {
     const savedPin = safeGetStorage(PIN_STORAGE_KEY);
     const titleEl = document.getElementById('pin-title');
@@ -1105,7 +1111,6 @@
     });
   }
 
-  // --- NÄGELE LEERGUT (CHRONOLOGISCH FORTGESCHRIEBEN) ---
   function computeEmptiesRunningBalance() {
     const stats = {};
     NAEGELE_EMPTY_TYPES.forEach(t => {
@@ -1172,13 +1177,13 @@
         <td class="py-1.5 px-2 font-bold text-slate-900">${t.label}</td>
         <td class="py-1.5 px-2 text-right font-semibold text-slate-600">${formatEuro(t.fee)}</td>
         <td class="py-1.5 px-2 text-center">
-          <input data-empty-key="${t.key}" data-empty-dir="giac" type="number" step="1" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-slate-300 bg-slate-50 px-1.5 py-1 font-bold text-center" title="Vortrag / Bestand (Giac, auch negativ möglich)">
+          <input data-empty-key="${t.key}" data-empty-dir="giac" type="number" step="1" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-slate-300 bg-slate-50 px-1.5 py-1 font-bold text-center">
         </td>
         <td class="py-1.5 px-2 text-center">
-          <input data-empty-key="${t.key}" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-blue-200 px-1.5 py-1 font-bold text-center" title="Geliefert (Cons.)">
+          <input data-empty-key="${t.key}" data-empty-dir="in" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-blue-200 px-1.5 py-1 font-bold text-center">
         </td>
         <td class="py-1.5 px-2 text-center">
-          <input data-empty-key="${t.key}" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-emerald-200 px-1.5 py-1 font-bold text-center" title="Retour (Resi)">
+          <input data-empty-key="${t.key}" data-empty-dir="out" type="number" min="0" value="0" oninput="syncBreakdownToTotals()" class="w-16 rounded border border-emerald-200 px-1.5 py-1 font-bold text-center">
         </td>
         <td id="empty-row-eur-${t.key}" class="py-1.5 px-2 text-right font-extrabold text-slate-400">0 (ausgeglichen)</td>
       </tr>
@@ -1198,8 +1203,8 @@
     row.className = 'grid grid-cols-12 gap-1.5 items-center bg-white/90 border border-blue-200 rounded-xl p-2 text-[11px] custom-empty-row';
     row.innerHTML = `
       <input type="text" placeholder="Code / Kiste (z. B. K24)" class="col-span-6 rounded border border-blue-200 px-2 py-1 font-bold empty-custom-label">
-      <input type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="col-span-2 rounded border border-blue-200 px-1 py-1 font-bold text-center empty-custom-in" title="Geliefert">
-      <input type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="col-span-2 rounded border border-emerald-200 px-1 py-1 font-bold text-center empty-custom-out" title="Retour">
+      <input type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="+" class="col-span-2 rounded border border-blue-200 px-1 py-1 font-bold text-center empty-custom-in">
+      <input type="number" min="0" value="0" oninput="syncBreakdownToTotals()" placeholder="-" class="col-span-2 rounded border border-emerald-200 px-1 py-1 font-bold text-center empty-custom-out">
       <button type="button" class="col-span-2 text-rose-600 font-extrabold text-center empty-custom-remove">✕</button>
     `;
     row.querySelector('.empty-custom-remove').addEventListener('click', () => { row.remove(); syncBreakdownToTotals(); });
@@ -1289,10 +1294,8 @@
 
   function applyOcrEmptiesToForm(result) {
     resetNaegeleBreakdown(true);
-
     const bd = result && result.emptiesBreakdown;
     let appliedBreakdown = false;
-
     const entries = [];
     if (Array.isArray(bd)) {
       bd.forEach(item => {
@@ -1302,9 +1305,7 @@
         const vGiac = Number(item.giac ?? item.balance ?? item.bestand ?? 0) || 0;
         const vIn = Number(item.delivered ?? item.in ?? item.cons ?? 0) || 0;
         const vOut = Number(item.returned ?? item.out ?? item.resi ?? 0) || 0;
-        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
-        }
+        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
       });
     } else if (bd && typeof bd === 'object') {
       Object.entries(bd).forEach(([rawKey, val]) => {
@@ -1312,12 +1313,9 @@
         const vGiac = Number(val?.giac ?? val?.balance ?? val?.bestand ?? 0) || 0;
         const vIn = Number(val?.delivered ?? val?.in ?? val?.cons ?? 0) || 0;
         const vOut = Number(val?.returned ?? val?.out ?? val?.resi ?? 0) || 0;
-        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) {
-          entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
-        }
+        if (rawKey && (hasGiac || vIn !== 0 || vOut !== 0)) entries.push({ rawKey, hasGiac, vGiac, vIn, vOut });
       });
     }
-
     entries.forEach(({ rawKey, hasGiac, vGiac, vIn, vOut }) => {
       const key = String(rawKey).trim().padStart(2, '0');
       const giacEl = document.querySelector(`[data-empty-key="${key}"][data-empty-dir="giac"]`);
@@ -1340,13 +1338,8 @@
         }
       }
     });
-
-    if (result && result.creditEur != null) {
-      document.getElementById('del-credit-eur').value = Number(result.creditEur) || 0;
-    }
-
+    if (result && result.creditEur != null) document.getElementById('del-credit-eur').value = Number(result.creditEur) || 0;
     syncBreakdownToTotals();
-
     if (!appliedBreakdown && result) {
       if (result.emptiesDelivered != null) document.getElementById('del-crates-in').value = Number(result.emptiesDelivered) || 0;
       if (result.emptiesReturned != null) document.getElementById('del-crates-out').value = Number(result.emptiesReturned) || 0;
@@ -1360,9 +1353,7 @@
         const vGiac = Number(v?.giac) || 0;
         const vIn = Number(v?.in) || 0;
         const vOut = Number(v?.out) || 0;
-        if (vGiac !== 0 || vIn > 0 || vOut > 0) {
-          parts.push(`${EMPTY_TYPE_LABELS[k] || k}: G${vGiac}/+${vIn}/-${vOut}`);
-        }
+        if (vGiac !== 0 || vIn > 0 || vOut > 0) parts.push(`${EMPTY_TYPE_LABELS[k] || k}: G${vGiac}/+${vIn}/-${vOut}`);
       });
     }
     if (Array.isArray(customRows)) {
@@ -1410,34 +1401,18 @@
     const tbody = document.getElementById('empties-tab-tbody');
     if (!tbody) return;
     const stats = computeEmptiesRunningBalance();
-
     let returnQty = 0, creditQty = 0, returnEur = 0, creditEur = 0;
     tbody.innerHTML = Object.values(stats).map(s => {
       const diff = Number(s.balance) || 0;
       const eur = diff * s.fee;
       if (diff > 0) { returnQty += diff; returnEur += eur; }
       else if (diff < 0) { creditQty += Math.abs(diff); creditEur += Math.abs(eur); }
-
       const statusText = diff > 0 ? `+${diff} zurückgeben` : (diff < 0 ? `${Math.abs(diff)} Gutschrift` : '0');
       const color = diff > 0 ? 'text-amber-700' : (diff < 0 ? 'text-emerald-700' : 'text-slate-400');
-      return `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-2 font-mono font-extrabold text-slate-700">${escapeHtml(s.key)}</td>
-          <td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.label)}</td>
-          <td class="py-2.5 px-2 text-right font-semibold text-slate-600">${formatEuro(s.fee)}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-slate-700">${s.giac}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-blue-700">${s.in}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.out}</td>
-          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${statusText}</td>
-          <td class="py-2.5 px-2 text-right font-extrabold ${color}">${eur > 0 ? '+' : ''}${formatEuro(eur)}</td>
-        </tr>
-      `;
+      return `<tr class="hover:bg-slate-50"><td class="py-2.5 px-2 font-mono font-extrabold text-slate-700">${escapeHtml(s.key)}</td><td class="py-2.5 px-2 font-bold text-slate-900">${escapeHtml(s.label)}</td><td class="py-2.5 px-2 text-right font-semibold text-slate-600">${formatEuro(s.fee)}</td><td class="py-2.5 px-2 text-center font-bold text-slate-700">${s.giac}</td><td class="py-2.5 px-2 text-center font-bold text-blue-700">${s.in}</td><td class="py-2.5 px-2 text-center font-bold text-emerald-700">${s.out}</td><td class="py-2.5 px-2 text-right font-extrabold ${color}">${statusText}</td><td class="py-2.5 px-2 text-right font-extrabold ${color}">${eur > 0 ? '+' : ''}${formatEuro(eur)}</td></tr>`;
     }).join('');
-
     const totalEl = document.getElementById('empties-tab-total-eur');
-    if (totalEl) {
-      totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Gutschrift: ${creditQty} (${formatEuro(creditEur)})`;
-    }
+    if (totalEl) totalEl.textContent = `Zurückgeben: ${returnQty} (${formatEuro(returnEur)}) | Gutschrift: ${creditQty} (${formatEuro(creditEur)})`;
     const badgeEl = document.getElementById('badge-empties');
     if (badgeEl) badgeEl.textContent = returnQty - creditQty;
   }
@@ -1462,15 +1437,11 @@
 
     const total = items.reduce((s, i) => s + i.total, 0);
     const delivery = {
-      id: makeUniqueId('DEL'),
-      supplier, date, docNo, items, returnItems: [], total,
+      id: makeUniqueId('DEL'), supplier, date, docNo, items, returnItems: [], total,
       emptiesDelivered, emptiesReturned, creditEur, kegNote,
-      emptiesBreakdown, emptiesCustom,
-      emptiesNote: '',
-      createdAt: new Date().toISOString()
+      emptiesBreakdown, emptiesCustom, emptiesNote: '', createdAt: new Date().toISOString()
     };
 
-    // Normale Lieferpositionen von Retouren / Falschlieferungen trennen
     const { normal: normalItems, returns: returnItems } = window.DorfcafeReturnGuard.splitItems(items, delivery);
     delivery.returnItems = returnItems;
 
@@ -1482,7 +1453,6 @@
     appState.deliveries.unshift(delivery);
 
     if (addStock) {
-      // NUR normale Lieferpositionen ins Keller-Inventar zubuchen (keine Retouren!)
       normalItems.forEach(item => {
         const existing = appState.inventory.find(inv => inv.name.toLowerCase() === item.name.toLowerCase());
         if (existing) {
@@ -1490,17 +1460,9 @@
           if (item.price > 0) existing.price = Number(item.price.toFixed(2));
         } else {
           appState.inventory.push({
-            id: makeUniqueId('INV'),
-            cat: 'Wareneingang',
-            supplier,
-            name: item.name,
-            unit: 'Stk',
-            perCrate: 12,
-            bar: 0,
-            keller: roundQty(item.qty),
-            price: Number(item.price.toFixed(2)),
-            priceBasis: 'Stk',
-            oldPrice: ''
+            id: makeUniqueId('INV'), cat: 'Wareneingang', supplier, name: item.name,
+            unit: 'Stk', perCrate: 12, packCount: 1, bar: 0, keller: roundQty(item.qty),
+            price: Number(item.price.toFixed(2)), priceBasis: 'Stk', oldPrice: ''
           });
         }
       });
@@ -1515,21 +1477,13 @@
     document.getElementById('del-items-list').innerHTML = '';
     addDocItemRow('del-items-list');
     renderAll();
-
-    if (returnItems.length > 0) {
-      showToast(`Lieferschein gespeichert (${returnItems.length} Retour-Position nicht ins Lager gebucht).`, 'success');
-    } else {
-      showToast('Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
-    }
+    showToast(returnItems.length > 0 ? `Lieferschein gespeichert (${returnItems.length} Retour-Position nicht ins Lager gebucht).` : 'Lieferschein gespeichert & Bestand fortgeschrieben!', 'success');
   }
 
   function deleteDelivery(id) {
     if (!confirm('Diesen Lieferschein wirklich löschen?')) return;
     appState.deliveries = appState.deliveries.filter(d => d.id !== id);
-    saveState(true);
-    resetNaegeleBreakdown(true);
-    renderAll();
-    showToast('Lieferschein gelöscht.', 'info');
+    saveState(true); resetNaegeleBreakdown(true); renderAll(); showToast('Lieferschein gelöscht.', 'info');
   }
 
   function saveInvoice() {
@@ -1549,8 +1503,7 @@
       }
     });
     appState.invoices.unshift({ id: makeUniqueId('INV-DOC'), supplier, date, docNo, items, total, status: foundAlerts.length > 0 ? 'PREIS-ALARM' : 'OK', alerts: foundAlerts.join(' | '), createdAt: new Date().toISOString() });
-    saveState(true);
-    renderAll();
+    saveState(true); renderAll();
     document.getElementById('inv-docno').value = '';
     resetOcrBox('invoice');
     document.getElementById('inv-items-list').innerHTML = '';
@@ -1561,11 +1514,8 @@
   function deleteInvoice(id) {
     if (!confirm('Diese geprüfte Rechnung wirklich löschen?')) return;
     appState.invoices = appState.invoices.filter(inv => inv.id !== id);
-    compareSelectedA.delete(id);
-    compareSelectedB.delete(id);
-    saveState(true);
-    renderAll();
-    showToast('Rechnung gelöscht.', 'info');
+    compareSelectedA.delete(id); compareSelectedB.delete(id);
+    saveState(true); renderAll(); showToast('Rechnung gelöscht.', 'info');
   }
 
   function guessPerCrateFromName(name) {
@@ -1594,18 +1544,16 @@
         appState.inventory.push({
           id: makeUniqueId('INV'), cat: 'Getränke / Ware', supplier: inv.supplier || '', name: cleanName,
           unit: cleanName.toUpperCase().includes('FASS') ? 'Fass' : 'Flasche/Kiste',
-          perCrate: guessed, bar: 0, keller: 0,
+          perCrate: guessed, packCount: guessed, bar: 0, keller: 0,
           price: Number((Number(item.price) || 0).toFixed(2)), priceBasis: 'Einheit', oldPrice: ''
         });
         added++;
       }
     });
-    saveState(true);
-    renderAll();
+    saveState(true); renderAll();
     showToast(`✅ Übernommen: ${added} neu angelegt, ${updated} Preise aktualisiert!`, 'success');
   }
 
-  // --- KI-SCANNER ---
   function compressImageToBase64(file, maxWidth = 1400, quality = 0.82) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -1659,10 +1607,7 @@
         const matchOption = Array.from(supSelect.options).find(opt => result.supplier.toLowerCase().includes(opt.value.toLowerCase()) || opt.value.toLowerCase().includes(result.supplier.toLowerCase()));
         if (matchOption) supSelect.value = matchOption.value;
       }
-      if (mode === 'delivery') {
-        toggleNaegeleBox();
-        applyOcrEmptiesToForm(result);
-      }
+      if (mode === 'delivery') { toggleNaegeleBox(); applyOcrEmptiesToForm(result); }
       const listId = mode === 'delivery' ? 'del-items-list' : 'inv-items-list';
       const items = Array.isArray(result.items) ? result.items : [];
       if (items.length > 0) {
@@ -1678,17 +1623,32 @@
     finally { event.target.value = ''; }
   }
 
-  // --- INVENTAR & BEARBEITEN ---
+  function moveInventoryItem(id, dir) {
+    const idx = appState.inventory.findIndex(i => i.id === id);
+    if (idx === -1) return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= appState.inventory.length) return;
+    const [moved] = appState.inventory.splice(idx, 1);
+    appState.inventory.splice(newIdx, 0, moved);
+    saveState(true); renderInventory();
+  }
+  function updatePackCountInline(id, val) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    item.packCount = Math.max(1, parseInt(val, 10) || 1);
+    saveState(true); renderInventory();
+  }
   function toggleAddInventoryForm() { document.getElementById('add-inv-form').classList.toggle('hidden'); }
   function addInventoryItem() {
     const name = document.getElementById('new-inv-name').value.trim();
     if (!name) { showToast('Bitte Artikelbezeichnung eingeben.', 'error'); return; }
+    const pc = parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12;
     appState.inventory.push({
       id: makeUniqueId('INV'), name,
       supplier: document.getElementById('new-inv-supplier').value,
       cat: document.getElementById('new-inv-cat').value.trim() || 'Allgemein',
       unit: document.getElementById('new-inv-unit').value.trim() || 'Stk',
-      perCrate: parseInt(document.getElementById('new-inv-per-crate').value, 10) || 12,
+      perCrate: pc, packCount: pc,
       price: parseFloat(document.getElementById('new-inv-price').value) || 0,
       bar: roundQty(document.getElementById('new-inv-bar').value),
       keller: roundQty(document.getElementById('new-inv-keller').value),
@@ -1698,10 +1658,7 @@
     document.getElementById('new-inv-price').value = '';
     document.getElementById('new-inv-bar').value = '0';
     document.getElementById('new-inv-keller').value = '0';
-    toggleAddInventoryForm();
-    saveState(true);
-    renderAll();
-    showToast('Artikel ins Inventar aufgenommen!', 'success');
+    toggleAddInventoryForm(); saveState(true); renderAll(); showToast('Artikel ins Inventar aufgenommen!', 'success');
   }
   function openEditInventoryModal(id) {
     const item = appState.inventory.find(i => i.id === id);
@@ -1739,32 +1696,25 @@
     item.packCount = Math.max(1, parseInt(document.getElementById('edit-inv-pack-count').value, 10) || 1);
     item.bar = Math.max(0, roundQty(document.getElementById('edit-inv-bar').value));
     item.keller = Math.max(0, roundQty(document.getElementById('edit-inv-keller').value));
-    saveState(true);
-    renderAll();
-    closeEditInventoryModal();
-    showToast('Artikel aktualisiert.', 'success');
+    saveState(true); renderAll(); closeEditInventoryModal(); showToast('Artikel aktualisiert.', 'success');
   }
   function adjustStock(id, zone, delta) {
     const item = appState.inventory.find(i => i.id === id);
     if (!item) return;
     item[zone] = Math.max(0, roundQty((Number(item[zone]) || 0) + Number(delta || 0)));
-    saveState(true);
-    renderInventory();
+    saveState(true); renderInventory();
   }
   function transferToBar(id) {
     const item = appState.inventory.find(i => i.id === id);
     if (!item || (Number(item.keller) || 0) <= 0) { showToast('Kein Bestand im Keller zum Hochholen vorhanden.', 'error'); return; }
     item.keller = Math.max(0, roundQty((Number(item.keller) || 0) - 1));
     item.bar = roundQty((Number(item.bar) || 0) + 1);
-    saveState(true);
-    renderInventory();
-    showToast(`1x ${item.name} vom Keller in die Bar gebucht.`, 'success');
+    saveState(true); renderInventory(); showToast(`1x ${item.name} vom Keller in die Bar gebucht.`, 'success');
   }
   function deleteInventoryItem(id) {
     if (!confirm('Artikel wirklich aus dem Inventar löschen?')) return;
     appState.inventory = appState.inventory.filter(i => i.id !== id);
-    saveState(true);
-    renderAll();
+    saveState(true); renderAll();
   }
   function openCrateCalc(id) {
     const item = appState.inventory.find(i => i.id === id);
@@ -1797,10 +1747,7 @@
     const singles = parseInt(document.getElementById('cc-singles').value, 10) || 0;
     item.perCrate = perCrate;
     item.keller = (crates * perCrate) + singles;
-    saveState(true);
-    renderInventory();
-    closeCrateCalc();
-    showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
+    saveState(true); renderInventory(); closeCrateCalc(); showToast(`Keller-Bestand auf ${item.keller} gesetzt.`, 'success');
   }
 
   function detectPackCount(item) {
@@ -1818,13 +1765,32 @@
     return 1;
   }
 
-  // --- BESTELLZETTEL ---
   function getSupplierProductNames(supplier) {
     const names = new Set();
     appState.inventory.forEach(i => { if ((i.supplier || '').toLowerCase() === supplier.toLowerCase() && i.name) names.add(i.name); });
     appState.invoices.forEach(inv => { if ((inv.supplier || '').toLowerCase() === supplier.toLowerCase()) (inv.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
     appState.deliveries.forEach(d => { if ((d.supplier || '').toLowerCase() === supplier.toLowerCase()) (d.items || []).forEach(it => { if (it.name) names.add(it.name); }); });
-    return Array.from(names).sort((a, b) => a.localeCompare(b));
+    const all = Array.from(names).sort((a, b) => a.localeCompare(b));
+    if (!appState.orderSort || typeof appState.orderSort !== 'object') appState.orderSort = {};
+    const savedOrder = Array.isArray(appState.orderSort[supplier]) ? appState.orderSort[supplier] : [];
+    const ordered = [];
+    savedOrder.forEach(n => { if (names.has(n)) ordered.push(n); });
+    all.forEach(n => { if (!ordered.includes(n)) ordered.push(n); });
+    return ordered;
+  }
+  function moveOrderItemEncoded(encodedName, dir) {
+    const name = decodeURIComponent(encodedName);
+    const supplier = document.getElementById('order-supplier').value;
+    const list = getSupplierProductNames(supplier);
+    const idx = list.indexOf(name);
+    if (idx === -1) return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= list.length) return;
+    const [moved] = list.splice(idx, 1);
+    list.splice(newIdx, 0, moved);
+    if (!appState.orderSort) appState.orderSort = {};
+    appState.orderSort[supplier] = list;
+    saveState(true); renderOrderList();
   }
   function toggleOrderOnlySelected() {
     orderOnlySelected = !orderOnlySelected;
@@ -1838,8 +1804,7 @@
     const next = Math.max(0, (Number(appState.orderDraft[supplier][name]) || 0) + delta);
     if (next === 0) delete appState.orderDraft[supplier][name];
     else appState.orderDraft[supplier][name] = next;
-    saveState(true);
-    renderOrderList();
+    saveState(true); renderOrderList();
   }
   function addCustomOrderItem() {
     const supplier = document.getElementById('order-supplier').value;
@@ -1850,23 +1815,20 @@
     appState.orderCustom[supplier].push({ name, qty });
     document.getElementById('order-custom-name').value = '';
     document.getElementById('order-custom-qty').value = '1';
-    saveState(true);
-    renderOrderList();
+    saveState(true); renderOrderList();
   }
   function removeCustomOrderItem(index) {
     const supplier = document.getElementById('order-supplier').value;
     if (!appState.orderCustom[supplier]) return;
     appState.orderCustom[supplier].splice(index, 1);
-    saveState(true);
-    renderOrderList();
+    saveState(true); renderOrderList();
   }
   function clearOrderList() {
     const supplier = document.getElementById('order-supplier').value;
     if (!confirm(`Bestellzettel für ${supplier} wirklich leeren?`)) return;
     delete appState.orderDraft[supplier];
     delete appState.orderCustom[supplier];
-    saveState(true);
-    renderOrderList();
+    saveState(true); renderOrderList();
   }
   function buildOrderMessage(supplier) {
     const draft = appState.orderDraft[supplier] || {};
@@ -1895,8 +1857,7 @@
     const supplier = document.getElementById('order-supplier').value;
     const text = buildOrderMessage(supplier);
     if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
-    const subject = `Bestellung Dorfcafé Tirol – ${supplier}`;
-    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(`Bestellung Dorfcafé Tirol – ${supplier}`)}&body=${encodeURIComponent(text)}`;
   }
   function renderOrderList() {
     const supplier = document.getElementById('order-supplier').value;
@@ -1909,34 +1870,19 @@
       if (orderOnlySelected && !(draft[n] > 0)) return false;
       return true;
     });
-    let html = filtered.map(name => {
+    let html = filtered.map((name, i) => {
       const qty = draft[name] || 0;
       const encoded = encodeURIComponent(name);
-      return `
-        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${qty > 0 ? 'bg-emerald-50' : 'bg-white'}">
-          <span class="text-xs sm:text-sm font-bold ${qty > 0 ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(name)}</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800">–</button>
-            <span class="w-6 text-center font-extrabold text-sm">${qty}</span>
-            <button type="button" onclick="changeOrderQtyEncoded('${encoded}', 1)" class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-extrabold text-slate-950">+</button>
-          </div>
-        </div>
-      `;
+      return `<div class="flex items-center justify-between gap-2 px-3.5 py-2.5 ${qty > 0 ? 'bg-emerald-50' : 'bg-white'}"><div class="flex items-center gap-2 min-w-0"><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="moveOrderItemEncoded('${encoded}', -1)" ${i === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded disabled:opacity-30" title="Nach oben">▲</button><button type="button" onclick="moveOrderItemEncoded('${encoded}', 1)" ${i === filtered.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded disabled:opacity-30" title="Nach unten">▼</button></div><span class="text-xs sm:text-sm font-bold truncate ${qty > 0 ? 'text-emerald-950' : 'text-slate-800'}">${escapeHtml(name)}</span></div><div class="flex items-center gap-2 shrink-0"><button type="button" onclick="changeOrderQtyEncoded('${encoded}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-800">–</button><span class="w-6 text-center font-extrabold text-sm">${qty}</span><button type="button" onclick="changeOrderQtyEncoded('${encoded}', 1)" class="w-8 h-8 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-extrabold text-slate-950">+</button></div></div>`;
     }).join('');
     custom.forEach((c, idx) => {
-      html += `
-        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50">
-          <span class="text-xs sm:text-sm font-bold text-amber-950">${c.qty}x ${escapeHtml(c.name)} <span class="text-[10px] font-extrabold text-amber-700">(NEU)</span></span>
-          <button type="button" onclick="removeCustomOrderItem(${idx})" class="text-rose-600 text-xs font-extrabold px-2 py-1">Entfernen</button>
-        </div>
-      `;
+      html += `<div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-amber-50"><span class="text-xs sm:text-sm font-bold text-amber-950">${c.qty}x ${escapeHtml(c.name)} <span class="text-[10px] font-extrabold text-amber-700">(NEU)</span></span><button type="button" onclick="removeCustomOrderItem(${idx})" class="text-rose-600 text-xs font-extrabold px-2 py-1">Entfernen</button></div>`;
     });
     container.innerHTML = html || '<div class="p-5 text-center text-xs text-slate-400">Keine Artikel gefunden.</div>';
     document.getElementById('order-preview-text').textContent = buildOrderMessage(supplier);
     updateBadges();
   }
 
-  // --- PREISVERGLEICH ---
   function toggleCompareInvoice(side, id) {
     const target = side === 'A' ? compareSelectedA : compareSelectedB;
     if (target.has(id)) target.delete(id); else target.add(id);
@@ -2001,16 +1947,9 @@
   function deleteCostItem(id) { appState.costs = appState.costs.filter(c => c.id !== id); saveState(true); renderVaultAndCosts(); }
 
   function renderAll() {
-    renderDeliveries();
-    renderEmptiesTab();
-    renderInvoices();
-    renderAlerts();
-    renderInventory();
-    renderOrderList();
-    renderCompare();
-    renderVaultAndCosts();
-    updateBadges();
-    updateDatalist();
+    renderDeliveries(); renderEmptiesTab(); renderInvoices(); renderAlerts();
+    renderInventory(); renderOrderList(); renderCompare(); renderVaultAndCosts();
+    updateBadges(); updateDatalist();
   }
   function updateDatalist() { const dl = document.getElementById('inventory-datalist'); if (dl) dl.innerHTML = appState.inventory.map(i => `<option value="${escapeAttr(i.name)}">`).join(''); }
   function updateBadges() {
@@ -2026,25 +1965,16 @@
 
   function renderDeliveries() {
     let sumIn = 0, sumOut = 0, sumCredit = 0;
-    appState.deliveries.forEach(d => {
-      sumIn += Number(d.emptiesDelivered) || 0;
-      sumOut += Number(d.emptiesReturned) || 0;
-      sumCredit += Number(d.creditEur) || 0;
-    });
+    appState.deliveries.forEach(d => { sumIn += Number(d.emptiesDelivered) || 0; sumOut += Number(d.emptiesReturned) || 0; sumCredit += Number(d.creditEur) || 0; });
     const stats = computeEmptiesRunningBalance();
     const typeTotals = {};
-    Object.entries(stats).forEach(([k, s]) => {
-      if (Number(s.balance) !== 0) typeTotals[k] = Number(s.balance);
-    });
-
+    Object.entries(stats).forEach(([k, s]) => { if (Number(s.balance) !== 0) typeTotals[k] = Number(s.balance); });
     const banner = document.getElementById('empties-summary-banner');
     if (sumIn > 0 || sumOut > 0 || sumCredit > 0 || Object.keys(typeTotals).length > 0) {
       banner.classList.remove('hidden');
       const netTotal = Object.values(typeTotals).reduce((a, b) => a + b, 0);
       const typeParts = Object.entries(typeTotals).map(([k, val]) => `${EMPTY_TYPE_LABELS[k] || k}: ${val > 0 ? '+' : ''}${val}`);
-      const detailSuffix = typeParts.length > 0 ? ` • Stand je Typ: ${typeParts.join(', ')}` : '';
-      const creditSuffix = sumCredit > 0 ? ` • A Credito gesamt: ${formatEuro(sumCredit)}` : '';
-      document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}${detailSuffix}${creditSuffix}`;
+      document.getElementById('empties-summary-text').textContent = `Geliefert gesamt: ${sumIn} | Retour gegeben: ${sumOut}${typeParts.length > 0 ? ` • Stand je Typ: ${typeParts.join(', ')}` : ''}${sumCredit > 0 ? ` • A Credito gesamt: ${formatEuro(sumCredit)}` : ''}`;
       const badge = document.getElementById('empties-summary-badge');
       badge.textContent = netTotal > 0 ? `${netTotal} noch zurückgeben` : (netTotal < 0 ? `${Math.abs(netTotal)} Gutschrift` : 'Ausgeglichen (0)');
       badge.className = `px-3 py-1 rounded-full text-xs font-extrabold text-white ${netTotal > 0 ? 'bg-amber-600' : (netTotal < 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
@@ -2052,9 +1982,7 @@
     const el = document.getElementById('deliveries-history');
     if (appState.deliveries.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Lieferscheine gespeichert.</p>'; return; }
     el.innerHTML = appState.deliveries.map(d => {
-      const retNote = Array.isArray(d.returnItems) && d.returnItems.length > 0
-        ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Retour (nicht ins Lager): ${d.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</span>`
-        : '';
+      const retNote = Array.isArray(d.returnItems) && d.returnItems.length > 0 ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Retour (nicht ins Lager): ${d.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</span>` : '';
       return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}${retNote}</div><div class="flex items-center gap-3"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`;
     }).join('');
   }
@@ -2088,28 +2016,11 @@
       (item.name.toLowerCase().includes(search) || (item.supplier || '').toLowerCase().includes(search) || (item.cat || '').toLowerCase().includes(search))
       && (!supFilter || item.supplier === supFilter)
     );
-    tbody.innerHTML = filtered.map(item => {
+    tbody.innerHTML = filtered.map((item, idx) => {
       const b = roundQty(item.bar), k = roundQty(item.keller), ges = roundQty(b + k), price = Number(item.price) || 0, val = ges * price;
       const packCount = detectPackCount(item);
       const unitPrice = packCount > 1 ? (price / packCount) : price;
-      return `<tr class="hover:bg-slate-50">
-        <td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td>
-        <td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td>
-        <td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td>
-        <td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td>
-        <td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td>
-        <td class="py-3 px-2 text-right whitespace-nowrap">
-          <div class="font-extrabold ${packCount > 1 ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)}</div>
-          <button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" title="Stückzahl & Artikel bearbeiten" class="text-[10px] font-bold text-blue-700 hover:underline">${packCount > 1 ? `÷ ${packCount} Stk` : 'Bearbeiten'}</button>
-        </td>
-        <td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td>
-        <td class="py-3 px-2 text-right whitespace-nowrap">
-          <button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">✏️</button>
-          <button type="button" onclick="openCrateCalc('${escapeAttr(item.id)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button>
-          <button type="button" onclick="transferToBar('${escapeAttr(item.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button>
-          <button type="button" onclick="deleteInventoryItem('${escapeAttr(item.id)}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button>
-        </td>
-      </tr>`;
+      return `<tr class="hover:bg-slate-50"><td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td><td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><div class="font-extrabold ${packCount > 1 ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)}</div><div class="flex items-center justify-end gap-1 mt-0.5 text-[10px] text-slate-500 font-bold"><span>Inhalt:</span><input type="number" min="1" value="${packCount}" onchange="updatePackCountInline('${escapeAttr(item.id)}', this.value)" class="w-12 text-center border border-slate-300 rounded px-1 py-0.5 bg-white font-extrabold text-slate-800"></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="moveInventoryItem('${escapeAttr(item.id)}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded mr-0.5 disabled:opacity-30">▲</button><button type="button" onclick="moveInventoryItem('${escapeAttr(item.id)}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} class="px-1.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded mr-1 disabled:opacity-30">▼</button><button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">✏️</button><button type="button" onclick="openCrateCalc('${escapeAttr(item.id)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${escapeAttr(item.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${escapeAttr(item.id)}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td></tr>`;
     }).join('');
   }
 
@@ -2141,6 +2052,7 @@
     appState.gasUrl = url; saveState(false); updateSyncPill(); showToast('Google Web-App-URL gespeichert!', 'success');
     if (url) syncToGoogleSheets(false);
   }
+
   async function syncToGoogleSheets(silent = false) {
     if (!appState.gasUrl) { if (!silent) { openBackupModal(); showToast('Bitte zuerst deine Google Apps Script Web-App-URL eintragen.', 'error'); } return; }
     if (isSyncing) return;
@@ -2155,21 +2067,24 @@
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          inventory: appState.inventory,
-          deliveries: appState.deliveries.map(d => ({
-            ...d,
-            emptiesDetails: formatBreakdownNote(d.emptiesBreakdown, d.emptiesCustom)
-          })),
+          inventory: appState.inventory.map(item => ({ ...item, packCount: detectPackCount(item) })),
+          deliveries: appState.deliveries.map(d => ({ ...d, emptiesDetails: formatBreakdownNote(d.emptiesBreakdown, d.emptiesCustom) })),
           invoices: appState.invoices,
-          costs: combinedCosts
+          costs: combinedCosts,
+          order: {
+            draft: appState.orderDraft || {},
+            custom: appState.orderCustom || {},
+            sort: appState.orderSort || {}
+          }
         })
       });
       const json = await res.json();
-      if (json.ok) { appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); updateSyncPill('idle'); if (!silent) showToast('✅ Alle 4 Blätter mit Google Sheets synchronisiert!', 'success'); }
+      if (json.ok) { appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); updateSyncPill('idle'); if (!silent) showToast('✅ Alle Blätter mit Google Sheets synchronisiert!', 'success'); }
       else { updateSyncPill('error'); if (!silent) showToast('Sync-Fehler: ' + (json.error || 'Unbekannt'), 'error'); }
     } catch (e) { updateSyncPill('error'); if (!silent) showToast('Verbindung zu Google Sheets fehlgeschlagen.', 'error'); }
     finally { isSyncing = false; }
   }
+
   function parseDetailsString(detailsStr) {
     if (!detailsStr) return [];
     return String(detailsStr).split(';').map(part => {
@@ -2178,6 +2093,7 @@
       return { name: part.trim(), qty: 1, price: 0, total: 0 };
     }).filter(i => i.name);
   }
+
   async function pullAllFromGoogleSheets(silent = false) {
     if (!appState.gasUrl) { if (!silent) showToast('Bitte zuerst die Web-App-URL speichern.', 'error'); return; }
     updateSyncPill('syncing');
@@ -2186,7 +2102,14 @@
       const json = await res.json();
       if (json.ok && json.data) {
         if (Array.isArray(json.data.inventory) && json.data.inventory.length > 0) {
-          appState.inventory = json.data.inventory.map((r, idx) => ({ id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '', unit: r.Einheit_Gew || 'Stk', perCrate: guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''), bar: roundQty(r.Bar), keller: roundQty(r.Keller), price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || 'Stk', oldPrice: r.Alter_Preis || '' }));
+          appState.inventory = json.data.inventory.map((r, idx) => {
+            const pc = Math.max(1, Number(r.Packung_Inhalt) || guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''));
+            return {
+              id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '',
+              unit: r.Einheit_Gew || 'Stk', perCrate: pc, packCount: pc, bar: roundQty(r.Bar), keller: roundQty(r.Keller),
+              price: Number(r.Preis) || 0, priceBasis: r.Preis_Basis || 'Stk', oldPrice: r.Alter_Preis || ''
+            };
+          });
         }
         if (Array.isArray(json.data.deliveries)) {
           const prevById = new Map((appState.deliveries || []).map(x => [x.id, x]));
@@ -2198,21 +2121,13 @@
             const parsedFromSheet = parseBreakdownFromNote(d.Leergut_Details || '');
             const hasSheetBreakdown = Object.keys(parsedFromSheet.breakdown).length > 0 || parsedFromSheet.customRows.length > 0;
             return {
-              id,
-              date: String(d.Datum || '').slice(0, 10),
-              supplier: d.Lieferant || '',
-              docNo: d.Beleg_Nr || '',
-              total: Number(d.Gesamtsumme_EUR) || 0,
-              emptiesDelivered: cIn,
-              emptiesReturned: cOut,
-              creditEur: prev?.creditEur || 0,
-              kegNote: prev?.kegNote || '',
+              id, date: String(d.Datum || '').slice(0, 10), supplier: d.Lieferant || '', docNo: d.Beleg_Nr || '',
+              total: Number(d.Gesamtsumme_EUR) || 0, emptiesDelivered: cIn, emptiesReturned: cOut,
+              creditEur: prev?.creditEur || 0, kegNote: prev?.kegNote || '',
               emptiesBreakdown: hasSheetBreakdown ? parsedFromSheet.breakdown : (prev?.emptiesBreakdown || {}),
               emptiesCustom: hasSheetBreakdown ? parsedFromSheet.customRows : (prev?.emptiesCustom || []),
               emptiesNote: d.Leergut_Details ? `Geliefert: ${cIn} | Retour: ${cOut} — ${d.Leergut_Details}` : ((cIn || cOut) ? `Geliefert: ${cIn} | Retour: ${cOut}` : (prev?.emptiesNote || '')),
-              items: parseDetailsString(d.Artikel_Details),
-              returnItems: prev?.returnItems || [],
-              createdAt: d.Erfasst_am || ''
+              items: parseDetailsString(d.Artikel_Details), returnItems: prev?.returnItems || [], createdAt: d.Erfasst_am || ''
             };
           });
         }
@@ -2229,8 +2144,13 @@
           });
           if (loadedCosts.length > 0) appState.costs = loadedCosts;
         }
+        if (json.data.order && typeof json.data.order === 'object') {
+          appState.orderDraft = json.data.order.draft || {};
+          appState.orderCustom = json.data.order.custom || {};
+          appState.orderSort = json.data.order.sort || {};
+        }
         appState.lastSyncAt = new Date().toLocaleString('de-DE'); saveState(false); resetNaegeleBreakdown(true); renderAll(); updateSyncPill('idle');
-        if (!silent) showToast('✅ Alle 4 Blätter geladen!', 'success');
+        if (!silent) showToast('✅ Alle Blätter geladen!', 'success');
       }
     } catch (e) { updateSyncPill('error'); if (!silent) showToast('Fehler beim Abrufen aus Google Sheets.', 'error'); }
   }
