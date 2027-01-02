@@ -916,7 +916,7 @@
       { id: 'INV-1', cat: 'Backwaren', supplier: 'Back Magic', name: 'ERDBEER-TARTE 1650GR', unit: 'Flasche/Kiste', perCrate: 12, packCount: 1.65, bar: 0, keller: 3, price: 23.34, priceBasis: 'kg', oldPrice: '' },
       { id: 'INV-2', cat: 'Backwaren', supplier: 'Back Magic', name: 'APRIKOSENSCHNITTE 850GR', unit: 'Flasche/Kiste', perCrate: 12, packCount: 0.85, bar: 0, keller: 2, price: 14.78, priceBasis: 'kg', oldPrice: '' },
       { id: 'INV-3', cat: 'Backwaren', supplier: 'Back Magic', name: 'SUEDTIROLER APFELSTRUDEL 1300GR', unit: 'Flasche/Kiste', perCrate: 12, packCount: 1.3, bar: 0, keller: 6, price: 12.75, priceBasis: 'kg', oldPrice: '' },
-      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'CROISSANT APRIKOSE 95GR FRANCAISE', unit: 'Flasche/Kiste', perCrate: 12, packCount: 0.095, bar: 0, keller: 48, price: 0.84, priceBasis: 'kg', oldPrice: '' },
+      { id: 'INV-4', cat: 'Backwaren', supplier: 'Back Magic', name: 'CROISSANT APRIKOSE 95GR FRANCAISE', unit: 'Stk', perCrate: 12, packCount: 1, bar: 0, keller: 48, price: 0.84, priceBasis: 'Stk', oldPrice: '' },
       { id: 'INV-5', cat: 'Backwaren', supplier: 'Back Magic', name: 'MOHN BUTTERSTREUSEL BLECHKUCHEN 2800GR (20 PORTIONEN)', unit: 'Flasche/Kiste', perCrate: 12, packCount: 2.8, bar: 0, keller: 1, price: 24.83, priceBasis: 'kg', oldPrice: '' },
       { id: 'INV-6', cat: 'Backwaren', supplier: 'Back Magic', name: 'BUCHWEIZEN SCHNITTE 950GR CL', unit: 'Flasche/Kiste', perCrate: 12, packCount: 0.95, bar: 0, keller: 2, price: 14.51, priceBasis: 'kg', oldPrice: '' },
       { id: 'INV-7', cat: 'Backwaren', supplier: 'Back Magic', name: 'SACHER SCHNITTE 850GR CL', unit: 'Flasche/Kiste', perCrate: 12, packCount: 0.85, bar: 0, keller: 2, price: 13.04, priceBasis: 'kg', oldPrice: '' },
@@ -1852,6 +1852,13 @@
     item[zone] = Math.max(0, roundQty((Number(item[zone]) || 0) + Number(delta || 0)));
     saveState(true); renderInventory();
   }
+  function setStockInline(id, zone, val) {
+    const item = appState.inventory.find(i => i.id === id);
+    if (!item) return;
+    const parsed = parseFloat(String(val).replace(',', '.'));
+    item[zone] = Math.max(0, Number.isFinite(parsed) ? roundQty(parsed) : 0);
+    saveState(true); renderInventory();
+  }
   function transferToBar(id) {
     const item = appState.inventory.find(i => i.id === id);
     if (!item || (Number(item.keller) || 0) <= 0) { showToast('Kein Bestand im Keller zum Hochholen vorhanden.', 'error'); return; }
@@ -1899,6 +1906,11 @@
   }
 
   function detectPackCount(item) {
+    const basis = String(item.priceBasis || '').toLowerCase();
+    // Wenn der Nutzer explizit "Stk" gewählt hat (z. B. Croissant 95g = 1 Stk), nicht auf Gewicht (0.095) zurückspringen
+    if (basis === 'stk' && item.packCount && Number(item.packCount) > 0) {
+      return Number(item.packCount);
+    }
     if (item.packCount && Number(item.packCount) > 0 && Number(item.packCount) !== 12 && Number(item.packCount) !== 1) return Number(item.packCount);
     const text = `${item.name || ''} ${item.unit || ''}`.toLowerCase();
     // Automatische Gewichtserkennung (z. B. 1650gr -> 1.65 kg, 2,5 kg -> 2.5 kg)
@@ -1931,7 +1943,6 @@
     if (multMatch) { const a = parseInt(multMatch[1], 10); if (a > 1 && a <= 500) return a; }
     const boxMatch = text.match(/(?:karton|kiste|pack|tray|kasten)\s*(\d+)/i);
     if (boxMatch) return parseInt(boxMatch[1], 10);
-    const basis = String(item.priceBasis || '').toLowerCase();
     if ((basis.includes('kiste') || basis.includes('karton') || basis.includes('pack')) && Number(item.perCrate) > 1) return Number(item.perCrate);
     return 1;
   }
@@ -1939,6 +1950,9 @@
   function normalizeWeightPackCounts() {
     let changed = false;
     appState.inventory.forEach(item => {
+      // Manuell auf "Stk" gestellte Artikel nicht automatisch auf kg/l überschreiben
+      const basis = String(item.priceBasis || '').toLowerCase();
+      if (basis === 'stk') return;
       const text = `${item.name || ''} ${item.unit || ''}`.toLowerCase();
       if (!/(\d+\s*[x×]\s*\d+)/.test(text)) {
         const gramMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:gr\.?|g)\b/i);
@@ -2060,7 +2074,27 @@
     const text = buildOrderMessage(supplier);
     if (text.startsWith('Noch keine')) { showToast('Bitte erst mindestens einen Artikel auswählen.', 'error'); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast('✅ Bestellung kopiert!', 'success')).catch(() => showToast('Bitte Text manuell kopieren.', 'info'));
+      navigator.clipboard.writeText(text)
+        .then(() => showToast('✅ Bestellung kopiert!', 'success'))
+        .catch(() => fallbackCopyText(text));
+    } else {
+      fallbackCopyText(text);
+    }
+  }
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) showToast('✅ Bestellung kopiert!', 'success');
+      else showToast('Bitte Text manuell kopieren.', 'info');
+    } catch (e) {
+      showToast('Bitte Text manuell kopieren.', 'info');
     }
   }
   function shareOrderWhatsApp() {
@@ -2199,7 +2233,7 @@
     if (appState.deliveries.length === 0) { el.innerHTML = '<p class="text-xs text-slate-400">Noch keine Lieferscheine gespeichert.</p>'; return; }
     el.innerHTML = appState.deliveries.map(d => {
       const retNote = Array.isArray(d.returnItems) && d.returnItems.length > 0 ? `<span class="inline-block mt-1 ml-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Retour (nicht ins Lager): ${d.returnItems.map(r => `${r.qty}x ${escapeHtml(r.name)}`).join(', ')}</span>` : '';
-      return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-0.5">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}${i.discount ? ` (-${i.discount}%)` : ''}`).join(', ')}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escapeHtml(d.emptiesNote)}</span>` : ''}${retNote}</div><div class="flex items-center gap-3"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="text-rose-500 hover:text-rose-700 text-sm px-1.5 py-1">🗑️</button></div></div>`;
+      return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"><div><div class="flex flex-wrap items-center gap-2"><span class="text-xs font-extrabold text-slate-900">${escapeHtml(d.supplier)}</span><span class="text-[11px] font-bold text-slate-500">• ${escapeHtml(d.docNo)} (${escapeHtml(d.date)})</span></div><p class="text-[11px] text-slate-600 mt-1">${(d.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)} (${formatEuro(i.price)}${i.discount ? `, -${i.discount}%` : ''})`).join(', ') || 'Keine Artikelpositionen'}</p>${d.emptiesNote ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Leergut: ${escapeHtml(d.emptiesNote)}</span>` : ''}${retNote}</div><div class="flex items-center gap-2"><span class="text-sm font-extrabold text-slate-900">${formatEuro(d.total)}</span><button type="button" onclick="deleteDelivery('${escapeAttr(d.id)}')" class="bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg">🗑️</button></div></div>`;
     }).join('');
   }
 
@@ -2240,7 +2274,7 @@
       const isL = basisLower === 'l';
       const unitLabel = isKg ? '/ kg' : (isL ? '/ l' : '/ Stk');
       const unitPrice = packCount > 0 ? (price / packCount) : price;
-      return `<tr class="hover:bg-slate-50"><td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-emerald-900">${b}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><span class="min-w-[2rem] text-center font-extrabold text-blue-900">${k}</span><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td><td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><div class="font-extrabold ${(packCount !== 1 || isKg || isL) ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)} <span class="text-[10px] font-bold">${unitLabel}</span></div><div class="flex items-center justify-end gap-1 mt-0.5 text-[10px] text-slate-500 font-bold"><span>Inhalt:</span><input type="number" step="0.01" min="0.01" value="${packCount}" onchange="updatePackCountInline('${escapeAttr(item.id)}', this.value)" class="w-14 text-center border border-slate-300 rounded px-1 py-0.5 bg-white font-extrabold text-slate-800"><select onchange="updatePriceBasisInline('${escapeAttr(item.id)}', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white font-extrabold text-slate-700 text-[10px]"><option value="Stk" ${(!isKg && !isL) ? 'selected' : ''}>Stk</option><option value="kg" ${isKg ? 'selected' : ''}>kg</option><option value="l" ${isL ? 'selected' : ''}>l</option></select></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="moveInventoryItem('${escapeAttr(item.id)}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded mr-0.5 disabled:opacity-30">▲</button><button type="button" onclick="moveInventoryItem('${escapeAttr(item.id)}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} class="px-1.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded mr-1 disabled:opacity-30">▼</button><button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">✏️</button><button type="button" onclick="openCrateCalc('${escapeAttr(item.id)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${escapeAttr(item.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${escapeAttr(item.id)}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td></tr>`;
+      return `<tr class="hover:bg-slate-50"><td class="py-3 px-2"><div class="font-extrabold text-slate-900">${escapeHtml(item.name)}</div><div class="text-[11px] text-slate-500">${escapeHtml(item.supplier)} • ${escapeHtml(item.unit)} (${Number(item.perCrate) || 12}/Kiste)</div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><input type="number" step="0.01" min="0" value="${b}" onchange="setStockInline('${escapeAttr(item.id)}', 'bar', this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-14 text-center font-extrabold text-emerald-900 bg-white border border-emerald-300 rounded-md py-0.5 text-xs outline-none focus:border-emerald-500"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'bar', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-center"><div class="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 rounded-xl px-2 py-1"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', -1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">-</button><input type="number" step="0.01" min="0" value="${k}" onchange="setStockInline('${escapeAttr(item.id)}', 'keller', this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-14 text-center font-extrabold text-blue-900 bg-white border border-blue-300 rounded-md py-0.5 text-xs outline-none focus:border-blue-500"><button type="button" onclick="adjustStock('${escapeAttr(item.id)}', 'keller', 1)" class="w-6 h-6 rounded-lg bg-white font-extrabold text-slate-700">+</button></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${ges}</td><td class="py-3 px-2 text-right font-semibold text-slate-700">${formatEuro(price)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><div class="font-extrabold ${(packCount !== 1 || isKg || isL) ? 'text-emerald-700' : 'text-slate-500'}">${formatEuro(unitPrice)} <span class="text-[10px] font-bold">${unitLabel}</span></div><div class="flex items-center justify-end gap-1 mt-0.5 text-[10px] text-slate-500 font-bold"><span>Inhalt:</span><input type="number" step="0.01" min="0.01" value="${packCount}" onchange="updatePackCountInline('${escapeAttr(item.id)}', this.value)" class="w-14 text-center border border-slate-300 rounded px-1 py-0.5 bg-white font-extrabold text-slate-800"><select onchange="updatePriceBasisInline('${escapeAttr(item.id)}', this.value)" class="border border-slate-300 rounded px-1 py-0.5 bg-white font-extrabold text-slate-700 text-[10px]"><option value="Stk" ${(!isKg && !isL) ? 'selected' : ''}>Stk</option><option value="kg" ${isKg ? 'selected' : ''}>kg</option><option value="l" ${isL ? 'selected' : ''}>l</option></select></div></td><td class="py-3 px-2 text-right font-extrabold text-slate-900">${formatEuro(val)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button type="button" onclick="moveInventoryItem('${escapeAttr(item.id)}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded mr-0.5 disabled:opacity-30">▲</button><button type="button" onclick="moveInventoryItem('${escapeAttr(item.id)}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} class="px-1.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 rounded mr-1 disabled:opacity-30">▼</button><button type="button" onclick="openEditInventoryModal('${escapeAttr(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">✏️</button><button type="button" onclick="openCrateCalc('${escapeAttr(item.id)}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-extrabold px-2 py-1.5 rounded-lg mr-1">🧮</button><button type="button" onclick="transferToBar('${escapeAttr(item.id)}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg mr-1">⬆️ Bar</button><button type="button" onclick="deleteInventoryItem('${escapeAttr(item.id)}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-1.5 py-1">🗑️</button></td></tr>`;
     }).join('');
   }
 
@@ -2324,7 +2358,8 @@
         if (Array.isArray(json.data.inventory) && json.data.inventory.length > 0) {
           appState.inventory = json.data.inventory.map((r, idx) => {
             const proKiste = Math.max(1, Number(r.Pro_Kiste) || guessPerCrateFromName(r.Artikel || r.Einheit_Gew || ''));
-            const pc = Math.max(1, Number(r.PackCount ?? r.Packung_Inhalt) || proKiste);
+            const rawPc = Number(String(r.PackCount ?? r.Packung_Inhalt ?? '').replace(',', '.'));
+            const pc = (Number.isFinite(rawPc) && rawPc > 0) ? Math.max(0.01, rawPc) : proKiste;
             return {
               id: r.ID || ('INV-' + idx), cat: r.Kategorie || 'Allgemein', supplier: r.Lieferant || '', name: r.Artikel || '',
               unit: r.Einheit_Gew || 'Stk', perCrate: proKiste, packCount: pc, bar: roundQty(r.Bar), keller: roundQty(r.Keller),
